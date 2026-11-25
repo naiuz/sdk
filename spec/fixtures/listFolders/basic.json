@@ -1,0 +1,120 @@
+{
+  "description": "Every folder your organization has, by name. A folder with no parent_id sits at the top; path runs from the top down to the folder itself.",
+  "operationId": "listFolders",
+  "call": {},
+  "request": {
+    "method": "GET",
+    "path": "/knowledge-base/folders",
+    "headers": {
+      "authorization": "Bearer nai_test_fixture_key"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "00000000-0000-4000-8000-000000000133"
+    },
+    "body": {
+      "json": {
+        "data": {
+          "folders": [
+            {
+              "id": 8,
+              "name": "Eski narxlar",
+              "parent_id": 7,
+              "path": [
+                {
+                  "id": 7,
+                  "name": "Narxlar"
+                },
+                {
+                  "id": 8,
+                  "name": "Eski narxlar"
+                }
+              ],
+              "document_count": 1,
+              "folder_count": 0,
+              "created_at": "2026-11-04T10:00:00Z",
+              "updated_at": "2026-11-04T10:00:00Z",
+              "used_by": []
+            },
+            {
+              "id": 7,
+              "name": "Narxlar",
+              "parent_id": null,
+              "path": [
+                {
+                  "id": 7,
+                  "name": "Narxlar"
+                }
+              ],
+              "document_count": 3,
+              "folder_count": 1,
+              "created_at": "2026-11-04T10:00:00Z",
+              "updated_at": "2026-11-04T10:00:00Z",
+              "used_by": [
+                {
+                  "id": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J",
+                  "name": "Sotuv",
+                  "published": true
+                }
+              ]
+            }
+          ]
+        },
+        "request_id": "00000000-0000-4000-8000-000000000133"
+      }
+    }
+  },
+  "result": {
+    "data": {
+      "folders": [
+        {
+          "id": 8,
+          "name": "Eski narxlar",
+          "parent_id": 7,
+          "path": [
+            {
+              "id": 7,
+              "name": "Narxlar"
+            },
+            {
+              "id": 8,
+              "name": "Eski narxlar"
+            }
+          ],
+          "document_count": 1,
+          "folder_count": 0,
+          "created_at": "2026-11-04T10:00:00Z",
+          "updated_at": "2026-11-04T10:00:00Z",
+          "used_by": []
+        },
+        {
+          "id": 7,
+          "name": "Narxlar",
+          "parent_id": null,
+          "path": [
+            {
+              "id": 7,
+              "name": "Narxlar"
+            }
+          ],
+          "document_count": 3,
+          "folder_count": 1,
+          "created_at": "2026-11-04T10:00:00Z",
+          "updated_at": "2026-11-04T10:00:00Z",
+          "used_by": [
+            {
+              "id": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J",
+              "name": "Sotuv",
+              "published": true
+            }
+          ]
+        }
+      ]
+    },
+    "request_id": "00000000-0000-4000-8000-000000000133"
+  }
+}

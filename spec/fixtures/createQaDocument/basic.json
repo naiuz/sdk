@@ -41,6 +41,7 @@
       "json": {
         "data": {
           "id": 31,
+          "folder_id": null,
           "name": "Savollar",
           "kind": "qa",
           "status": "processing",
@@ -78,6 +79,7 @@
   "result": {
     "data": {
       "id": 31,
+      "folder_id": null,
       "name": "Savollar",
       "kind": "qa",
       "status": "processing",

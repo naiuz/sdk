@@ -18,26 +18,32 @@ use Naiuz\Types\KnowledgeDocuments;
 /**
  * The documents agents answer from.
  *
- * @phpstan-type CreateTextDocumentRequest array{name: string, text: string}
- * @phpstan-type CreateQaDocumentRequest array{name: string, pairs: list<array{question: string, answer: string}>}
- * @phpstan-type CreateLinkDocumentRequest array{url: string, crawl_scope?: string|null, name?: string|null}
- * @phpstan-type CreateFileDocumentRequest array{file: Uploadable, name?: string|null}
- * @phpstan-type UpdateDocumentRequest array{name?: string, text?: string, pairs?: list<array{question: string, answer: string}>, crawl_scope?: string}
+ * @phpstan-type CreateTextDocumentRequest array{name: string, text: string, folder_id?: int|null}
+ * @phpstan-type CreateQaDocumentRequest array{name: string, pairs: list<array{question: string, answer: string}>, folder_id?: int|null}
+ * @phpstan-type CreateLinkDocumentRequest array{url: string, crawl_scope?: string|null, name?: string|null, folder_id?: int|null}
+ * @phpstan-type CreateFileDocumentRequest array{file: Uploadable, name?: string|null, folder_id?: int|null}
+ * @phpstan-type UpdateDocumentRequest array{name?: string, text?: string, pairs?: list<array{question: string, answer: string}>, folder_id?: int|null, crawl_scope?: string}
  * @phpstan-type DeleteDocumentParams array{detach?: bool|null}
  * @phpstan-import-type CallOptions from RequestOptions
  * @phpstan-import-type Uploadable from Upload
  */
 readonly class KnowledgeBase
 {
-    private const CREATE_TEXT_DOCUMENT_REQUEST = ['name', 'text'];
-    private const CREATE_QA_DOCUMENT_REQUEST = ['name', 'pairs'];
-    private const CREATE_LINK_DOCUMENT_REQUEST = ['url', 'crawl_scope', 'name'];
-    private const CREATE_FILE_DOCUMENT_REQUEST = ['file', 'name'];
-    private const UPDATE_DOCUMENT_REQUEST = ['name', 'text', 'pairs', 'crawl_scope'];
+    private const CREATE_TEXT_DOCUMENT_REQUEST = ['name', 'text', 'folder_id'];
+    private const CREATE_QA_DOCUMENT_REQUEST = ['name', 'pairs', 'folder_id'];
+    private const CREATE_LINK_DOCUMENT_REQUEST = ['url', 'crawl_scope', 'name', 'folder_id'];
+    private const CREATE_FILE_DOCUMENT_REQUEST = ['file', 'name', 'folder_id'];
+    private const UPDATE_DOCUMENT_REQUEST = ['name', 'text', 'pairs', 'folder_id', 'crawl_scope'];
     private const DELETE_DOCUMENT_PARAMS = ['detach'];
 
+    /** The folders the documents sit in. */
+    public KnowledgeBaseFolders $folders;
+
     /** @internal */
-    public function __construct(private HttpClient $http) {}
+    public function __construct(private HttpClient $http)
+    {
+        $this->folders = new KnowledgeBaseFolders($http);
+    }
 
     /**
      * Your organization's documents, and how much of its room they use.
@@ -69,6 +75,7 @@ readonly class KnowledgeBase
      * @param CreateTextDocumentRequest $params
      *     - name: The document's name.
      *     - text: Its text, up to 300,000 characters.
+     *     - folder_id: The folder it goes in. Leave it out for the top of the knowledge base.
      * @param CallOptions $options
      */
     public function createText(array $params, array $options = []): KnowledgeDocument
@@ -85,6 +92,7 @@ readonly class KnowledgeBase
      * @param CreateQaDocumentRequest $params
      *     - name: The document's name.
      *     - pairs: Up to 2,000 pairs of `question` and `answer`.
+     *     - folder_id: The folder it goes in. Leave it out for the top of the knowledge base.
      * @param CallOptions $options
      */
     public function createQa(array $params, array $options = []): KnowledgeDocument
@@ -102,6 +110,7 @@ readonly class KnowledgeBase
      *     - url: An https address.
      *     - crawl_scope: How far to read a website: this `page`, or the whole `site`.
      *     - name: The document's name, up to 255 characters. The address's host when left out.
+     *     - folder_id: The folder it goes in. Leave it out for the top of the knowledge base.
      * @param CallOptions $options
      */
     public function createLink(array $params, array $options = []): KnowledgeDocument
@@ -118,6 +127,7 @@ readonly class KnowledgeBase
      * @param CreateFileDocumentRequest $params
      *     - file: A PDF, a Word document, a spreadsheet or a text file.
      *     - name: The document's name, up to 255 characters. The file's when left out.
+     *     - folder_id: The folder it goes in. Leave it out for the top of the knowledge base.
      * @param CallOptions $options
      */
     public function createFile(array $params, array $options = []): KnowledgeDocument
@@ -129,12 +139,13 @@ readonly class KnowledgeBase
     }
 
     /**
-     * Changes the name, or what each kind holds. What changes the content is read again.
+     * Changes the name, the folder it sits in (`folder_id`, null for the top), or what each kind holds. What changes the content is read again.
      *
      * @param UpdateDocumentRequest $params
      *     - name: The document's name.
      *     - text: A text document's text.
      *     - pairs: A questions document's pairs.
+     *     - folder_id: The folder it moves to, or null for the top of the knowledge base. Leave it out to keep it where it is.
      *     - crawl_scope: How far to read a website: this `page`, or the whole `site`.
      * @param CallOptions $options
      */

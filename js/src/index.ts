@@ -42,7 +42,7 @@ export type {Agents} from "./resources/agents";
 export type * from "./types/agents";
 export type {Conversations, ConversationMessages} from "./resources/conversations";
 export type * from "./types/conversations";
-export type {KnowledgeBase} from "./resources/knowledge-base";
+export type {KnowledgeBase, KnowledgeBaseFolders} from "./resources/knowledge-base";
 export type * from "./types/knowledge-base";
 export type {Tools} from "./resources/tools";
 export type * from "./types/tools";

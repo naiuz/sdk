@@ -43,6 +43,8 @@ class KnowledgeDocument(WithRequestId):
 
     id: int
     """The document's id."""
+    folder_id: int | None
+    """The folder it sits in, or None at the top of the knowledge base."""
     name: str
     """Its name."""
     kind: str
@@ -113,22 +115,32 @@ class KnowledgeDocuments(WithRequestId):
     """How much of its room they use."""
 
 
-class CreateTextDocumentRequest(TypedDict):
-    """What `knowledge_base.create_text` takes, each as a keyword argument."""
-
+class _CreateTextDocumentFields(TypedDict):
     name: str
     """The document's name."""
     text: str
     """Its text, up to 300,000 characters."""
 
 
-class CreateQaDocumentRequest(TypedDict):
-    """What `knowledge_base.create_qa` takes, each as a keyword argument."""
+class CreateTextDocumentRequest(_CreateTextDocumentFields, total=False):
+    """What `knowledge_base.create_text` takes, each as a keyword argument."""
 
+    folder_id: int | None
+    """The folder it goes in. Leave it out for the top of the knowledge base."""
+
+
+class _CreateQaDocumentFields(TypedDict):
     name: str
     """The document's name."""
     pairs: Sequence[DocumentPairParam]
     """Up to 2,000 pairs of `question` and `answer`."""
+
+
+class CreateQaDocumentRequest(_CreateQaDocumentFields, total=False):
+    """What `knowledge_base.create_qa` takes, each as a keyword argument."""
+
+    folder_id: int | None
+    """The folder it goes in. Leave it out for the top of the knowledge base."""
 
 
 class _CreateLinkDocumentFields(TypedDict):
@@ -143,6 +155,8 @@ class CreateLinkDocumentRequest(_CreateLinkDocumentFields, total=False):
     """How far to read a website: this `page`, or the whole `site`."""
     name: str | None
     """The document's name, up to 255 characters. The address's host when left out."""
+    folder_id: int | None
+    """The folder it goes in. Leave it out for the top of the knowledge base."""
 
 
 class _CreateFileDocumentFields(TypedDict):
@@ -155,6 +169,8 @@ class CreateFileDocumentRequest(_CreateFileDocumentFields, total=False):
 
     name: str | None
     """The document's name, up to 255 characters. The file's when left out."""
+    folder_id: int | None
+    """The folder it goes in. Leave it out for the top of the knowledge base."""
 
 
 class UpdateDocumentRequest(TypedDict, total=False):
@@ -166,5 +182,78 @@ class UpdateDocumentRequest(TypedDict, total=False):
     """A text document's text."""
     pairs: Sequence[DocumentPairParam]
     """A questions document's pairs."""
+    folder_id: int | None
+    """The folder it moves to, or None for the top of the knowledge base. Leave it out to keep it where it is."""
     crawl_scope: str
     """How far to read a website: this `page`, or the whole `site`."""
+
+
+class FolderUser(BaseModel):
+    """An agent that searches a folder."""
+
+    id: str
+    """The agent's id."""
+    name: str
+    """The agent's name."""
+    published: bool
+    """Whether its live version searches it."""
+
+
+class FolderPathItem(BaseModel):
+    """One folder on the way to a folder."""
+
+    id: int
+    """The folder's id."""
+    name: str
+    """Its name."""
+
+
+class KnowledgeFolder(WithRequestId):
+    """A folder of documents."""
+
+    id: int
+    """The folder's id."""
+    name: str
+    """Its name."""
+    parent_id: int | None
+    """The folder it sits in, or None at the top of the knowledge base."""
+    path: list[FolderPathItem]
+    """The folders from the top down to this one, itself included."""
+    document_count: int
+    """The documents it holds itself, not those in its folders."""
+    folder_count: int
+    """The folders it holds itself, not those inside them."""
+    created_at: str | None
+    """When it was added."""
+    updated_at: str | None
+    """When it last changed."""
+    used_by: list[FolderUser]
+    """The agents that search it."""
+
+
+class KnowledgeFolders(WithRequestId):
+    """An organization's folders."""
+
+    folders: list[KnowledgeFolder]
+    """Every folder, by name."""
+
+
+class _CreateFolderFields(TypedDict):
+    name: str
+    """The folder's name, up to 255 characters."""
+
+
+class CreateFolderRequest(_CreateFolderFields, total=False):
+    """What `knowledge_base.folders.create` takes, each as a keyword argument."""
+
+    parent_id: int | None
+    """The folder it goes in. Leave it out, or pass None, for the top."""
+
+
+class UpdateFolderRequest(TypedDict, total=False):
+    """What `knowledge_base.folders.update` takes, each as a keyword argument."""
+
+    name: str
+    """The folder's name, up to 255 characters."""
+    parent_id: int | None
+    """The folder it moves into, or None for the top. Leave it out to keep it where it is."""

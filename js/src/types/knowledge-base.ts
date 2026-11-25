@@ -22,6 +22,8 @@ export interface DocumentPair {
 export interface KnowledgeDocument {
     /** The document's id. */
     id: number;
+    /** The folder it sits in, or null at the top of the knowledge base. */
+    folder_id: number | null;
     /** Its name. */
     name: string;
     /** `pdf`, `docx`, `txt`, `xlsx`, `csv`, `text`, `qa`, `website`, `google_doc` or `google_sheet`. */
@@ -104,6 +106,8 @@ export interface CreateTextDocumentRequest {
     name: string;
     /** Its text, up to 300,000 characters. */
     text: string;
+    /** The folder it goes in. Leave it out for the top of the knowledge base. */
+    folder_id?: number | null;
 }
 
 /** What `createQaDocument` takes. */
@@ -112,6 +116,8 @@ export interface CreateQaDocumentRequest {
     name: string;
     /** Up to 2,000 pairs of `question` and `answer`. */
     pairs: DocumentPairParam[];
+    /** The folder it goes in. Leave it out for the top of the knowledge base. */
+    folder_id?: number | null;
 }
 
 /** What `createLinkDocument` takes. */
@@ -122,6 +128,8 @@ export interface CreateLinkDocumentRequest {
     crawl_scope?: string | null;
     /** The document's name, up to 255 characters. The address's host when left out. */
     name?: string | null;
+    /** The folder it goes in. Leave it out for the top of the knowledge base. */
+    folder_id?: number | null;
 }
 
 /** What `createFileDocument` takes. */
@@ -130,6 +138,8 @@ export interface CreateFileDocumentRequest {
     file: Uploadable;
     /** The document's name, up to 255 characters. The file's when left out. */
     name?: string | null;
+    /** The folder it goes in. Leave it out for the top of the knowledge base. */
+    folder_id?: number | null;
 }
 
 /** What `updateDocument` takes. */
@@ -140,6 +150,8 @@ export interface UpdateDocumentRequest {
     text?: string;
     /** A questions document's pairs. */
     pairs?: DocumentPairParam[];
+    /** The folder it moves to, or null for the top of the knowledge base. Leave it out to keep it where it is. */
+    folder_id?: number | null;
     /** How far to read a website: this `page`, or the whole `site`. */
     crawl_scope?: string;
 }
@@ -147,5 +159,73 @@ export interface UpdateDocumentRequest {
 /** What `deleteDocument` takes. */
 export interface DeleteDocumentParams {
     /** Take it off the agents that use it. Without this, one in use raises a conflict naming them. */
+    detach?: boolean | null;
+}
+
+/** An agent that searches a folder. */
+export interface FolderUser {
+    /** The agent's id. */
+    id: string;
+    /** The agent's name. */
+    name: string;
+    /** Whether its live version searches it. */
+    published: boolean;
+}
+
+/** One folder on the way to a folder. */
+export interface FolderPathItem {
+    /** The folder's id. */
+    id: number;
+    /** Its name. */
+    name: string;
+}
+
+/** A folder of documents. */
+export interface KnowledgeFolder {
+    /** The folder's id. */
+    id: number;
+    /** Its name. */
+    name: string;
+    /** The folder it sits in, or null at the top of the knowledge base. */
+    parent_id: number | null;
+    /** The folders from the top down to this one, itself included. */
+    path: FolderPathItem[];
+    /** The documents it holds itself, not those in its folders. */
+    document_count: number;
+    /** The folders it holds itself, not those inside them. */
+    folder_count: number;
+    /** When it was added. */
+    created_at: string | null;
+    /** When it last changed. */
+    updated_at: string | null;
+    /** The agents that search it. */
+    used_by: FolderUser[];
+}
+
+/** An organization's folders. */
+export interface KnowledgeFolders {
+    /** Every folder, by name. */
+    folders: KnowledgeFolder[];
+}
+
+/** What `createFolder` takes. */
+export interface CreateFolderRequest {
+    /** The folder's name, up to 255 characters. */
+    name: string;
+    /** The folder it goes in. Leave it out, or send null, for the top. */
+    parent_id?: number | null;
+}
+
+/** What `updateFolder` takes. */
+export interface UpdateFolderRequest {
+    /** The folder's name, up to 255 characters. */
+    name?: string;
+    /** The folder it moves into, or null for the top. Leave it out to keep it where it is. */
+    parent_id?: number | null;
+}
+
+/** What `deleteFolder` takes. */
+export interface DeleteFolderParams {
+    /** Take the folder and its documents off the agents that use them. Without this, one in use raises a conflict naming them. */
     detach?: boolean | null;
 }

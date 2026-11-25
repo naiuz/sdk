@@ -22,6 +22,7 @@
           "documents": [
             {
               "id": 31,
+              "folder_id": null,
               "name": "Yetkazib berish",
               "kind": "text",
               "status": "ready",
@@ -69,6 +70,7 @@
       "documents": [
         {
           "id": 31,
+          "folder_id": null,
           "name": "Yetkazib berish",
           "kind": "text",
           "status": "ready",

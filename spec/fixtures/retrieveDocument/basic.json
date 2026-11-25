@@ -24,6 +24,7 @@
       "json": {
         "data": {
           "id": 31,
+          "folder_id": null,
           "name": "Yetkazib berish",
           "kind": "text",
           "status": "ready",
@@ -62,6 +63,7 @@
   "result": {
     "data": {
       "id": 31,
+      "folder_id": null,
       "name": "Yetkazib berish",
       "kind": "text",
       "status": "ready",

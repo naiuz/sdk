@@ -29,7 +29,8 @@
             "last_test_status": null,
             "used_by": [],
             "wait_for_result": null,
-            "timeout_s": null
+            "timeout_s": null,
+            "needs_setup": false
           }
         ],
         "next_cursor": null,
@@ -49,7 +50,8 @@
         "last_test_status": null,
         "used_by": [],
         "wait_for_result": null,
-        "timeout_s": null
+        "timeout_s": null,
+        "needs_setup": false
       }
     ],
     "next_cursor": null,
