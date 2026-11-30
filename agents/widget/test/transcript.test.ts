@@ -64,6 +64,12 @@ describe("operators", () => {
         expect(state.lines[1]).toMatchObject({name: "Dilshod"});
     });
 
+    test("a handback says the assistant is back, and an operator who writes after it joined again", () => {
+        const state = play({type: "handoff", reason: "agent"}, reply(3, 7), {type: "typing"}, {type: "handback"}, {type: "handoff", reason: "agent"}, reply(4, 8));
+        expect(texts(state)).toEqual(["[waiting]", "[joined]", "Javob", "[back]", "[waiting]", "[joined]", "Javob"]);
+        expect(state.typing).toBe(false);
+    });
+
     test("the same stored reply twice is one line", () => {
         expect(play(reply(3, 7), reply(3, 7)).lines.filter((line) => line.kind === "operator")).toHaveLength(1);
     });

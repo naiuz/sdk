@@ -47,7 +47,7 @@ export interface OperatorLine {
     at: string | null;
 }
 
-export type Notice = "waiting" | "joined" | "ended" | "transferred" | "no_balance";
+export type Notice = "waiting" | "joined" | "back" | "ended" | "transferred" | "no_balance";
 
 export interface NoticeLine {
     kind: "notice";
@@ -78,6 +78,8 @@ export type TranscriptEvent =
     | {type: "correction"; eventId: number; text: string}
     | {type: "typing"}
     | {type: "handoff"; reason: "agent" | "agent_failed" | "balance"}
+    /** Operators gave the conversation back to the agent. */
+    | {type: "handback"}
     | {type: "ended"}
     | {type: "transferred"; name: string}
     | {type: "feedback"; key: string; score: "like" | "dislike" | null}
@@ -114,6 +116,17 @@ function noticed(state: Transcript, notice: Notice, name: string | null = null, 
 
 function hasNotice(state: Transcript, notice: Notice): boolean {
     return state.lines.some((line) => line.kind === "notice" && line.notice === notice);
+}
+
+/** Whether the page says an operator joined since operators last gave the conversation back. */
+function operatorHasJoined(state: Transcript): boolean {
+    for (let index = state.lines.length - 1; index >= 0; index -= 1) {
+        const line = state.lines[index];
+        if (line?.kind !== "notice") continue;
+        if (line.notice === "joined") return true;
+        if (line.notice === "back") return false;
+    }
+    return false;
 }
 
 function fromLog(message: LogMessage, key: string): Line | null {
@@ -214,8 +227,8 @@ function withMessage(state: Transcript, message: IncomingMessage): Transcript {
             }));
         }
         case "operator": {
-            // The first to write is who joined.
-            const joined = hasNotice(state, "joined") ? state : noticed(state, "joined", message.operator.name, message.operator.avatar_url);
+            // The first to write is who joined, again after the conversation was given back.
+            const joined = operatorHasJoined(state) ? state : noticed(state, "joined", message.operator.name, message.operator.avatar_url);
             if (message.messageId !== null && joined.lines.some((line) => line.kind === "operator" && line.messageId === message.messageId)) return joined;
             return adding({...joined, typing: false}, (key) => ({
                 kind: "operator",
@@ -324,6 +337,8 @@ export function nextTranscript(state: Transcript, event: TranscriptEvent): Trans
             return {...state, typing: true};
         case "handoff":
             return noticed({...state, typing: false}, event.reason === "balance" ? "no_balance" : "waiting");
+        case "handback":
+            return noticed({...state, typing: false}, "back");
         case "ended":
             // What's said in the next conversation counts its events afresh, so these are past a thumb.
             return hasNotice(state, "ended") && state.lines.at(-1)?.kind === "notice"

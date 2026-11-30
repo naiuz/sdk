@@ -204,7 +204,8 @@ export const App = defineComponent({
                 // On a change of language, what's on the page stays, with any call on it.
                 if (found !== null || settings.value === null) settings.value = found;
                 if (found !== null) {
-                    i18n.locale.value = language ?? found.locale;
+                    // A language the agent doesn't speak gives way to the one the server answered in.
+                    i18n.locale.value = language !== null && found.languages.includes(language) ? language : found.locale;
                     conversation.unread.value = isOpen.value ? 0 : found.unread;
                 }
             } catch (error) {

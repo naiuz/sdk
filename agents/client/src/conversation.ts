@@ -391,6 +391,9 @@ export class Conversation {
             case "handoff":
                 this.emit("onHandoff", {reason: event.reason});
                 break;
+            case "handback":
+                this.emit("onHandback");
+                break;
             case "client_tool_call":
                 this.runClientTool(event);
                 break;

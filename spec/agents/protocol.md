@@ -1,4 +1,4 @@
-# The agents protocol, version 0.5
+# The agents protocol, version 0.6
 
 A client talks to a NeuronAI agent over one WebSocket. This document is the prose spec. The events themselves are defined in [`events.schema.json`](events.schema.json), which is the source of truth. [`fixtures/`](fixtures) holds recorded sessions that the SDKs and the engine both replay.
 
@@ -50,6 +50,7 @@ The server accepts every connection and then closes it with a [close code](#clos
 | `operator_message` | `event_id`, `text`, `operator` (`name`, `avatar_url`), optional `message_id`: an operator's reply |
 | `operator_typing` | `operator` (`name`, `avatar_url`): an operator is writing a reply. It says nothing about when they stop, so let it fade after a few seconds |
 | `handoff` | `reason` (`agent`, `agent_failed` or `balance`), `mode_outcome` (`continue_as_text`): operators have the conversation now, and the agent stays silent |
+| `handback` | Operators gave the conversation back: the agent answers what the customer says next. Nothing else comes with it |
 | `turn_debug` | Only when the token allows debugging: how a turn ran, with its `event_id`, `turn_id`, `step`, `model`, `fallback_used`, `timings`, `usage`, `warnings` and `error_code`: null when the turn went through, otherwise why it failed (`model_timeout`, `model_unavailable`, `model_error`, `egress_blocked`, `config_invalid`, `config_unavailable`, `secret_missing`, `turn_expired` or `internal`; take a code you don't know as `internal`), and `tool_calls`: each tool call of the turn, secrets masked (`kind`, `name`, `arguments`, `result`, `status`, `error_code`, `http_status`, `duration_ms`) `knowledge` lists the passages of the agent's documents the model read, with their document, page and score. |
 | `agent_tool_response` | `tool_name`, `tool_type` (`system`, `webhook`, `client`, `mcp`, `integration` or `transition`), `status` (`running`, `done` or `failed`): a tool the agent is using. It never carries the tool's values or result |
 | `language_changed` | `language`: the agent moved to this language, and what it says from here on is in it |

@@ -83,6 +83,8 @@ export interface Callbacks {
     onOperatorTyping?: (typing: {operator: Operator}) => void;
     onHistory?: (messages: HistoryMessage[]) => void;
     onHandoff?: (handoff: {reason: "agent" | "agent_failed" | "balance"}) => void;
+    /** Operators gave the conversation back: the agent answers what the customer says next. */
+    onHandback?: () => void;
     onDebug?: (event: TurnDebug) => void;
     /** The agent called a client tool this page has no handler for. A call that expects a response is answered with an error. */
     onUnhandledClientToolCall?: (call: UnhandledClientToolCall) => void;

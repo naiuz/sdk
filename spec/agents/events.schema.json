@@ -79,6 +79,9 @@
           "$ref": "#/$defs/Handoff"
         },
         {
+          "$ref": "#/$defs/Handback"
+        },
+        {
           "$ref": "#/$defs/TurnDebug"
         },
         {
@@ -844,6 +847,19 @@
         "type",
         "reason",
         "mode_outcome"
+      ],
+      "additionalProperties": false
+    },
+    "Handback": {
+      "description": "Operators gave the conversation back; the agent answers what the customer says next.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "handback"
+        }
+      },
+      "required": [
+        "type"
       ],
       "additionalProperties": false
     },

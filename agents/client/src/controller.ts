@@ -25,6 +25,7 @@ const CALLBACKS: readonly (keyof Callbacks)[] = [
     "onOperatorTyping",
     "onHistory",
     "onHandoff",
+    "onHandback",
     "onDebug",
     "onUnhandledClientToolCall",
     "onInterruption",

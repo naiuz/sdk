@@ -239,6 +239,13 @@ describe("changing devices in a call", () => {
     });
 });
 
+test("operators giving the conversation back reaches its callback", async () => {
+    const {calls, socket, conversation} = await connected();
+    socket.serverSends({type: "handback"});
+    expect(calls.onHandback).toEqual([[]]);
+    expect(conversation.status).toBe("connected");
+});
+
 test("a quoted message says what it answers, and an operator's typing and reply reach their callbacks", async () => {
     const recorded = loadFixture("operator-reply");
     const {sent, calls} = await replay(recorded, {idGenerator: () => "c-1"});

@@ -27,6 +27,7 @@ export type ServerEvent =
     | OperatorMessage
     | OperatorTyping
     | Handoff
+    | Handback
     | TurnDebug
     | Ping
     | ConversationEnded
@@ -246,6 +247,11 @@ export interface Handoff {
     mode_outcome: "continue_as_text";
 }
 
+/** Operators gave the conversation back; the agent answers what the customer says next. */
+export interface Handback {
+    type: "handback";
+}
+
 /** For testers only (caps.debug): how a turn ran. */
 export interface TurnDebug {
     type: "turn_debug";
@@ -460,4 +466,4 @@ export interface TurnGuardrail {
 export const CLIENT_EVENT_TYPES = ["conversation_initiation_client_data", "user_message", "pong", "playback", "client_tool_result", "contextual_update", "user_activity", "feedback"] as const;
 
 /** Every event type the server sends. */
-export const SERVER_EVENT_TYPES = ["conversation_initiation_metadata", "conversation_history", "message_ack", "message_error", "user_message", "agent_typing", "agent_chat_response_part", "agent_response", "agent_response_correction", "guardrail_triggered", "agent_transferred", "operator_message", "operator_typing", "handoff", "turn_debug", "ping", "conversation_ended", "error", "agent_state", "user_transcript", "audio_pause", "audio_resume", "interruption", "client_tool_call", "agent_tool_response", "language_changed"] as const;
+export const SERVER_EVENT_TYPES = ["conversation_initiation_metadata", "conversation_history", "message_ack", "message_error", "user_message", "agent_typing", "agent_chat_response_part", "agent_response", "agent_response_correction", "guardrail_triggered", "agent_transferred", "operator_message", "operator_typing", "handoff", "handback", "turn_debug", "ping", "conversation_ended", "error", "agent_state", "user_transcript", "audio_pause", "audio_resume", "interruption", "client_tool_call", "agent_tool_response", "language_changed"] as const;

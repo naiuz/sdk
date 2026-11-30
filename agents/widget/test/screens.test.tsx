@@ -871,6 +871,15 @@ describe("the language", () => {
         expect(localStorage.getItem(`neuronai-widget:${KEY}:language`)).toBe("uz");
     });
 
+    test("a page's language the agent doesn't speak gives way to the one the server answered in", async () => {
+        // The page is in English; the agent speaks Uzbek and Russian, and the server answers in Uzbek.
+        const {page} = await show(widget({mode: "text", locale: "uz", languages: ["uz", "ru"]}));
+        // The card speaks Uzbek: "Send a message".
+        expect(page.hasButton("Send a message")).toBe(false);
+        await page.press("Xabar yozish");
+        expect(must(page.all().find((node) => node.tag === "select")).props.value).toBe("uz");
+    });
+
     test("a language the agent doesn't speak asks for nothing it would refuse", async () => {
         const {page} = await show(widget({mode: "text", languages: ["uz"]}));
         await page.press("Send a message");

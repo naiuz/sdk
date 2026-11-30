@@ -171,6 +171,9 @@ export function useWidgetConversation(options: {
                 handoffTimer = setTimeout(() => void endCall(), HANDOFF_LINE_MS);
             }
         },
+        onHandback: () => {
+            apply({type: "handback"});
+        },
         onAgentTransferred: ({agentName}) => {
             apply({type: "transferred", name: agentName});
         },
