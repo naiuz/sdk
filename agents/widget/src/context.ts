@@ -5,7 +5,8 @@ import type {WidgetI18n} from "./i18n";
 import type {Locale, WidgetSettings} from "./settings";
 import type {WidgetConversation} from "./useWidgetConversation";
 
-export type Screen = "home" | "chat" | "call" | "contact" | "terms";
+/** What the open panel shows. A call runs in the card, so it has no screen of its own. */
+export type Screen = "chat" | "contact" | "terms";
 
 /** What every part of the widget shares. The settings can change while it runs, on the channel page's preview. */
 export interface WidgetContext {
@@ -18,11 +19,20 @@ export interface WidgetContext {
     preview: boolean;
     /** What the preview shows in the chat: a sample conversation, or a first look with its welcome. */
     previewSample: Ref<boolean>;
+    /** The preview's Call: the card as it is on a call. */
+    previewCall: Ref<boolean>;
     fullScreen: Ref<boolean>;
     screen: Ref<Screen>;
+    /** The panel at its large size, on a computer. */
+    expanded: Ref<boolean>;
     /** Goes through the terms and the contact form, if they're still to come, and then there. */
     go: (target: "chat" | "call", question?: string) => void;
+    /** Opens the chat. On a call it's the call's transcript, and nothing new connects. */
+    openChat: () => void;
+    /** Shuts the panel, back to the card. */
     close: () => void;
+    /** Shrinks the card to the orb in the corner. */
+    minimize: () => void;
     chooseLanguage: (locale: Locale) => void;
     openImage: (url: string, name: string) => void;
 }

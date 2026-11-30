@@ -1,7 +1,7 @@
 import {readFileSync} from "node:fs";
 import {describe, expect, test, vi} from "vitest";
 import {brandColors, contrastRatio, lighterTint, orbColors} from "../src/brand";
-import {callClock, captionSplit} from "../src/caption";
+import {callClock} from "../src/caption";
 import {createI18n, resolveLocale} from "../src/i18n";
 import {isSafeLink, isSameSite} from "../src/links";
 import en from "../src/locales/en.json";
@@ -110,13 +110,8 @@ describe("markdown", () => {
     });
 });
 
-describe("the caption", () => {
-    test("it cuts what's been said back to a word's end, and is all of it when the time has passed", () => {
-        expect(captionSplit("Salom dunyo", 400)).toEqual({spoken: "Salom", rest: " dunyo"});
-        expect(captionSplit("Salom", Number.POSITIVE_INFINITY)).toEqual({spoken: "Salom", rest: ""});
-    });
-
-    test("the clock reads as a clock", () => {
+describe("the call's clock", () => {
+    test("it reads as a clock", () => {
         expect(callClock(65_000)).toBe("1:05");
         expect(callClock(3_661_000)).toBe("1:01:01");
     });

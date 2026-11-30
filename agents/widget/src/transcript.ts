@@ -377,8 +377,3 @@ export function firstStoredId(state: Transcript): number | null {
         return oldest === null || line.messageId < oldest ? line.messageId : oldest;
     }, null);
 }
-
-/** The last thing said in a call, for the caption. */
-export function lastSaid(state: Transcript): AgentLine | CustomerLine | null {
-    return lastLine(state.lines, (line): line is AgentLine | CustomerLine => line.kind === "agent" || (line.kind === "customer" && line.spoken)) ?? null;
-}

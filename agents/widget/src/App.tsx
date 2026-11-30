@@ -4,12 +4,10 @@ import type {PropType, Ref} from "vue";
 import {DEFAULT_API_URL, WidgetApi, WidgetApiError} from "./api";
 import type {WidgetIdentity} from "./api";
 import {brandColors, orbColors as orbColorsOf} from "./brand";
-import {Call} from "./components/Call";
+import {Card, Dock, Minimized} from "./components/Card";
 import {Chat} from "./components/Chat";
 import {ContactForm} from "./components/ContactForm";
-import {Home} from "./components/Home";
 import {Icon} from "./components/Icon";
-import {Launcher} from "./components/Launcher";
 import {Terms} from "./components/Terms";
 import {provideWidget} from "./context";
 import type {Screen} from "./context";
@@ -39,8 +37,9 @@ function parseVariables(json: string | undefined): Record<string, string | numbe
 }
 
 /**
- * The widget. It starts as the launcher, and opens into a panel in the corner, or the whole screen on a phone. On the
- * channel page's preview it shows the state the admin picks, and nothing goes anywhere.
+ * The widget. It waits as a card in the corner, with the agent's face and the ways to reach it, and a call runs right
+ * there. The chat opens as a panel over the card, or the whole screen on a phone; the visitor can shrink the card to an
+ * orb. On the channel page's preview it shows the state the admin picks, and nothing goes anywhere.
  */
 export const App = defineComponent({
     name: "NeuronaiAgent",
@@ -67,12 +66,12 @@ export const App = defineComponent({
         const i18n = createI18n(requested ?? "uz");
         const settings = shallowRef<WidgetSettings | null>(null);
         const isOpen = ref(false);
-        const screen = ref<Screen>("home");
-        const invited = ref(true);
+        const screen = ref<Screen>("chat");
+        const expanded = ref(false);
+        const minimized = ref(!props.preview && storage.minimized());
         const image = ref<{url: string; name: string} | null>(null);
         const phone = typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 480px)") : null;
         const fullScreen = ref(phone?.matches ?? false);
-        const panel = ref<HTMLElement | null>(null);
         const busy = ref(false);
         const chime = createChime(() => settings.value?.features.sound ?? false);
 
@@ -95,15 +94,8 @@ export const App = defineComponent({
         const colors = computed(() => brandColors(settings.value?.branding.primary_color, settings.value?.branding.text_color));
         const orbColors = computed(() => orbColorsOf(settings.value?.branding.primary_color, settings.value?.branding.orb_color, settings.value?.branding.orb_color_2));
 
-        let pending: {target: "chat" | "call"; question: string | undefined} = {target: "chat", question: undefined};
-        let opened = false;
-
-        /** Where the panel opens: the chat where there's only text, or a reply waiting to be read. */
-        function firstScreen(replyWaiting: boolean): void {
-            const mode = settings.value?.mode;
-            if (mode === "text" || replyWaiting) go("chat");
-            else screen.value = mode === "voice" ? "call" : "home";
-        }
+        /** Where the visitor was going, and for a call, whether they asked from the chat, which then stays open. */
+        let pending: {target: "chat" | "call"; question: string | undefined; fromChat: boolean} = {target: "chat", question: undefined, fromChat: false};
 
         function needsTerms(): boolean {
             return settings.value?.terms !== null && settings.value?.terms !== undefined && !storage.termsAccepted();
@@ -113,25 +105,54 @@ export const App = defineComponent({
             return settings.value?.contact.mode === "before_chat" && storage.visitorToken() === null;
         }
 
+        /** The call runs in the card: a panel that opened for the terms or the form shuts, and the chat it came from stays. */
+        function showCall(): void {
+            screen.value = "chat";
+            if (!pending.fromChat) isOpen.value = false;
+        }
+
+        function showChat(): void {
+            screen.value = "chat";
+            isOpen.value = true;
+        }
+
         function enter(): void {
             const {target, question} = pending;
-            screen.value = target;
-            if (target === "call") void conversation.startCall();
-            else if (question !== undefined) void conversation.send(question);
+            if (target === "call") {
+                showCall();
+                void conversation.startCall();
+                return;
+            }
+            showChat();
+            if (question !== undefined) void conversation.send(question);
             else void conversation.startChat();
         }
 
+        function route(next: typeof pending): void {
+            pending = next;
+            if (props.preview) {
+                if (next.target === "chat") showChat();
+            } else if (needsTerms()) {
+                screen.value = "terms";
+                isOpen.value = true;
+            } else if (needsContact()) {
+                screen.value = "contact";
+                isOpen.value = true;
+            } else enter();
+        }
+
         function go(target: "chat" | "call", question?: string): void {
-            pending = {target, question};
-            if (props.preview) screen.value = target;
-            else if (needsTerms()) screen.value = "terms";
-            else if (needsContact()) screen.value = "contact";
-            else enter();
+            route({target, question, fromChat: isOpen.value && screen.value === "chat"});
+        }
+
+        function openChat(): void {
+            if (conversation.callLive.value || conversation.calling.value) showChat();
+            else go("chat");
         }
 
         function acceptTerms(): void {
             storage.acceptTerms();
-            go(pending.target, pending.question);
+            route(pending);
         }
 
         async function submitContact(details: ContactDetails): Promise<void> {
@@ -145,37 +166,36 @@ export const App = defineComponent({
             // A call that can't be goes on as text, with what they said.
             const problem = conversation.callProblem.value;
             if (target === "call" && !started && problem !== null && problem !== "failed" && settings.value?.mode !== "voice") return;
-            screen.value = target;
+            if (target === "call") showCall();
+            else showChat();
             if (started && question !== undefined) void conversation.send(question);
-        }
-
-        function open(): void {
-            const replyWaiting = conversation.unread.value > 0;
-            isOpen.value = true;
-            invited.value = false;
-            if (!opened) {
-                opened = true;
-                firstScreen(replyWaiting);
-            }
         }
 
         function close(): void {
             isOpen.value = false;
+            expanded.value = false;
+        }
+
+        function minimize(): void {
+            close();
+            minimized.value = true;
+            if (!props.preview) storage.setMinimized(true);
+        }
+
+        function restore(): void {
+            minimized.value = false;
+            if (!props.preview) storage.setMinimized(false);
         }
 
         // A call that can't be goes on as text, where there is text.
         watch(conversation.callProblem, (problem) => {
             if (problem === null || problem === "failed" || settings.value?.mode === "voice") return;
-            screen.value = "chat";
+            showChat();
             void conversation.startChat();
         });
-        // An operator's reply has nowhere to show on a screen with no conversation on it.
-        watch(conversation.operatorWrote, () => {
-            const onCall = conversation.callLive.value || conversation.calling.value;
-            if (screen.value === "home" || (screen.value === "call" && !onCall)) screen.value = "chat";
-        });
+        // An operator who took the call over goes on in the chat, where their card is.
         watch(conversation.callEnded, (ended) => {
-            if (ended && (conversation.handedOffInCall.value || settings.value?.mode !== "voice")) screen.value = "chat";
+            if (ended && conversation.handedOffInCall.value) showChat();
         });
 
         async function load(language: Locale | null): Promise<void> {
@@ -203,15 +223,11 @@ export const App = defineComponent({
         const previewState = ref<PreviewState | null>(null);
         if (props.preview) {
             usePreviewBridge({settings: settings, state: previewState, fullScreen, i18n});
-            watch(previewState, (state) => {
+            // The launcher and the call are the card; the welcome is the chat's first look, or the card where there's no chat.
+            watch([previewState, () => settings.value?.mode], ([state, mode]) => {
                 if (state === null) return;
-                isOpen.value = state !== "launcher";
-                if (state === "welcome") {
-                    const mode = settings.value?.mode;
-                    screen.value = mode === "text" ? "chat" : mode === "voice" ? "call" : "home";
-                } else if (state !== "launcher") {
-                    screen.value = state;
-                }
+                isOpen.value = state === "terms" || state === "contact" || state === "chat" || (state === "welcome" && mode !== "voice");
+                screen.value = state === "terms" || state === "contact" ? state : "chat";
             });
         }
 
@@ -222,7 +238,7 @@ export const App = defineComponent({
         /** A phone's open panel fills the screen, and the page behind it stays where it was. */
         let pageOverflow: string | null = null;
         watch(
-            () => isOpen.value && fullScreen.value && !props.preview,
+            () => isOpen.value && fullScreen.value && screen.value !== "terms" && !props.preview,
             (locked) => {
                 const page = document.documentElement;
                 if (locked) {
@@ -239,7 +255,7 @@ export const App = defineComponent({
             phone?.addEventListener("change", onPhoneChange);
             if (props.preview || identity === null) return;
             await load(requested);
-            if (settings.value !== null && storage.takeResumeOpen()) open();
+            if (settings.value !== null && storage.takeResumeOpen()) go("chat");
         });
 
         onBeforeUnmount(() => {
@@ -256,10 +272,14 @@ export const App = defineComponent({
             conversation,
             preview: props.preview,
             previewSample: computed(() => previewState.value !== "welcome"),
+            previewCall: computed(() => previewState.value === "call"),
             fullScreen,
             screen,
+            expanded,
             go,
+            openChat,
             close,
+            minimize,
             chooseLanguage,
             openImage: (url, name) => {
                 image.value = {url, name};
@@ -271,63 +291,82 @@ export const App = defineComponent({
             event.stopPropagation();
         };
 
+        function renderPanel(current: WidgetSettings, onLeft: boolean, covering: boolean) {
+            return (
+                <section
+                    class={["panel", onLeft && "panel-left", covering && "panel-full", expanded.value && !fullScreen.value && screen.value === "chat" && "panel-wide", screen.value !== "chat" && "panel-fit"]}
+                    role="dialog"
+                    aria-label={current.texts.title}
+                    onKeyup={keepFromThePage}
+                    onKeypress={keepFromThePage}
+                    onKeydown={(event: KeyboardEvent) => {
+                        keepFromThePage(event);
+                        if (event.key !== "Escape") return;
+                        if (image.value !== null) image.value = null;
+                        else close();
+                    }}
+                >
+                    {screen.value === "chat" ? (
+                        <Chat
+                            onFollowedLink={() => {
+                                // The next page is for reading: a phone's open chat would cover it.
+                                if (fullScreen.value) close();
+                                else storage.setResumeOpen();
+                            }}
+                        />
+                    ) : null}
+                    {screen.value === "terms" ? <Terms onAccept={acceptTerms} /> : null}
+                    {screen.value === "contact" ? <ContactForm busy={busy.value} onSubmit={(details: ContactDetails) => void submitContact(details)} /> : null}
+                    {image.value === null ? null : (
+                        <div class="lightbox">
+                            <button
+                                type="button"
+                                class="header-button lightbox-close"
+                                aria-label={i18n.t("header.close")}
+                                onClick={() => {
+                                    image.value = null;
+                                }}
+                            >
+                                <Icon name="x" size={18} />
+                            </button>
+                            <img src={image.value.url} alt={image.value.name} />
+                        </div>
+                    )}
+                </section>
+            );
+        }
+
         return () => {
             const current = settings.value;
             if (current === null) return null;
             const onLeft = current.branding.position === "bottom-left";
             const [orbOne, orbTwo] = orbColors.value;
+            const onCall = conversation.callLive.value || conversation.calling.value;
+            const unread = conversation.unread.value;
+            // A phone's open panel covers the page, and the card under it. The terms stay a card in the corner.
+            const covered = isOpen.value && fullScreen.value && screen.value !== "terms";
             return (
                 <div
                     class="root"
                     lang={isLocale(i18n.locale.value) ? i18n.locale.value : undefined}
                     style={{"--brand": colors.value.brand, "--on-brand": colors.value.onBrand, "--ring": colors.value.ring, "--orb-1": orbOne, "--orb-2": orbTwo}}
                 >
-                    {isOpen.value ? null : <Launcher unread={conversation.unread.value} invite={invited.value} onOpen={open} />}
-                    {isOpen.value ? (
-                        <section
-                            ref={panel}
-                            class={["panel", onLeft && "panel-left", fullScreen.value && "panel-full"]}
-                            role="dialog"
-                            aria-label={current.texts.title}
-                            onKeyup={keepFromThePage}
-                            onKeypress={keepFromThePage}
-                            onKeydown={(event: KeyboardEvent) => {
-                                keepFromThePage(event);
-                                if (event.key !== "Escape") return;
-                                if (image.value !== null) image.value = null;
-                                else close();
-                            }}
-                        >
-                            {screen.value === "home" ? <Home /> : null}
-                            {screen.value === "chat" ? (
-                                <Chat
-                                    onFollowedLink={() => {
-                                        // The next page is for reading: a phone's open chat would cover it.
-                                        if (fullScreen.value) close();
-                                        else storage.setResumeOpen();
-                                    }}
-                                />
-                            ) : null}
-                            {screen.value === "call" ? <Call /> : null}
-                            {screen.value === "terms" ? <Terms onAccept={acceptTerms} /> : null}
-                            {screen.value === "contact" ? <ContactForm busy={busy.value} onSubmit={(details: ContactDetails) => void submitContact(details)} /> : null}
-                            {image.value === null ? null : (
-                                <div class="lightbox">
-                                    <button
-                                        type="button"
-                                        class="header-button lightbox-close"
-                                        aria-label={i18n.t("header.close")}
-                                        onClick={() => {
-                                            image.value = null;
-                                        }}
-                                    >
-                                        <Icon name="x" size={18} />
-                                    </button>
-                                    <img src={image.value.url} alt={image.value.name} />
-                                </div>
+                    {covered ? (
+                        renderPanel(current, onLeft, true)
+                    ) : (
+                        <div class={["stack", onLeft && "stack-left", fullScreen.value && "stack-phone"]}>
+                            {isOpen.value ? renderPanel(current, onLeft, false) : null}
+                            {/* The terms are a card of their own, with Cancel: nothing else waits under them. */}
+                            {isOpen.value ? (
+                                screen.value === "terms" ? null : <Dock />
+                            ) : minimized.value && !onCall ? (
+                                <Minimized unread={unread} onRestore={restore} />
+                            ) : (
+                                <Card unread={unread} />
                             )}
-                        </section>
-                    ) : null}
+                            {minimized.value && !isOpen.value && !onCall ? null : <p class="attribution">{i18n.t("footer.powered_by")}</p>}
+                        </div>
+                    )}
                 </div>
             );
         };

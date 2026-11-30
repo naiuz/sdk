@@ -20,6 +20,9 @@ export interface WidgetStorage {
     /** A link the visitor followed with the panel open, for the page it brings them to. */
     takeResumeOpen(): boolean;
     setResumeOpen(): void;
+    /** The visitor shrank the card to the orb: it stays that way on their next pages. */
+    minimized(): boolean;
+    setMinimized(minimized: boolean): void;
 }
 
 type Area = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -116,6 +119,11 @@ export function createStorage(
         },
         setResumeOpen: () => {
             tab.setItem(key("resume-open"), String(Date.now()));
+        },
+        minimized: () => local.getItem(key("minimized")) === "1",
+        setMinimized: (minimized) => {
+            if (minimized) local.setItem(key("minimized"), "1");
+            else local.removeItem(key("minimized"));
         },
     };
 }

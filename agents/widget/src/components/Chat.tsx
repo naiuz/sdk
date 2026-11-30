@@ -3,21 +3,26 @@ import {useWidget} from "../context";
 import {followOnThisSite, isSafeLink, isSameSite} from "../links";
 import type {Quote} from "../settings";
 import type {Line} from "../transcript";
+import {CallStrip} from "./Card";
 import {Composer} from "./Composer";
-import {Face, HeaderButton, LanguageChip} from "./Header";
+import {PanelHeader} from "./Header";
 import {Message} from "./Message";
 
 /** How far from the end still counts as following the conversation. */
 const FOLLOW_THRESHOLD_PX = 80;
 
-/** The conversation: the list, fading out under the header, the composer, and what's going wrong if anything is. */
+/**
+ * The conversation: the list, fading out under the header, the composer, and what's going wrong if anything is. The agent
+ * speaks in plain text and the visitor in the brand colour; before the visitor has written, the suggested questions wait
+ * under the welcome.
+ */
 export const Chat = defineComponent({
     name: "Chat",
     emits: ["followedLink"],
     setup(_props, {emit}) {
-        const {settings, colors, i18n, go, close, conversation, screen, preview, previewSample, fullScreen} = useWidget();
+        const {settings, i18n, conversation, screen, preview, previewSample, fullScreen} = useWidget();
         const {t} = i18n;
-        const {transcript, failure, callProblem, fileProblem, operatorTyping, loadingLog, hasEarlier, callLive, calling} = conversation;
+        const {transcript, failure, callProblem, fileProblem, operatorTyping, loadingLog, hasEarlier} = conversation;
         const list = ref<HTMLElement | null>(null);
         const following = ref(true);
         const replyTo = ref<Quote | null>(null);
@@ -102,7 +107,7 @@ export const Chat = defineComponent({
         }
 
         return () => {
-            const {texts, mode, contact} = settings.value;
+            const {texts, contact} = settings.value;
             // When the agent asks for details, the consent line sits over the first message.
             const consentLine = contact.mode === "agent_asks" ? contact.consent : null;
             const problem =
@@ -123,45 +128,8 @@ export const Chat = defineComponent({
                             : null;
             return (
                 <div class="screen chat">
-                    <header class="chat-header" style={{background: colors.value.brand, color: colors.value.onBrand}}>
-                        {mode === "voice_and_text" && !callLive.value ? (
-                            <HeaderButton
-                                label={t("header.back")}
-                                icon="back"
-                                onClick={() => {
-                                    screen.value = "home";
-                                }}
-                            />
-                        ) : null}
-                        <Face size={36} />
-                        <div class="chat-title">
-                            <h2 class="title">{texts.title}</h2>
-                            <p class="subtitle">{t("header.assistant")}</p>
-                        </div>
-                        <LanguageChip />
-                        {mode !== "text" && !callLive.value ? (
-                            <HeaderButton
-                                label={t("header.call")}
-                                icon="phone"
-                                onClick={() => {
-                                    go("call");
-                                }}
-                            />
-                        ) : null}
-                        {/* The call goes on with the panel shut, and the launcher says so. */}
-                        {callLive.value || calling.value ? <HeaderButton label={t("header.minimize")} icon="down" onClick={close} /> : <HeaderButton label={t("header.close")} icon="x" onClick={close} />}
-                    </header>
-                    {callLive.value ? (
-                        <button
-                            type="button"
-                            class="back-to-call"
-                            onClick={() => {
-                                screen.value = "call";
-                            }}
-                        >
-                            {t("call.back_to_call")}
-                        </button>
-                    ) : null}
+                    <PanelHeader />
+                    {fullScreen.value ? <CallStrip /> : null}
                     <div ref={list} class="chat-list" role="log" aria-live="polite" onScroll={onScroll} onClick={onClick}>
                         {hasEarlier.value ? (
                             <button
@@ -179,7 +147,7 @@ export const Chat = defineComponent({
                         {!loadingLog.value && lines.value.length === 0 && texts.welcome !== null ? (
                             <div class="message">
                                 <div class="message-body">
-                                    <div class="bubble">{texts.welcome}</div>
+                                    <div class="bubble bubble-plain">{texts.welcome}</div>
                                 </div>
                             </div>
                         ) : null}
@@ -209,6 +177,22 @@ export const Chat = defineComponent({
                                 />
                             ),
                         )}
+                        {!hasVisitorLine.value && !loadingLog.value && texts.suggested_questions.length > 0 ? (
+                            <div class="suggestions" role="group" aria-label={t("suggestions.label")}>
+                                {texts.suggested_questions.map((question) => (
+                                    <button
+                                        key={question}
+                                        type="button"
+                                        class="suggestion"
+                                        onClick={() => {
+                                            if (!preview) void conversation.send(question);
+                                        }}
+                                    >
+                                        {question}
+                                    </button>
+                                ))}
+                            </div>
+                        ) : null}
                         {transcript.value.typing ? (
                             <div class="message" aria-label={t("messages.agent_typing")}>
                                 <div class="bubble typing">
@@ -220,22 +204,6 @@ export const Chat = defineComponent({
                         ) : null}
                         {operatorTyping.value === null ? null : <p class="notice typing-name">{t("messages.typing", {name: operatorTyping.value.name ?? t("sender.operator")})}</p>}
                     </div>
-                    {!hasVisitorLine.value && texts.suggested_questions.length > 0 ? (
-                        <div class="suggestions suggestions-chat" role="group" aria-label={t("suggestions.label")}>
-                            {texts.suggested_questions.map((question) => (
-                                <button
-                                    key={question}
-                                    type="button"
-                                    class="suggestion"
-                                    onClick={() => {
-                                        if (!preview) void conversation.send(question);
-                                    }}
-                                >
-                                    <span>{question}</span>
-                                </button>
-                            ))}
-                        </div>
-                    ) : null}
                     {failure.value === "connect" ? (
                         <div class="problem-row">
                             <span>{t("problems.connect")}</span>
@@ -261,7 +229,6 @@ export const Chat = defineComponent({
                             scrollToEnd();
                         }}
                     />
-                    {fullScreen.value ? null : <p class="attribution attribution-chat">{t("footer.powered_by")}</p>}
                 </div>
             );
         };

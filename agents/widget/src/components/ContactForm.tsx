@@ -4,7 +4,7 @@ import {useWidget} from "../context";
 import {isSafeLink} from "../links";
 import {cursorAfterDigits, digitsBeforeCursor, formatPhone, phoneStartFor, phoneTyped, toE164} from "../phone";
 import type {ContactDetails} from "../settings";
-import {HeaderButton} from "./Header";
+import {PanelHeader} from "./Header";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -16,7 +16,7 @@ export const ContactForm = defineComponent({
     },
     emits: ["submit"],
     setup(props, {emit}) {
-        const {settings, colors, i18n, close, conversation} = useWidget();
+        const {settings, colors, i18n, conversation} = useWidget();
         const {t} = i18n;
         const name = ref("");
         const country = ref(UZBEKISTAN);
@@ -81,18 +81,13 @@ export const ContactForm = defineComponent({
         const fieldError = (field: string) => conversation.contactErrors.value[`contact.${field}`] ?? null;
 
         return () => {
-            const {contact, texts} = settings.value;
+            const {contact} = settings.value;
             const shown = attempted.value ? problems.value : {name: false, phone: false, email: false, consent: false};
             const optional = (field: "name" | "phone" | "email") => (contact.fields[field].required ? "" : ` ${t("contact.optional")}`);
             const policy = contact.consent?.privacy_policy_url ?? null;
             return (
                 <div class="screen form-screen">
-                    <header class="chat-header" style={{background: colors.value.brand, color: colors.value.onBrand}}>
-                        <div class="chat-title">
-                            <h2 class="title">{texts.title}</h2>
-                        </div>
-                        <HeaderButton label={t("header.close")} icon="x" onClick={close} />
-                    </header>
+                    <PanelHeader />
                     <form
                         class="form-body"
                         style={{"--ring": colors.value.ring}}

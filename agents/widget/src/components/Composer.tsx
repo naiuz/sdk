@@ -6,7 +6,10 @@ import {Icon} from "./Icon";
 
 const ACCEPTED = ".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt";
 
-/** Where the visitor writes: a file if the widget takes them, the message it answers if they chose one, and Send. */
+/**
+ * Where the visitor writes: one box with the field on top and its tools under it, a file on the left where the widget takes
+ * them, and on the right a call where there's voice, then Send. The message it answers, if they chose one, sits above.
+ */
 export const Composer = defineComponent({
     name: "Composer",
     props: {
@@ -14,7 +17,7 @@ export const Composer = defineComponent({
     },
     emits: ["clearReply", "sent"],
     setup(props, {emit}) {
-        const {i18n, settings, colors, conversation, preview} = useWidget();
+        const {i18n, settings, colors, conversation, preview, go} = useWidget();
         const {t} = i18n;
         const text = ref("");
         const field = ref<HTMLTextAreaElement | null>(null);
@@ -50,64 +53,82 @@ export const Composer = defineComponent({
             emit("sent");
         }
 
-        return () => (
-            <form
-                class="composer"
-                onSubmit={(event: Event) => {
-                    event.preventDefault();
-                    submit();
-                }}
-            >
-                {props.replyTo === null ? null : (
-                    <div class="composer-reply">
-                        <span>{props.replyTo.excerpt ?? t("messages.attachment")}</span>
-                        <button
-                            type="button"
-                            aria-label={t("reply.cancel")}
-                            onClick={() => {
-                                emit("clearReply");
-                            }}
-                        >
-                            <Icon name="x" size={14} />
-                        </button>
-                    </div>
-                )}
-                <div class="composer-row" style={{"--ring": colors.value.ring}}>
-                    {settings.value.features.attachments ? (
-                        <>
-                            <input ref={fileInput} type="file" accept={ACCEPTED} hidden onChange={onFile} />
+        return () => {
+            const canCall = settings.value.mode !== "text" && !conversation.callLive.value && !conversation.calling.value;
+            return (
+                <form
+                    class="composer"
+                    onSubmit={(event: Event) => {
+                        event.preventDefault();
+                        submit();
+                    }}
+                >
+                    {props.replyTo === null ? null : (
+                        <div class="composer-reply">
+                            <span>{props.replyTo.excerpt ?? t("messages.attachment")}</span>
                             <button
                                 type="button"
-                                class="icon-button"
-                                aria-label={t("attachments.attach")}
+                                aria-label={t("reply.cancel")}
                                 onClick={() => {
-                                    fileInput.value?.click();
+                                    emit("clearReply");
                                 }}
                             >
-                                <Icon name="clip" size={18} />
+                                <Icon name="x" size={14} />
                             </button>
-                        </>
-                    ) : null}
-                    <textarea
-                        ref={field}
-                        rows={1}
-                        maxlength={10000}
-                        value={text.value}
-                        placeholder={t("composer.placeholder")}
-                        aria-label={t("composer.placeholder")}
-                        onInput={onInput}
-                        onKeydown={(event: KeyboardEvent) => {
-                            if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
-                                event.preventDefault();
-                                submit();
-                            }
-                        }}
-                    />
-                    <button type="submit" class="send-button" style={{background: colors.value.brand, color: colors.value.onBrand}} aria-label={t("composer.send")} disabled={text.value.trim() === ""}>
-                        <Icon name="send" size={18} />
-                    </button>
-                </div>
-            </form>
-        );
+                        </div>
+                    )}
+                    <div class="composer-box" style={{"--ring": colors.value.ring}}>
+                        <textarea
+                            ref={field}
+                            rows={1}
+                            maxlength={10000}
+                            value={text.value}
+                            placeholder={t(canCall ? "composer.placeholder_or" : "composer.placeholder")}
+                            aria-label={t("composer.placeholder")}
+                            onInput={onInput}
+                            onKeydown={(event: KeyboardEvent) => {
+                                if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+                                    event.preventDefault();
+                                    submit();
+                                }
+                            }}
+                        />
+                        <div class="composer-tools">
+                            {settings.value.features.attachments ? (
+                                <>
+                                    <input ref={fileInput} type="file" accept={ACCEPTED} hidden onChange={onFile} />
+                                    <button
+                                        type="button"
+                                        class="tool-button tool-button-quiet"
+                                        aria-label={t("attachments.attach")}
+                                        onClick={() => {
+                                            fileInput.value?.click();
+                                        }}
+                                    >
+                                        <Icon name="clip" size={18} />
+                                    </button>
+                                </>
+                            ) : null}
+                            <span class="composer-gap" />
+                            {canCall ? (
+                                <button
+                                    type="button"
+                                    class="tool-button"
+                                    aria-label={t("card.call")}
+                                    onClick={() => {
+                                        go("call");
+                                    }}
+                                >
+                                    <Icon name="phone" size={18} />
+                                </button>
+                            ) : null}
+                            <button type="submit" class="send-button" style={{background: colors.value.brand, color: colors.value.onBrand}} aria-label={t("composer.send")} disabled={text.value.trim() === ""}>
+                                <Icon name="send" size={18} />
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            );
+        };
     },
 });

@@ -6,6 +6,7 @@ import {isSafeLink} from "../links";
 import {Icon} from "./Icon";
 
 const FLAGS: Record<string, string> = {uz: "🇺🇿", ru: "🇷🇺", en: "🇬🇧"};
+const NAMES: Record<string, string> = {uz: "Oʻzbekcha", ru: "Русский", en: "English"};
 
 /** The agent's face: the customer's image if they set one, otherwise the orb. */
 export const Face = defineComponent({
@@ -40,10 +41,14 @@ export const Face = defineComponent({
     },
 });
 
-/** A chip with the flag and the code, when the agent has more than one language. */
+/**
+ * The language, when the agent has more than one: the flag and a chevron on the card, the flag and the language's own name
+ * in the panel. A native select lies over it, so it works by touch and by keys as the page's own would.
+ */
 export const LanguageChip = defineComponent({
     name: "LanguageChip",
-    setup() {
+    props: {named: {type: Boolean, default: false}},
+    setup(props) {
         const {settings, i18n, chooseLanguage} = useWidget();
         return () => {
             const languages = settings.value.languages.filter(isLocale);
@@ -51,9 +56,11 @@ export const LanguageChip = defineComponent({
             const current = i18n.locale.value;
             return (
                 <label class="language-chip">
-                    <span aria-hidden="true">
-                        {FLAGS[current]} {current.toUpperCase()}
+                    <span class="flag" aria-hidden="true">
+                        {FLAGS[current]}
                     </span>
+                    {props.named ? <span aria-hidden="true">{NAMES[current]}</span> : null}
+                    <Icon name="down" size={12} />
                     <select
                         aria-label={i18n.t("header.language")}
                         value={current}
@@ -64,7 +71,7 @@ export const LanguageChip = defineComponent({
                     >
                         {languages.map((language) => (
                             <option key={language} value={language} selected={language === current}>
-                                {FLAGS[language]} {language.toUpperCase()}
+                                {FLAGS[language]} {NAMES[language]}
                             </option>
                         ))}
                     </select>
@@ -74,7 +81,7 @@ export const LanguageChip = defineComponent({
     },
 });
 
-/** A round button on the header's colour. */
+/** A square icon button on the widget's white: hovers in slate, and says what it does to a screen reader. */
 export function HeaderButton(props: {label: string; icon: Parameters<typeof Icon>[0]["name"]; onClick: () => void}) {
     return (
         <button type="button" class="header-button" aria-label={props.label} onClick={props.onClick}>
@@ -82,3 +89,30 @@ export function HeaderButton(props: {label: string; icon: Parameters<typeof Icon
         </button>
     );
 }
+
+/** The panel's top: the agent's face and name, the language, and the panel's size, or on a phone the way back to the page. */
+export const PanelHeader = defineComponent({
+    name: "PanelHeader",
+    setup() {
+        const {settings, i18n, fullScreen, expanded, close} = useWidget();
+        const {t} = i18n;
+        return () => (
+            <header class="panel-header">
+                <Face size={32} />
+                <h2 class="title">{settings.value.texts.title}</h2>
+                <LanguageChip named />
+                {fullScreen.value ? (
+                    <HeaderButton label={t("header.close")} icon="down" onClick={close} />
+                ) : (
+                    <HeaderButton
+                        label={expanded.value ? t("header.shrink") : t("header.expand")}
+                        icon={expanded.value ? "minimize" : "maximize"}
+                        onClick={() => {
+                            expanded.value = !expanded.value;
+                        }}
+                    />
+                )}
+            </header>
+        );
+    },
+});

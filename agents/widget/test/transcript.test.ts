@@ -1,6 +1,6 @@
 import {describe, expect, test} from "vitest";
 import type {LogMessage} from "../src/settings";
-import {EMPTY_TRANSCRIPT, firstStoredId, lastSaid, lastStoredId, nextTranscript} from "../src/transcript";
+import {EMPTY_TRANSCRIPT, firstStoredId, lastStoredId, nextTranscript} from "../src/transcript";
 import type {Transcript, TranscriptEvent} from "../src/transcript";
 
 const play = (...events: TranscriptEvent[]): Transcript => events.reduce(nextTranscript, EMPTY_TRANSCRIPT);
@@ -196,10 +196,4 @@ test("the end of a conversation says so, once", () => {
 test("what was said before the end is past a thumb, as the next conversation counts its events afresh", () => {
     const state = play({type: "message", message: {source: "ai", message: "Salom", eventId: 2}}, {type: "ended"});
     expect(state.lines[0]).toMatchObject({eventId: null});
-});
-
-test("the caption follows the last thing said, the visitor's too", () => {
-    const state = play({type: "message", message: {source: "ai", message: "Salom", eventId: 1}}, {type: "message", message: {source: "user", message: "Rahmat", spoken: true, language: "uz", occurredAt: "t"}});
-    expect(lastSaid(state)).toMatchObject({text: "Rahmat"});
-    expect(lastSaid(EMPTY_TRANSCRIPT)).toBeNull();
 });

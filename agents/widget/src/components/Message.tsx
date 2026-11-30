@@ -11,7 +11,7 @@ function initials(name: string | null): string {
     return (name ?? "").trim().charAt(0).toUpperCase() || "•";
 }
 
-/** A line of the conversation: the visitor's on the right in the brand colour, the agent's and operators' on the left in slate. */
+/** A line of the conversation: the visitor's on the right in the brand colour, the agent's and operators' on the left in plain text. */
 export const Message = defineComponent({
     name: "Message",
     props: {
@@ -150,7 +150,7 @@ export const Message = defineComponent({
                 <div class={["message", actionsOpen.value && "message-open"]} {...openable()}>
                     <div class="message-body">
                         {line.text === "" && line.replyTo === null && !line.streaming ? null : (
-                            <div class="bubble">
+                            <div class="bubble bubble-plain">
                                 {line.replyTo === null ? null : quote(line.replyTo)}
                                 <Markdown text={line.text} />
                                 {line.streaming ? <span class="caret" /> : null}
@@ -174,7 +174,7 @@ export const Message = defineComponent({
                         {line.operator.name === null ? null : <span class="message-name">{line.operator.name}</span>}
                         <div class="message-body">
                             {line.text === "" && line.replyTo === null ? null : (
-                                <div class="bubble">
+                                <div class="bubble bubble-plain">
                                     {line.replyTo === null ? null : quote(line.replyTo)}
                                     <Markdown text={line.text} />
                                 </div>

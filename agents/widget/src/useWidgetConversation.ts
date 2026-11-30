@@ -55,8 +55,6 @@ export function useWidgetConversation(options: {
     const callStartedAt = ref<number | null>(null);
     const handedOffInCall = ref(false);
     const callEnded = ref(false);
-    /** Goes up with each operator's reply, for a screen with nowhere to show it. */
-    const operatorWrote = ref(0);
 
     let serverUrl: string | null = null;
     let starting: Promise<boolean> | null = null;
@@ -142,7 +140,6 @@ export function useWidgetConversation(options: {
             if (message.source === "operator") {
                 clearTimeout(typingTimer);
                 operatorTyping.value = null;
-                operatorWrote.value += 1;
                 // Its files and quote are in the log, and it's stored already, so that's read from before it.
                 if (hasVisitor) catchUp(newestBefore);
             }
@@ -574,7 +571,6 @@ export function useWidgetConversation(options: {
         callStartedAt,
         callEnded,
         handedOffInCall,
-        operatorWrote,
         callLive: computed(() => call.status.value !== "disconnected"),
         agentMode: call.mode,
         muted: call.micMuted,
