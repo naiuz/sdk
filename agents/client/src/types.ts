@@ -66,7 +66,8 @@ export interface UnhandledClientToolCall {
 }
 
 export interface Callbacks {
-    onConnect?: (details: {conversationId: string; status: ConversationStatus}) => void;
+    /** The session is open, on this conversation, in its status and the language it's in. */
+    onConnect?: (details: {conversationId: string; status: ConversationStatus; language: LanguageCode}) => void;
     /**
      * The conversation's status from the first metadata, then from any reconnect's that changes it: an operator who
      * took over while the connection was down, for example.
@@ -92,7 +93,10 @@ export interface Callbacks {
     onInterruption?: (interruption: {eventId: number}) => void;
     /** A tool the agent is using: its name, its type and how it's going. Never its values or its result. */
     onAgentToolResponse?: (tool: {toolName: string; toolType: AgentToolResponse["tool_type"]; status: AgentToolResponse["status"]}) => void;
-    /** The agent moved to this language, and what it says from here on is in it. */
+    /**
+     * The conversation moved to this language, and what the agent says from here on is in it: the agent switched, or a
+     * reconnect found the conversation in another language than the last metadata said.
+     */
     onLanguageChange?: (change: {language: LanguageCode}) => void;
     /** A check stopped a reply. `retry` means a new reply is coming; `end` and `transfer` say what happens instead. */
     onGuardrailTriggered?: (trigger: {name: string; action: "end" | "retry" | "transfer"}) => void;

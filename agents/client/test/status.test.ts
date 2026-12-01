@@ -14,7 +14,7 @@ afterEach(() => {
 describe("the conversation's status", () => {
     test("reports the conversation's status from each metadata", async () => {
         const {calls, sockets} = await connected();
-        expect(calls.onConnect).toEqual([[{conversationId: CONVERSATION, status: "ai_handling"}]]);
+        expect(calls.onConnect).toEqual([[{conversationId: CONVERSATION, status: "ai_handling", language: "uz"}]]);
         expect(calls.onConversationStatus).toEqual([[{status: "ai_handling"}]]);
 
         // The connection drops, and the reconnect finds an operator handling the conversation.
@@ -30,6 +30,29 @@ describe("the conversation's status", () => {
         sockets.socket.open();
         sockets.socket.serverSends({...metadata("resume-3"), status: "human_handling"});
         expect(calls.onConversationStatus).toHaveLength(2);
+        expect(calls.onConnect).toHaveLength(1);
+    });
+});
+
+describe("the conversation's language", () => {
+    test("a reconnect that finds the conversation in another language reports the move, once", async () => {
+        const {calls, sockets} = await connected();
+        expect(calls.onLanguageChange).toEqual([]);
+
+        // The call beside this connection switched the conversation to Russian while it was down.
+        sockets.socket.serverCloses(1001, "ping_timeout");
+        await vi.advanceTimersByTimeAsync(1000);
+        sockets.socket.open();
+        sockets.socket.serverSends({...metadata("resume-2"), language: "ru"});
+        expect(calls.onLanguageChange).toEqual([[{language: "ru"}]]);
+
+        // The agent moves back, and a reconnect in the language it moved to says nothing new.
+        sockets.socket.serverSends({type: "language_changed", language: "uz"});
+        sockets.socket.serverCloses(1001, "ping_timeout");
+        await vi.advanceTimersByTimeAsync(1000);
+        sockets.socket.open();
+        sockets.socket.serverSends(metadata("resume-3"));
+        expect(calls.onLanguageChange).toEqual([[{language: "ru"}], [{language: "uz"}]]);
         expect(calls.onConnect).toHaveLength(1);
     });
 });

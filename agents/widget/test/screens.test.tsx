@@ -87,6 +87,10 @@ function must<Value>(value: Value | undefined): Value {
 }
 
 const conversationFailed = (page: {text: () => string}) => page.text().includes("The call couldn't start");
+type Page = Awaited<ReturnType<typeof show>>["page"];
+const callbacksOf = (session: (typeof sessions)[number]) => session.callbacks as Record<string, ((value: unknown) => void) | undefined>;
+const languageShown = (page: Page) => must(page.all().find((node) => node.tag === "select")).props.value;
+const composer = (page: Page) => must(page.all().find((node) => node.tag === "textarea"));
 const chat = () => must(sessions[0]);
 const call = () => must(sessions[1]);
 
@@ -884,6 +888,89 @@ describe("the language", () => {
         const {page} = await show(widget({mode: "text", languages: ["uz"]}));
         await page.press("Send a message");
         expect(chat().started[0]?.overrides).toBeUndefined();
+    });
+
+    test("a conversation going on connects in its own language, and the widget follows it, sending nothing back", async () => {
+        localStorage.setItem(`neuronai-widget:${KEY}:session`, JSON.stringify({token: "kept", url: "wss://x.uz/ws"}));
+        const {page, asked} = await show(widget({mode: "text", languages: ["en", "ru"]}));
+        await page.press("Send a message");
+        expect(chat().started[0]).toMatchObject({token: "kept"});
+        expect(chat().started[0]?.overrides).toBeUndefined();
+        // The conversation is in Russian, whatever the page is in.
+        callbacksOf(chat()).onConnect?.({conversationId: "conv_1", status: "ai_handling", language: "ru"});
+        await settled();
+        expect(languageShown(page)).toBe("ru");
+        expect(composer(page).props.placeholder).toBe("Напишите сообщение…");
+        expect(asked.some(({url}) => url.includes("lang=ru"))).toBe(true);
+        expect(localStorage.getItem(`neuronai-widget:${KEY}:language`)).toBe("ru");
+        expect(chat().started).toHaveLength(1);
+        expect(chat().ended).toBe(0);
+    });
+
+    test("the agent switching languages moves the chip and the words with it, and sends nothing back", async () => {
+        const {page} = await show(widget({mode: "text", languages: ["en", "ru"]}));
+        await page.press("Send a message");
+        // A new conversation asks for the chip's language.
+        expect(chat().started[0]).toMatchObject({overrides: {language: "en"}});
+        callbacksOf(chat()).onConnect?.({conversationId: "conv_1", status: "new", language: "en"});
+        callbacksOf(chat()).onLanguageChange?.({language: "ru"});
+        await settled();
+        expect(languageShown(page)).toBe("ru");
+        expect(composer(page).props.placeholder).toBe("Напишите сообщение…");
+        expect(localStorage.getItem(`neuronai-widget:${KEY}:language`)).toBe("ru");
+        expect(chat().started).toHaveLength(1);
+        expect(chat().ended).toBe(0);
+    });
+
+    test("a language the widget has no words for leaves the chip where it is", async () => {
+        const {page} = await show(widget({mode: "text", languages: ["en", "ru"]}));
+        await page.press("Send a message");
+        callbacksOf(chat()).onLanguageChange?.({language: "kk"});
+        await settled();
+        expect(languageShown(page)).toBe("en");
+        expect(localStorage.getItem(`neuronai-widget:${KEY}:language`)).toBeNull();
+    });
+
+    test("a page reload on a conversation going on starts in its language, over the page's", async () => {
+        localStorage.setItem(`neuronai-widget:${KEY}:session`, JSON.stringify({token: "kept", url: "wss://x.uz/ws"}));
+        localStorage.setItem(`neuronai-widget:${KEY}:language`, "ru");
+        const {page, asked} = await show(widget({mode: "text", languages: ["en", "ru"]}));
+        expect(asked[0]?.url).toContain("lang=ru");
+        expect(page.hasButton("Написать")).toBe(true);
+        await page.press("Написать");
+        expect(chat().started[0]?.overrides).toBeUndefined();
+    });
+
+    test("with no conversation going on, the page's language comes before the one kept", async () => {
+        localStorage.setItem(`neuronai-widget:${KEY}:language`, "ru");
+        const {asked} = await show(widget({mode: "text", languages: ["en", "ru"]}));
+        expect(asked[0]?.url).toContain("lang=en");
+    });
+
+    test("a language picked with nothing connected goes with the next session, even one going on with the conversation", async () => {
+        localStorage.setItem(`neuronai-widget:${KEY}:session`, JSON.stringify({token: "kept", url: "wss://x.uz/ws"}));
+        const {page} = await show(widget({mode: "text", languages: ["en", "ru"]}));
+        fire(must(page.all().find((node) => node.tag === "select")), "onChange", {target: {value: "ru"}});
+        await settled();
+        expect(chat().started).toEqual([]);
+        await page.press("Написать");
+        expect(chat().started[0]).toMatchObject({token: "kept", overrides: {language: "ru"}});
+    });
+
+    test("a call that opens the conversation asks for the chip's language, the chat on its token doesn't, and a switch in the call moves the chip", async () => {
+        const {page} = await show(widget({mode: "voice", languages: ["en", "ru"]}));
+        await page.press("Start a call");
+        expect(call().started[0]).toMatchObject({token: "session-1", overrides: {language: "en"}});
+        expect(chat().started[0]).toMatchObject({token: "resume-1"});
+        expect(chat().started[0]?.overrides).toBeUndefined();
+        expect(page.hasButton("End call")).toBe(true);
+        callbacksOf(call()).onLanguageChange?.({language: "ru"});
+        await settled();
+        // The call runs on the card, which says so in Russian now.
+        expect(page.hasButton("Завершить")).toBe(true);
+        expect(localStorage.getItem(`neuronai-widget:${KEY}:language`)).toBe("ru");
+        expect(call().started).toHaveLength(1);
+        expect(chat().started).toHaveLength(1);
     });
 });
 

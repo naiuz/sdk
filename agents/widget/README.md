@@ -17,7 +17,7 @@ import "@naiuz/agents-widget";
 
 - **`widget-key`:** a web widget's key, from its channel page. Its look, texts and modes come from there, and it keeps its visitors, their messages and their files.
 - **`agent-id`:** a public agent's id, for a page on one of its allowed websites, with the agent's name and both modes.
-- **`lang`:** `uz`, `ru` or `en`. Left out, it goes by what the visitor chose, the page's language, then the browser's.
+- **`lang`:** `uz`, `ru` or `en`. Left out, it goes by what the visitor chose, the page's language, then the browser's. A conversation going on speaks its own language, over `lang`, and the widget follows it as the agent switches.
 - **`dynamic-variables`:** values for the agent's variables, as JSON.
 - **`api-url`:** where its server is, for a local one. Loaded as a script, it's where the script came from.
 

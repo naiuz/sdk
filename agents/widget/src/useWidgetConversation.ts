@@ -38,6 +38,8 @@ export function useWidgetConversation(options: {
     clientTools: () => Record<string, ClientToolHandler> | undefined;
     dynamicVariables: () => Record<string, string | number | boolean> | undefined;
     onChime: () => void;
+    /** The language the conversation is in, as a session opens on it and whenever it moves. */
+    onLanguage: (language: string) => void;
 }) {
     const {api, storage, hasVisitor, settings, locale, isOpen} = options;
 
@@ -63,6 +65,8 @@ export function useWidgetConversation(options: {
     let loaded = false;
     /** What a visitor told a session that never came: the next one takes it. */
     let unsentContact: ContactDetails = {};
+    /** A language the visitor picked that no session has asked for yet: the next one does, even one going on with the conversation. */
+    let picked = false;
     let typingTimer: ReturnType<typeof setTimeout> | undefined;
     let logTimer: ReturnType<typeof setTimeout> | undefined;
     let seenTimer: ReturnType<typeof setTimeout> | undefined;
@@ -184,6 +188,12 @@ export function useWidgetConversation(options: {
                 readLogSoon();
             } else apply({type: "history", messages});
         },
+        onConnect: ({language}) => {
+            options.onLanguage(language);
+        },
+        onLanguageChange: ({language}) => {
+            options.onLanguage(language);
+        },
         onDisconnect: (details) => {
             if (details.reason === "error" && !disposed) failure.value = "connect";
             // The server closes with 1000 once the conversation has ended.
@@ -195,6 +205,13 @@ export function useWidgetConversation(options: {
         // The first words of a call come before the text session is there, and a reply is one line whichever socket says it.
         onMessage: (message) => {
             if (message.source === "ai") apply({type: "message", message});
+        },
+        // A call that opens the conversation is first to hear its language, and the agent can switch it in a call.
+        onConnect: ({language}) => {
+            options.onLanguage(language);
+        },
+        onLanguageChange: ({language}) => {
+            options.onLanguage(language);
         },
         onDisconnect: () => {
             callStartedAt.value = null;
@@ -214,27 +231,34 @@ export function useWidgetConversation(options: {
         if (status !== "connected") apply({type: "cut"});
     });
 
-    function common(language = true) {
+    /**
+     * What every session sends. The chip's language goes with one that may open a conversation, and with the next after
+     * the visitor picks one; a conversation that goes on keeps its own, which the chip then follows. The chip is a
+     * widget's own, within the agent's languages; an agent's id has only what the agent allows.
+     */
+    function common(opening: boolean) {
         const clientTools = options.clientTools();
         const dynamicVariables = options.dynamicVariables();
+        const language = (opening || picked) && hasVisitor && settings.value?.languages.includes(locale.value) === true;
         return {
             textOnly: true,
             ...(clientTools === undefined ? {} : {clientTools}),
             ...(dynamicVariables === undefined ? {} : {dynamicVariables}),
-            // The chip is a widget's own, within the agent's languages; an agent's id has only what the agent allows.
-            ...(language && hasVisitor && settings.value?.languages.includes(locale.value) === true ? {overrides: {language: locale.value}} : {}),
+            ...(language ? {overrides: {language: locale.value}} : {}),
         };
     }
 
     /** The text session on this token. A language the conversation's agent hasn't got, as after a transfer, is dropped. */
-    async function connect(token: string, url: string): Promise<void> {
-        const session = {...common(), token, serverUrl: url};
+    async function connect(token: string, url: string, opening: boolean): Promise<void> {
+        const session = {...common(opening), token, serverUrl: url};
         try {
             await chat.startSession(session);
         } catch (error) {
             if (!(error instanceof SessionError && error.code === 4003 && session.overrides !== undefined)) throw error;
+            picked = false;
             await chat.startSession({...common(false), token, serverUrl: url});
         }
+        if (session.overrides !== undefined) picked = false;
         keepSession();
     }
 
@@ -254,7 +278,8 @@ export function useWidgetConversation(options: {
             if (kept !== null && Object.keys(details).length === 0) {
                 try {
                     serverUrl = kept.url;
-                    await connect(kept.token, kept.url);
+                    // The conversation goes on, in the language it's in.
+                    await connect(kept.token, kept.url, false);
                     return !disposed;
                 } catch (error) {
                     // A new session finds the same visitor and whatever they had open. An agent's id has only this token to go on, so only a clear no gives it up.
@@ -267,7 +292,8 @@ export function useWidgetConversation(options: {
             if (issued.visitor_token !== undefined) storage.setVisitorToken(issued.visitor_token);
             serverUrl = issued.url;
             if (disposed) return false;
-            await connect(issued.token, issued.url);
+            // It may open a conversation, so it asks for the chip's language. Where it finds the visitor's open one, the chip has followed that one's.
+            await connect(issued.token, issued.url, true);
             return !disposed;
         } catch (error) {
             if (error instanceof WidgetApiError && error.status === 422) {
@@ -385,10 +411,11 @@ export function useWidgetConversation(options: {
         if (issued.visitor_token !== undefined) storage.setVisitorToken(issued.visitor_token);
         serverUrl = issued.url;
         if (!current()) return;
-        await call.startSession({...common(), ...passOnAudio(), textOnly: false, token: issued.token, serverUrl: issued.url});
+        await call.startSession({...common(true), ...passOnAudio(), textOnly: false, token: issued.token, serverUrl: issued.url});
+        picked = false;
         const token = call.getResumeToken();
         if (token !== null && !disposed) {
-            await chat.startSession({...common(), token, serverUrl: issued.url}).catch(() => undefined);
+            await chat.startSession({...common(false), token, serverUrl: issued.url}).catch(() => undefined);
             keepSession();
         }
     }
@@ -468,13 +495,15 @@ export function useWidgetConversation(options: {
         await call.endSession();
     }
 
-    /** A new language for what comes next: a live session goes on in it. */
+    /** The visitor picked a language: a live session goes on in it, and with none, the next one asks for it. */
     async function languageChanged(): Promise<void> {
+        picked = true;
         const token = chat.getResumeToken();
         if (!hasVisitor || chat.status.value !== "connected" || token === null || serverUrl === null) return;
         try {
             await chat.endSession();
-            await chat.startSession({...common(), token, serverUrl});
+            await chat.startSession({...common(false), token, serverUrl});
+            picked = false;
             keepSession();
         } catch {
             failure.value = "connect";

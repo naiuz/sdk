@@ -62,7 +62,9 @@ export const App = defineComponent({
 
         const storage = createStorage(props.widgetKey ?? props.agentId ?? "preview");
         const api = new WidgetApi(props.apiUrl ?? defaultApiUrl, identity ?? {widgetKey: ""});
-        const requested = resolveLocale(props.lang, storage.language(), document.documentElement.lang, navigator.languages);
+        // A conversation going on speaks its own language, which the visitor keeps, over the page's.
+        const ongoing = storage.session() !== null;
+        const requested = resolveLocale(ongoing ? storage.language() : props.lang, ongoing ? (props.lang ?? null) : storage.language(), document.documentElement.lang, navigator.languages);
         const i18n = createI18n(requested ?? "uz");
         const settings = shallowRef<WidgetSettings | null>(null);
         const isOpen = ref(false);
@@ -88,6 +90,9 @@ export const App = defineComponent({
             dynamicVariables: () => parseVariables(props.dynamicVariables),
             onChime: () => {
                 chime.chime();
+            },
+            onLanguage: (language) => {
+                followConversation(language);
             },
         });
 
@@ -198,9 +203,14 @@ export const App = defineComponent({
             if (ended && conversation.handedOffInCall.value) showChat();
         });
 
+        let loads = 0;
+
         async function load(language: Locale | null): Promise<void> {
+            const asked = ++loads;
             try {
                 const found = await api.settings(language, storage.visitorToken());
+                // A language asked for since has the last word.
+                if (asked !== loads) return;
                 // On a change of language, what's on the page stays, with any call on it.
                 if (found !== null || settings.value === null) settings.value = found;
                 if (found !== null) {
@@ -219,6 +229,18 @@ export const App = defineComponent({
             storage.setLanguage(locale);
             i18n.locale.value = locale;
             if (!props.preview) void load(locale).then(() => conversation.languageChanged());
+        }
+
+        /**
+         * The language the conversation is in, as a session opens on it or the agent switches: the widget speaks it too,
+         * where it has the words, and the visitor keeps it. The conversation is in it already, so nothing goes back.
+         */
+        function followConversation(language: string): void {
+            if (!isLocale(language)) return;
+            storage.setLanguage(language);
+            if (language === i18n.locale.value) return;
+            i18n.locale.value = language;
+            void load(language);
         }
 
         const previewState = ref<PreviewState | null>(null);

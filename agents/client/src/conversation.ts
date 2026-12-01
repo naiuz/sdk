@@ -1,4 +1,4 @@
-import type {AudioFormat, AudioFormats, ClientToolCall, ConversationInitiationClientData, HistoryMessage, Overrides, ServerEvent} from "@naiuz/agents-protocol";
+import type {AudioFormat, AudioFormats, ClientToolCall, ConversationInitiationClientData, HistoryMessage, LanguageCode, Overrides, ServerEvent} from "@naiuz/agents-protocol";
 import {BrowserAudio} from "./audio/browser";
 import {newClientMessageId} from "./ids";
 import type {AudioIO} from "./audio/io";
@@ -89,6 +89,8 @@ export class Conversation {
     private readonly held: object[] = [];
     /** The status the last metadata gave, so a reconnect reports only a change. */
     private conversationStatus: ConversationStatus | null = null;
+    /** The language the conversation is in, from its metadata and any move since, so a reconnect reports only a change. */
+    private language: LanguageCode | null = null;
     /** Where the socket goes, and the token it first opens with. */
     private serverUrl: string;
     private sessionToken: string;
@@ -324,7 +326,7 @@ export class Conversation {
             return;
         }
         switch (event.type) {
-            case "conversation_initiation_metadata":
+            case "conversation_initiation_metadata": {
                 this.heardMetadata = true;
                 this.conversationId = event.conversation_id;
                 this.resumeToken = event.resume_token;
@@ -332,11 +334,14 @@ export class Conversation {
                 this.startCall(event.audio ?? null);
                 this.setStatus("connected");
                 for (const frame of this.held.splice(0)) this.send(frame);
+                // A move while the connection was down, as by the call beside it, is a move all the same.
+                const moved = this.language !== null && event.language !== this.language;
+                this.language = event.language;
                 if (this.connectedOnce) {
                     this.resendOnHistory = true;
                 } else {
                     this.connectedOnce = true;
-                    this.emit("onConnect", {conversationId: event.conversation_id, status: event.status});
+                    this.emit("onConnect", {conversationId: event.conversation_id, status: event.status, language: event.language});
                     // A call's mode comes with the agent's state.
                     if (this.call === null) this.changeMode("text");
                 }
@@ -344,9 +349,11 @@ export class Conversation {
                     this.conversationStatus = event.status;
                     this.emit("onConversationStatus", {status: event.status});
                 }
+                if (moved) this.emit("onLanguageChange", {language: event.language});
                 this.opening?.resolve();
                 this.opening = null;
                 break;
+            }
             case "conversation_history":
                 for (const line of event.messages) if (line.message_id !== null) this.seenMessageIds.add(line.message_id);
                 this.emit("onHistory", event.messages);
@@ -420,6 +427,7 @@ export class Conversation {
                 this.emit("onAgentToolResponse", {toolName: event.tool_name, toolType: event.tool_type, status: event.status});
                 break;
             case "language_changed":
+                this.language = event.language;
                 this.emit("onLanguageChange", {language: event.language});
                 break;
             case "guardrail_triggered":
