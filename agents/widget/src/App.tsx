@@ -314,10 +314,10 @@ export const App = defineComponent({
             event.stopPropagation();
         };
 
-        function renderPanel(current: WidgetSettings, onLeft: boolean, covering: boolean) {
+        function renderPanel(current: WidgetSettings, covering: boolean) {
             return (
                 <section
-                    class={["panel", onLeft && "panel-left", covering && "panel-full", expanded.value && !fullScreen.value && screen.value === "chat" && "panel-wide", screen.value !== "chat" && "panel-fit"]}
+                    class={["panel", covering && "panel-full", expanded.value && !fullScreen.value && screen.value === "chat" && "panel-wide", screen.value !== "chat" && "panel-fit"]}
                     role="dialog"
                     aria-label={current.texts.title}
                     onKeyup={keepFromThePage}
@@ -362,7 +362,6 @@ export const App = defineComponent({
         return () => {
             const current = settings.value;
             if (current === null) return null;
-            const onLeft = current.branding.position === "bottom-left";
             const [orbOne, orbTwo] = orbColors.value;
             const onCall = conversation.callLive.value || conversation.calling.value;
             const unread = conversation.unread.value;
@@ -375,10 +374,10 @@ export const App = defineComponent({
                     style={{"--brand": colors.value.brand, "--on-brand": colors.value.onBrand, "--ring": colors.value.ring, "--orb-1": orbOne, "--orb-2": orbTwo}}
                 >
                     {covered ? (
-                        renderPanel(current, onLeft, true)
+                        renderPanel(current, true)
                     ) : (
-                        <div class={["stack", onLeft && "stack-left", fullScreen.value && "stack-phone"]}>
-                            {isOpen.value ? renderPanel(current, onLeft, false) : null}
+                        <div class={["stack", fullScreen.value && "stack-phone"]}>
+                            {isOpen.value ? renderPanel(current, false) : null}
                             {/* The terms are a card of their own, with Cancel: nothing else waits under them. */}
                             {isOpen.value ? (
                                 screen.value === "terms" ? null : <Dock />

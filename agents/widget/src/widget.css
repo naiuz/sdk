@@ -64,11 +64,6 @@ p {
     gap: 16px;
     max-width: calc(100vw - 32px);
 }
-.stack-left {
-    right: auto;
-    left: 24px;
-    align-items: flex-start;
-}
 .attribution {
     margin-top: -12px;
     padding: 0 4px;
@@ -349,9 +344,6 @@ p {
     box-shadow: 0 24px 60px rgb(15 23 42 / 0.18);
     transform-origin: calc(100% - 24px) 100%;
     animation: panel-open 280ms cubic-bezier(0, 0, 0.2, 1);
-}
-.panel-left {
-    transform-origin: 24px 100%;
 }
 .panel-wide {
     width: min(720px, calc(100vw - 48px));

@@ -15,7 +15,7 @@ function widget(change: Partial<WidgetSettings> = {}): WidgetSettings {
         mode: "voice_and_text",
         locale: "en",
         languages: ["en"],
-        branding: {primary_color: "#0EA5E9", text_color: "#FFFFFF", bubble_icon: "default", position: "bottom-right"},
+        branding: {primary_color: "#0EA5E9", text_color: "#FFFFFF", bubble_icon: "default"},
         texts: {title: "Shop", subtitle: "Ask us", welcome: "Hi, I'm Madina", launcher_label: null, consent_text: null, terms_text: null, suggested_questions: []},
         contact: {mode: "agent_asks", fields: {name: {enabled: true, required: true}, phone: {enabled: false, required: false}, email: {enabled: false, required: false}}, consent: null},
         features: {voice: true, attachments: true, sound: false, feedback: false, in_page_links: false},

@@ -18,7 +18,6 @@ export interface WidgetBranding {
     orb_color?: string | null;
     orb_color_2?: string | null;
     bubble_icon?: string | null;
-    position?: string | null;
     launcher_message?: LauncherMessageTiming | null;
     logo_url?: string | null;
 }
