@@ -404,14 +404,25 @@ export function useWidgetConversation(options: {
         return audio;
     }
 
-    /** The session a call opens the conversation with, so the agent greets by voice. The text session follows on its token. */
+    /**
+     * The session a call opens the conversation with, so the agent greets by voice. The text session follows on its token.
+     * A language the agent hasn't got is dropped, as the chat drops it, and the call goes on in the agent's own.
+     */
     async function openWithCall(contact: ContactDetails, current: () => boolean, passOnAudio: () => {audio?: BrowserAudio}): Promise<void> {
         const issued = await api.session({mode: "voice", visitorToken: storage.visitorToken(), contact: contactToSend(contact), test: options.test});
         unsentContact = {};
         if (issued.visitor_token !== undefined) storage.setVisitorToken(issued.visitor_token);
         serverUrl = issued.url;
         if (!current()) return;
-        await call.startSession({...common(true), ...passOnAudio(), textOnly: false, token: issued.token, serverUrl: issued.url});
+        const session = {...common(true), textOnly: false, token: issued.token, serverUrl: issued.url};
+        try {
+            await call.startSession({...session, ...passOnAudio()});
+        } catch (error) {
+            if (!(error instanceof SessionError && error.code === 4003 && session.overrides !== undefined) || !current()) throw error;
+            // The refused session greeted nobody, so its token opens this one. The audio it had went with it.
+            picked = false;
+            await call.startSession({...common(false), textOnly: false, token: issued.token, serverUrl: issued.url});
+        }
         picked = false;
         const token = call.getResumeToken();
         if (token !== null && !disposed) {

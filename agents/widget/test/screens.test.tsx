@@ -776,6 +776,30 @@ describe("what the review found", () => {
         expect(page.text()).not.toContain("We couldn't connect");
     });
 
+    test("a call that opens the conversation in a language the agent hasn't got goes on in the agent's own", async () => {
+        const {page} = await show(widget());
+        let tries = 0;
+        call().startWith = () => {
+            tries += 1;
+            return tries === 1 ? Promise.reject(new SessionError(4003, "not_allowed")) : Promise.resolve();
+        };
+        await page.press("Start a call");
+        expect(call().started.map((one) => one.token)).toEqual(["session-1", "session-1"]);
+        expect(call().started[0]).toMatchObject({overrides: {language: "en"}, textOnly: false});
+        expect(call().started[1]).toMatchObject({textOnly: false});
+        expect(call().started[1]?.overrides).toBeUndefined();
+        expect(page.text()).not.toContain("The call couldn't start");
+        for (const words of ["Mute", "End call"]) expect(page.hasButton(words)).toBe(true);
+    });
+
+    test("a call refused for anything but its language still says it couldn't start", async () => {
+        const {page} = await show(widget());
+        call().startWith = () => Promise.reject(new SessionError(4003, "not_allowed"));
+        await page.press("Start a call");
+        expect(call().started).toHaveLength(2);
+        expect(page.text()).toContain("The call couldn't start");
+    });
+
     test("when the agent asks, the consent line sits over the first message, and writing keeps it", async () => {
         const contact = {...widget().contact, mode: "agent_asks" as const, consent: {text: "Maʼlumotlarimni qayta ishlashga roziman", privacy_policy_url: "https://x.uz/p"}};
         const {page, asked} = await show(widget({mode: "text", contact}));
