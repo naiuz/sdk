@@ -1,9 +1,9 @@
 /*
  * The widget's own stylesheet, in its shadow root, so a page's CSS doesn't reach it and it doesn't reach the page. It is
  * drawn in NeuronAI's design system, light: Onest, the warm neutrals and borders, the radii and shadows. Everything
- * interactive wears the customer's colours rather than NeuronAI's: the brand on the one main action, the dock's way back
- * and the visitor's messages, a darker brand under the pointer on those, a tenth of the brand for every other hover and
- * highlight, and focus in the brand. App.tsx sets the brand's variables on .root.
+ * interactive wears the customer's colours rather than NeuronAI's: the brand on Send and the visitor's messages, a darker
+ * brand under the pointer on those, a tenth of the brand for every other hover and highlight, and focus in the brand.
+ * App.tsx sets the brand's variables on .root.
  */
 :host {
     all: initial;
@@ -56,24 +56,24 @@ p {
     margin: 0;
 }
 
-/* The widget in the corner: the open panel, then the card or the dock, then the attribution, from the top down. */
+/* The widget in the corner: the pill, or the open panel in its place. */
 .stack {
     position: fixed;
     right: 24px;
-    bottom: 8px;
+    bottom: 24px;
     z-index: 2147483000;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 16px;
     max-width: calc(100vw - 32px);
 }
 .attribution {
-    margin-top: -12px;
-    padding: 0 4px;
+    flex-shrink: 0;
+    padding: 0 12px 8px;
     color: var(--muted-foreground);
     font-size: 11px;
     line-height: 16px;
+    text-align: center;
 }
 .sr-only {
     position: absolute;
@@ -140,8 +140,7 @@ p {
 }
 .tool-button,
 .header-button,
-.send-button,
-.dock-collapse {
+.send-button {
     position: relative;
     display: grid;
     flex-shrink: 0;
@@ -156,8 +155,7 @@ p {
 }
 .tool-button:active,
 .header-button:active,
-.send-button:active:not(:disabled),
-.dock-collapse:active {
+.send-button:active:not(:disabled) {
     transform: scale(0.95);
 }
 .primary-button svg,
@@ -165,8 +163,7 @@ p {
 .end-button svg,
 .tool-button svg,
 .header-button svg,
-.send-button svg,
-.dock-collapse svg {
+.send-button svg {
     width: 16px;
     height: 16px;
 }
@@ -194,12 +191,10 @@ p {
 .tool-button-quiet:hover {
     color: var(--foreground);
 }
-.header-button,
-.dock-collapse {
+.header-button {
     color: var(--foreground);
 }
-.header-button:hover,
-.dock-collapse:hover {
+.header-button:hover {
     background: var(--brand-soft);
 }
 .badge {
@@ -221,13 +216,6 @@ p {
     line-height: 1;
     font-variant-numeric: tabular-nums;
     pointer-events: none;
-}
-.clock {
-    flex-shrink: 0;
-    color: var(--muted-foreground);
-    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
 }
 
 /* The language: a ghost button with the flag, the name and a chevron, and its menu. */
@@ -293,7 +281,7 @@ p {
 .language-menu {
     position: absolute;
     top: calc(100% + 4px);
-    right: 0;
+    left: calc(50% - 100px);
     z-index: 10;
     display: grid;
     gap: 2px;
@@ -305,7 +293,7 @@ p {
     border-radius: 12px;
     background: var(--card);
     box-shadow: var(--shadow-md);
-    transform-origin: top right;
+    transform-origin: top center;
     animation: menu-open 180ms var(--ease-enter);
 }
 .language-option {
@@ -339,31 +327,37 @@ p {
     }
 }
 
-/* The card: the agent's face and a line, then the ways to reach it. A call runs here. */
-.card,
-.dock {
-    display: flex;
-    flex-direction: column;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--card);
-    box-shadow: var(--shadow-lg);
+/*
+ * The pill: the agent's face and the card message, on our card's white with its border and a large soft shadow. On a call
+ * the face moves with the voices and a second line says what the call is doing.
+ */
+.pill-wrap {
+    position: relative;
     animation: rise 280ms var(--ease-enter);
 }
-.card {
-    gap: 8px;
-    min-width: 280px;
-    max-width: 100%;
-    padding: 8px;
-}
-.card-top {
+.pill {
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 40px;
-    padding: 4px 4px 0;
+    height: 48px;
+    max-width: min(320px, calc(100vw - 32px));
+    padding: 0 18px 0 6px;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    background: var(--card);
+    box-shadow: var(--shadow-lg);
+    text-align: start;
+    transition:
+        transform 120ms var(--ease-standard),
+        background-color 120ms var(--ease-standard);
 }
-.card-face {
+.pill:hover {
+    background: var(--brand-soft);
+}
+.pill:active {
+    transform: scale(0.98);
+}
+.pill-face {
     display: grid;
     flex-shrink: 0;
     place-items: center;
@@ -372,70 +366,25 @@ p {
     overflow: hidden;
     border-radius: 9999px;
 }
-.card-words {
-    flex: 1;
-    min-width: 0;
-    font-weight: 500;
-    overflow-wrap: anywhere;
-}
-.card-problem {
-    color: var(--destructive);
-    font-weight: 400;
-}
-.card-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-.card-actions .primary-button,
-.card-actions .end-button {
-    flex: 1;
-}
-.dock {
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
-    padding: 6px;
-}
-.dock-collapse {
-    order: 1;
-    color: var(--ring);
-}
-.dock .header-button {
-    order: 2;
-}
-.mini-wrap {
-    position: relative;
-    margin-bottom: 16px;
-    animation: rise 280ms var(--ease-enter);
-}
-.mini {
+.pill-words {
     display: grid;
-    place-items: center;
-    width: 50px;
-    height: 50px;
+    min-width: 0;
+    line-height: 18px;
+}
+.pill-label {
     overflow: hidden;
-    border-radius: 9999px;
-    box-shadow:
-        0 10px 15px -3px rgb(40 24 10 / 0.15),
-        0 4px 6px -4px rgb(40 24 10 / 0.15);
-    transition: transform 120ms var(--ease-standard);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
-.mini:active {
-    transform: scale(0.95);
+.pill-status {
+    color: var(--ring);
+    font-size: 12px;
+    line-height: 16px;
 }
-.mini-wrap .badge {
-    top: -2px;
-    right: -2px;
-}
-.call-strip {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--border);
-    background: var(--background);
+.pill-wrap .badge {
+    top: -4px;
+    right: -4px;
 }
 @keyframes rise {
     from {
@@ -444,27 +393,21 @@ p {
     }
 }
 
-/* The panel, over the card's place: the chat, the terms or the contact form. */
+/* The panel, in the pill's place: the start, the messages, the terms or the contact form, and the attribution under them. */
 .panel {
+    position: relative;
     display: flex;
-    width: 400px;
+    flex-direction: column;
+    width: 380px;
     max-width: calc(100vw - 48px);
-    height: min(600px, calc(100dvh - 140px));
+    height: min(540px, calc(100dvh - 48px));
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: 16px;
     background: var(--card);
     box-shadow: var(--shadow-lg);
-    transform-origin: calc(100% - 24px) 100%;
+    transform-origin: 100% 100%;
     animation: panel-open 280ms var(--ease-enter);
-}
-.panel-wide {
-    width: min(720px, calc(100vw - 48px));
-    height: calc(100dvh - 140px);
-}
-.panel-fit {
-    height: auto;
-    max-height: min(600px, calc(100dvh - 140px));
 }
 .panel-full {
     position: fixed;
@@ -493,26 +436,113 @@ p {
     min-width: 0;
     min-height: 0;
 }
+/* Three places and nothing else: the way between the start and the messages, the language, and the way back to the pill. */
 .panel-header {
     position: relative;
     z-index: 1;
+    display: grid;
+    flex-shrink: 0;
+    grid-template-columns: 44px 1fr 44px;
+    align-items: center;
+    min-height: 56px;
+    padding: 0 8px;
+}
+.panel-header-side {
+    display: flex;
+    align-items: center;
+}
+.panel-header-end {
+    justify-content: flex-end;
+}
+.panel-header-middle {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+}
+.header-face {
+    overflow: hidden;
+    border-radius: 9999px;
+}
+
+/*
+ * The start: the orb in the middle, which is the call where there's voice, with the phone on it in a small white disc;
+ * one line under it, muted, or what the call is doing; what others ask; and the field at the bottom.
+ */
+.home-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    min-height: 0;
+    padding: 8px 24px 16px;
+    overflow-y: auto;
+}
+.orb,
+.orb-button {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 160px;
+    height: 160px;
+    border-radius: 9999px;
+}
+.orb-button {
+    border: 1px solid transparent;
+    transition: transform 180ms var(--ease-standard);
+}
+.orb-button:hover {
+    transform: scale(1.03);
+}
+.orb-button:active {
+    transform: scale(0.98);
+}
+.orb-mark {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    background: var(--card);
+    box-shadow: var(--shadow-md);
+    color: var(--foreground);
+}
+.orb-mark svg {
+    width: 20px;
+    height: 20px;
+}
+.home-line {
+    display: -webkit-box;
+    max-width: 300px;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 18px;
+    text-align: center;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow-wrap: anywhere;
+}
+.home-status {
+    color: var(--foreground);
+    font-weight: 500;
+}
+.home-problem {
+    color: var(--destructive);
+}
+.home-body .suggestions {
+    justify-content: center;
+}
+.home-controls {
     display: flex;
     flex-shrink: 0;
-    align-items: center;
+    justify-content: center;
     gap: 8px;
-    min-height: 56px;
-    padding: 0 8px 0 12px;
-    border-bottom: 1px solid var(--border);
-}
-.title {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.3;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-height: 12px;
+    padding: 0 12px 12px;
 }
 
 /* The chat. */
@@ -912,8 +942,15 @@ p {
     border: 1px solid transparent;
     border-radius: 6px;
 }
+.composer-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+}
 .composer-box {
     display: flex;
+    flex: 1;
+    min-width: 0;
     align-items: flex-end;
     gap: 4px;
     padding: 4px;
@@ -949,6 +986,17 @@ p {
 .composer-box .send-button {
     width: 32px;
     height: 32px;
+}
+/* Mute and End, as tall as the field beside them. End is our foreground's dark fill, as a call's End always is. */
+.live-button {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 12px;
+}
+.live-button svg {
+    width: 18px;
+    height: 18px;
 }
 
 /* Terms and the contact form. */
@@ -1124,20 +1172,10 @@ small {
 }
 
 /* Under a finger: everything pressed is at least 44px. */
-.stack-phone .card .primary-button,
-.stack-phone .card .end-button {
-    height: 44px;
-}
-.stack-phone .card .tool-button,
-.stack-phone .card .header-button {
-    width: 44px;
-    height: 44px;
-}
 .panel-full .header-button,
 .panel-full .tool-button,
 .panel-full .send-button,
-.panel-full .language-trigger,
-.panel-full .end-button {
+.panel-full .language-trigger {
     min-width: 44px;
     height: 44px;
 }
@@ -1149,6 +1187,10 @@ small {
 .panel-full .composer textarea {
     min-height: 44px;
     padding-block: 12px;
+}
+.panel-full .live-button {
+    width: 54px;
+    height: 54px;
 }
 .panel-full .language-option,
 .panel-full .suggestion {

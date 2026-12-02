@@ -57,6 +57,7 @@ export function useWidgetConversation(options: {
     const callStartedAt = ref<number | null>(null);
     const handedOffInCall = ref(false);
     const callEnded = ref(false);
+    const ending = ref(false);
 
     let serverUrl: string | null = null;
     let starting: Promise<boolean> | null = null;
@@ -72,6 +73,25 @@ export function useWidgetConversation(options: {
     let seenTimer: ReturnType<typeof setTimeout> | undefined;
     let handoffTimer: ReturnType<typeof setTimeout> | undefined;
     let pollTimer: ReturnType<typeof setInterval> | undefined;
+
+    /**
+     * A conversation the visitor opens by writing doesn't show the agent's greeting, which the server says before it reads
+     * their message: their message comes first, and the reply answers it. What's hidden stays hidden, the log's copy too,
+     * on this page and the next. A call's greeting is spoken, so it shows.
+     */
+    let openingWithMessage = false;
+    let greetingDue = false;
+    const hiddenReplies = new Set<number>();
+
+    function hidden(eventId: number): boolean {
+        if (greetingDue) {
+            hiddenReplies.add(eventId);
+            const conversationId = chat.getId();
+            if (conversationId !== "") storage.hideReply(`${conversationId}:${String(eventId)}`);
+            return true;
+        }
+        return hiddenReplies.has(eventId);
+    }
 
     function apply(event: TranscriptEvent): void {
         transcript.value = nextTranscript(transcript.value, event);
@@ -105,7 +125,7 @@ export function useWidgetConversation(options: {
         if (!hasVisitor || token === null) return;
         try {
             const log = await api.messages(token, position);
-            apply({type: "log", messages: log.messages, earlier: position.before !== undefined, conversation: chat.getId() || call.getId() || null});
+            apply({type: "log", messages: log.messages, earlier: position.before !== undefined, conversation: chat.getId() || call.getId() || null, hidden: storage.hiddenReplies()});
             if (position.after === undefined) hasEarlier.value = log.has_more;
         } catch {
             // What's on the page stays, and the socket goes on.
@@ -139,6 +159,7 @@ export function useWidgetConversation(options: {
 
     const chat = useConversation({
         onMessage: (message) => {
+            if (message.source === "ai" && hidden(message.eventId)) return;
             const newestBefore = lastStoredId(transcript.value);
             apply({type: "message", message});
             if (message.source === "operator") {
@@ -151,12 +172,15 @@ export function useWidgetConversation(options: {
             if (message.source === "ai" && hasVisitor) readLogSoon();
         },
         onAgentChatResponsePart: (part) => {
+            if (hidden(part.eventId)) return;
             apply({type: "part", eventId: part.eventId, part: part.type, text: part.text});
         },
         onAgentResponseCorrection: (correction) => {
+            if (hiddenReplies.has(correction.eventId)) return;
             apply({type: "correction", eventId: correction.eventId, text: correction.text});
         },
         onAgentTyping: () => {
+            if (greetingDue) return;
             apply({type: "typing"});
         },
         onOperatorTyping: ({operator}) => {
@@ -188,13 +212,19 @@ export function useWidgetConversation(options: {
                 readLogSoon();
             } else apply({type: "history", messages});
         },
-        onConnect: ({language}) => {
+        onConnect: ({status, language}) => {
+            // Event ids count afresh in a new conversation.
+            if (status === "new") {
+                hiddenReplies.clear();
+                greetingDue = openingWithMessage;
+            }
             options.onLanguage(language);
         },
         onLanguageChange: ({language}) => {
             options.onLanguage(language);
         },
         onDisconnect: (details) => {
+            greetingDue = false;
             if (details.reason === "error" && !disposed) failure.value = "connect";
             // The server closes with 1000 once the conversation has ended.
             if (details.reason === "server" && details.code === 1000) apply({type: "ended"});
@@ -204,7 +234,7 @@ export function useWidgetConversation(options: {
     const call = useConversation({
         // The first words of a call come before the text session is there, and a reply is one line whichever socket says it.
         onMessage: (message) => {
-            if (message.source === "ai") apply({type: "message", message});
+            if (message.source === "ai" && !hiddenReplies.has(message.eventId)) apply({type: "message", message});
         },
         // A call that opens the conversation is first to hear its language, and the agent can switch it in a call.
         onConnect: ({language}) => {
@@ -316,11 +346,18 @@ export function useWidgetConversation(options: {
     }
 
     async function deliver(clientMessageId: string, text: string, replyToMessageId: number | null): Promise<void> {
+        // Only a message that opens the conversation itself hides the greeting before it.
+        openingWithMessage = chat.status.value === "disconnected" && call.status.value === "disconnected";
         try {
-            if (!(await startChat())) throw new MessageError(clientMessageId, true, "unavailable");
+            const started = await startChat();
+            openingWithMessage = false;
+            if (!started) throw new MessageError(clientMessageId, true, "unavailable");
             const ack = await chat.sendUserMessage(text, {clientMessageId, ...(replyToMessageId === null ? {} : {replyToMessageId})});
+            greetingDue = false;
             apply({type: "acked", clientMessageId, messageId: ack.messageId, at: ack.occurredAt});
         } catch {
+            openingWithMessage = false;
+            greetingDue = false;
             apply({type: "send_failed", clientMessageId});
         }
     }
@@ -497,13 +534,37 @@ export function useWidgetConversation(options: {
         }
     }
 
-    /** Ends the call, or stops one still on its way. */
+    /** Ends the call, or stops one still on its way. The conversation goes on as chat. */
     async function endCall(): Promise<void> {
         calls += 1;
         calling.value = false;
         callStartedAt.value = null;
         clearTimeout(handoffTimer);
         await call.endSession();
+    }
+
+    /**
+     * The visitor ended the conversation: the call and the chat close, and the server ends it for everyone watching. What was
+     * said stays on the page, and whatever the visitor does next opens the next conversation under it.
+     */
+    async function endConversation(): Promise<void> {
+        if (ending.value) return;
+        const token = storage.visitorToken();
+        const wasLive = chat.status.value !== "disconnected" || call.status.value !== "disconnected" || calling.value;
+        ending.value = true;
+        storage.forgetSession();
+        failure.value = null;
+        callProblem.value = null;
+        try {
+            // The microphone stops at once; the server ends the conversation before the chat lets go of it, so what's
+            // written next can't land in it.
+            await endCall();
+            if (wasLive && hasVisitor && token !== null) await api.end(token).catch(() => undefined);
+            await chat.endSession();
+            apply({type: "ended"});
+        } finally {
+            ending.value = false;
+        }
     }
 
     /** The visitor picked a language: a live session goes on in it, and with none, the next one asks for it. */
@@ -614,7 +675,12 @@ export function useWidgetConversation(options: {
         callStartedAt,
         callEnded,
         handedOffInCall,
+        /** The visitor filled the contact form, and what they said is still waiting for a session to take it. */
+        contactGiven: () => Object.keys(unsentContact).length > 0,
         callLive: computed(() => call.status.value !== "disconnected"),
+        /** A conversation is going on: a call, one on its way, or a chat the server holds open. */
+        live: computed(() => !ending.value && (calling.value || call.status.value !== "disconnected" || chat.status.value === "connected" || chat.status.value === "reconnecting")),
+        endConversation,
         agentMode: call.mode,
         muted: call.micMuted,
         startCall,

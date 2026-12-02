@@ -2,12 +2,12 @@ import {defineComponent, h} from "vue";
 import {useWidget} from "../context";
 import {isSafeLink} from "../links";
 
-/** A short card before the first call or message: the terms, the policy link, Cancel back to the card, and Accept. */
+/** In the panel, before the first call or message: the terms, the policy link, Cancel back to the start, and Accept. */
 export const Terms = defineComponent({
     name: "Terms",
     emits: ["accept"],
     setup(_props, {emit}) {
-        const {settings, i18n, close} = useWidget();
+        const {settings, i18n, showHome} = useWidget();
         const {t} = i18n;
         return () => {
             const {terms} = settings.value;
@@ -23,7 +23,7 @@ export const Terms = defineComponent({
                             </a>
                         ) : null}
                         <div class="form-actions">
-                            <button type="button" class="quiet-button" onClick={close}>
+                            <button type="button" class="quiet-button" onClick={showHome}>
                                 {t("terms.cancel")}
                             </button>
                             <button

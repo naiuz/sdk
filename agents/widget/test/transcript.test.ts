@@ -162,7 +162,17 @@ describe("a visitor back after an earlier conversation", () => {
             {type: "ended"},
             {type: "log", conversation: "conv_2", messages: [logged(3, {content: "Xayr", event_id: 7, conversation_id: "conv_1"})]},
         );
-        expect(texts(state)).toEqual(["Xayr", "[ended]"]);
+        expect(texts(state)).toEqual(["Xayr"]);
+    });
+
+    test("a greeting the visitor never saw stays out of the log, in its own conversation only", () => {
+        const state = nextTranscript(EMPTY_TRANSCRIPT, {
+            type: "log",
+            conversation: "conv_2",
+            hidden: ["conv_2:1"],
+            messages: [logged(1, {content: "Kecha salom", event_id: 1, conversation_id: "conv_1"}), logged(2, {content: "Bugun salom", event_id: 1, conversation_id: "conv_2"}), logged(3, {content: "Javob", event_id: 2, conversation_id: "conv_2"})],
+        });
+        expect(texts(state)).toEqual(["Kecha salom", "Javob"]);
     });
 });
 
@@ -195,8 +205,8 @@ describe("a dropped connection", () => {
     });
 });
 
-test("the end of a conversation says so, once", () => {
-    expect(texts(play({type: "ended"}, {type: "ended"}))).toEqual(["[ended]"]);
+test("the end of a conversation says nothing: the next one goes on under it", () => {
+    expect(texts(play({type: "message", message: {source: "ai", message: "Xayr", eventId: 2}}, {type: "ended"}, {type: "ended"}))).toEqual(["Xayr"]);
 });
 
 test("what was said before the end is past a thumb, as the next conversation counts its events afresh", () => {

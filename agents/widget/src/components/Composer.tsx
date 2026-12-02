@@ -2,14 +2,15 @@ import {defineComponent, Fragment, h, ref} from "vue";
 import type {PropType} from "vue";
 import {useWidget} from "../context";
 import type {Quote} from "../settings";
+import {liveControls} from "./call";
 import {Icon} from "./Icon";
 
 const ACCEPTED = ".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt";
 
 /**
- * Where the visitor writes: one row, as tall as its buttons, with a file on the left where the widget takes them, the field,
- * then a call where there's voice and Send. The field grows with the text and the buttons stay on its last line. The
- * message it answers, if they chose one, sits above.
+ * Where the visitor writes: one field as tall as its buttons, a file on the left where the widget takes them and Send on
+ * the right. The field grows with the text and the buttons stay on its last line. While a conversation is going on, Mute
+ * (on a call) and End sit beside it. The message it answers, if they chose one, sits above.
  */
 export const Composer = defineComponent({
     name: "Composer",
@@ -18,7 +19,8 @@ export const Composer = defineComponent({
     },
     emits: ["clearReply", "sent"],
     setup(props, {emit}) {
-        const {i18n, settings, conversation, preview, go} = useWidget();
+        const context = useWidget();
+        const {i18n, settings, conversation, preview, send} = context;
         const {t} = i18n;
         const text = ref("");
         const field = ref<HTMLTextAreaElement | null>(null);
@@ -26,7 +28,7 @@ export const Composer = defineComponent({
 
         function submit(): void {
             if (preview || text.value.trim() === "") return;
-            void conversation.send(text.value, props.replyTo);
+            send(text.value, props.replyTo);
             text.value = "";
             if (field.value !== null) field.value.style.height = "";
             emit("clearReply");
@@ -54,31 +56,30 @@ export const Composer = defineComponent({
             emit("sent");
         }
 
-        return () => {
-            const canCall = settings.value.mode !== "text" && !conversation.callLive.value && !conversation.calling.value;
-            return (
-                <form
-                    class="composer"
-                    onSubmit={(event: Event) => {
-                        event.preventDefault();
-                        submit();
-                    }}
-                >
-                    {props.replyTo === null ? null : (
-                        <div class="composer-reply">
-                            <span>{props.replyTo.excerpt ?? t("messages.attachment")}</span>
-                            <button
-                                type="button"
-                                aria-label={t("reply.cancel")}
-                                title={t("reply.cancel")}
-                                onClick={() => {
-                                    emit("clearReply");
-                                }}
-                            >
-                                <Icon name="x" size={14} />
-                            </button>
-                        </div>
-                    )}
+        return () => (
+            <form
+                class="composer"
+                onSubmit={(event: Event) => {
+                    event.preventDefault();
+                    submit();
+                }}
+            >
+                {props.replyTo === null ? null : (
+                    <div class="composer-reply">
+                        <span>{props.replyTo.excerpt ?? t("messages.attachment")}</span>
+                        <button
+                            type="button"
+                            aria-label={t("reply.cancel")}
+                            title={t("reply.cancel")}
+                            onClick={() => {
+                                emit("clearReply");
+                            }}
+                        >
+                            <Icon name="x" size={14} />
+                        </button>
+                    </div>
+                )}
+                <div class="composer-row">
                     <div class="composer-box">
                         {settings.value.features.attachments ? (
                             <>
@@ -111,25 +112,13 @@ export const Composer = defineComponent({
                                 }
                             }}
                         />
-                        {canCall ? (
-                            <button
-                                type="button"
-                                class="tool-button"
-                                aria-label={t("card.call")}
-                                title={t("card.call")}
-                                onClick={() => {
-                                    go("call");
-                                }}
-                            >
-                                <Icon name="phone" size={18} />
-                            </button>
-                        ) : null}
                         <button type="submit" class="send-button" aria-label={t("composer.send")} title={t("composer.send")} disabled={text.value.trim() === ""}>
                             <Icon name="send" size={18} />
                         </button>
                     </div>
-                </form>
-            );
-        };
+                    {liveControls(context)}
+                </div>
+            </form>
+        );
     },
 });

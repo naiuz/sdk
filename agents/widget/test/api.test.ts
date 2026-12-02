@@ -70,6 +70,15 @@ test("the log asks by position, with the visitor in a header", async () => {
     expect((init.headers as Record<string, string>)["X-Visitor-Token"]).toBe("v");
 });
 
+test("ending the conversation is a post for the visitor, who's in a header", async () => {
+    const fetcher = answering(204, null);
+    await new WidgetApi("https://x.uz", {widgetKey: KEY}, fetcher).end("v");
+    const [url, init] = call(fetcher);
+    expect(url).toBe(`https://x.uz/api/agents/v1/widgets/${KEY}/end`);
+    expect(init.method).toBe("POST");
+    expect((init.headers as Record<string, string>)["X-Visitor-Token"]).toBe("v");
+});
+
 test("a file goes up with the conversation's resume token", async () => {
     const fetcher = answering(201, {data: {message: {id: 1}}});
     const message = await new WidgetApi("https://x.uz", {widgetKey: KEY}, fetcher).upload("conv_1", "resume", new File(["x"], "a.txt"), {clientMessageId: "c1", caption: "Mana", replyToMessageId: 3});

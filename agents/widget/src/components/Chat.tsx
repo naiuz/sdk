@@ -1,28 +1,28 @@
-import {computed, defineComponent, Fragment, h, nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
+import {computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useWidget} from "../context";
-import {followOnThisSite, isSafeLink, isSameSite} from "../links";
+import {followOnThisSite, isSameSite} from "../links";
 import type {Quote} from "../settings";
 import type {Line} from "../transcript";
-import {CallStrip} from "./Card";
 import {Composer} from "./Composer";
 import {PanelHeader} from "./Header";
+import {ConsentLine} from "./Home";
 import {Message} from "./Message";
 
 /** How far from the end still counts as following the conversation. */
 const FOLLOW_THRESHOLD_PX = 80;
 
 /**
- * The conversation: the list, fading out under the header, the composer, and what's going wrong if anything is. The agent
- * speaks in plain text and the visitor in the brand colour; before the visitor has written, the suggested questions wait
- * under the welcome.
+ * The messages: the list, fading out under the header, the composer, and what's going wrong if anything is. The agent
+ * speaks in plain text and the visitor in the brand colour. One thread, whichever conversation each line was in: the next
+ * conversation goes on under the last, as the visitor writes again.
  */
 export const Chat = defineComponent({
     name: "Chat",
     emits: ["followedLink"],
     setup(_props, {emit}) {
-        const {settings, i18n, conversation, screen, preview, previewSample, fullScreen} = useWidget();
+        const {settings, i18n, conversation, screen, preview, previewSample} = useWidget();
         const {t} = i18n;
-        const {transcript, failure, callProblem, fileProblem, operatorTyping, loadingLog, hasEarlier} = conversation;
+        const {transcript, failure, fileProblem, operatorTyping, loadingLog, hasEarlier} = conversation;
         const list = ref<HTMLElement | null>(null);
         const following = ref(true);
         const replyTo = ref<Quote | null>(null);
@@ -36,7 +36,6 @@ export const Chat = defineComponent({
                   ],
         );
         const lines = computed(() => (preview ? samples.value : transcript.value.lines));
-        const hasVisitorLine = computed(() => lines.value.some((line) => line.kind === "customer"));
 
         function scrollToEnd(): void {
             void nextTick(() => {
@@ -107,29 +106,17 @@ export const Chat = defineComponent({
         }
 
         return () => {
-            const {texts, contact} = settings.value;
-            // When the agent asks for details, the consent line sits over the first message.
-            const consentLine = contact.mode === "agent_asks" ? contact.consent : null;
             const problem =
-                failure.value === "connect"
+                failure.value === "connect" || fileProblem.value === null
                     ? null
-                    : callProblem.value === "busy"
-                      ? t("problems.busy")
-                      : callProblem.value === "microphone"
-                        ? t("problems.microphone")
-                        : callProblem.value === "balance"
-                          ? t("problems.balance")
-                          : fileProblem.value !== null
-                            ? fileProblem.value === "too_large"
-                                ? t("attachments.too_large")
-                                : fileProblem.value === "type"
-                                  ? t("attachments.type")
-                                  : t("attachments.failed")
-                            : null;
+                    : fileProblem.value === "too_large"
+                      ? t("attachments.too_large")
+                      : fileProblem.value === "type"
+                        ? t("attachments.type")
+                        : t("attachments.failed");
             return (
                 <div class="screen chat">
                     <PanelHeader />
-                    {fullScreen.value ? <CallStrip /> : null}
                     <div ref={list} class="chat-list" role="log" aria-live="polite" onScroll={onScroll} onClick={onClick}>
                         {hasEarlier.value ? (
                             <button
@@ -144,26 +131,7 @@ export const Chat = defineComponent({
                             </button>
                         ) : null}
                         {loadingLog.value && lines.value.length === 0 ? <p class="notice">{t("messages.loading")}</p> : null}
-                        {!loadingLog.value && lines.value.length === 0 && texts.welcome !== null ? (
-                            <div class="message">
-                                <div class="message-body">
-                                    <div class="bubble bubble-plain">{texts.welcome}</div>
-                                </div>
-                            </div>
-                        ) : null}
-                        {consentLine !== null && !hasVisitorLine.value && !preview ? (
-                            <p class="consent-line">
-                                {consentLine.text ?? t("contact.consent_default")}
-                                {consentLine.privacy_policy_url === null || !isSafeLink(consentLine.privacy_policy_url) ? null : (
-                                    <>
-                                        {" "}
-                                        <a href={consentLine.privacy_policy_url} target="_blank" rel="noopener noreferrer">
-                                            {t("contact.privacy_policy")}
-                                        </a>
-                                    </>
-                                )}
-                            </p>
-                        ) : null}
+                        <ConsentLine />
                         {lines.value.map((line) =>
                             line.kind === "notice" ? (
                                 notice(line)
@@ -177,22 +145,6 @@ export const Chat = defineComponent({
                                 />
                             ),
                         )}
-                        {!hasVisitorLine.value && !loadingLog.value && texts.suggested_questions.length > 0 ? (
-                            <div class="suggestions" role="group" aria-label={t("suggestions.label")}>
-                                {texts.suggested_questions.map((question) => (
-                                    <button
-                                        key={question}
-                                        type="button"
-                                        class="suggestion"
-                                        onClick={() => {
-                                            if (!preview) void conversation.send(question);
-                                        }}
-                                    >
-                                        {question}
-                                    </button>
-                                ))}
-                            </div>
-                        ) : null}
                         {transcript.value.typing ? (
                             <div class="message" aria-label={t("messages.agent_typing")}>
                                 <div class="bubble typing">

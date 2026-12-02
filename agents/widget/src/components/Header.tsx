@@ -213,29 +213,39 @@ export function HeaderButton(props: {label: string; icon: Parameters<typeof Icon
     );
 }
 
-/** The panel's top: the agent's face and name, the language, and the panel's size, or on a phone the way back to the page. */
+/**
+ * The panel's top, three places and nothing else. On the left, the way between the start and the messages: from the start
+ * a chat icon once there's something to read, and from the messages or the form the agent's face, back to the start. In
+ * the middle the language. On the right the way back to the pill.
+ */
 export const PanelHeader = defineComponent({
     name: "PanelHeader",
     setup() {
-        const {settings, i18n, fullScreen, expanded, close} = useWidget();
+        const {i18n, fullScreen, screen, conversation, preview, previewSample, close, showChat, showHome} = useWidget();
         const {t} = i18n;
-        return () => (
-            <header class="panel-header">
-                <Face size={32} />
-                <h2 class="title">{settings.value.texts.title}</h2>
-                <LanguageChip />
-                {fullScreen.value ? (
-                    <HeaderButton label={t("header.close")} icon="down" onClick={close} />
+        return () => {
+            const hasMessages = preview ? previewSample.value : conversation.transcript.value.lines.length > 0 || conversation.loadingLog.value;
+            const left =
+                screen.value === "home" ? (
+                    hasMessages ? (
+                        <HeaderButton label={t("header.messages")} icon="message" onClick={showChat} />
+                    ) : null
                 ) : (
-                    <HeaderButton
-                        label={expanded.value ? t("header.shrink") : t("header.expand")}
-                        icon={expanded.value ? "minimize" : "maximize"}
-                        onClick={() => {
-                            expanded.value = !expanded.value;
-                        }}
-                    />
-                )}
-            </header>
-        );
+                    <button type="button" class="header-button header-face" aria-label={t("header.back")} title={t("header.back")} onClick={showHome}>
+                        <Face size={28} />
+                    </button>
+                );
+            return (
+                <header class="panel-header">
+                    <div class="panel-header-side">{left}</div>
+                    <div class="panel-header-middle">
+                        <LanguageChip />
+                    </div>
+                    <div class="panel-header-side panel-header-end">
+                        <HeaderButton label={t("header.collapse")} icon={fullScreen.value ? "down" : "minimize"} onClick={close} />
+                    </div>
+                </header>
+            );
+        };
     },
 });

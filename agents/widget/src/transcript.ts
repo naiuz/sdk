@@ -47,7 +47,7 @@ export interface OperatorLine {
     at: string | null;
 }
 
-export type Notice = "waiting" | "joined" | "back" | "ended" | "transferred" | "no_balance";
+export type Notice = "waiting" | "joined" | "back" | "transferred" | "no_balance";
 
 export interface NoticeLine {
     kind: "notice";
@@ -80,11 +80,13 @@ export type TranscriptEvent =
     | {type: "handoff"; reason: "agent" | "agent_failed" | "balance"}
     /** Operators gave the conversation back to the agent. */
     | {type: "handback"}
+    /** The conversation ended. Nothing says so: the next one goes on under it, as the visitor writes again. */
     | {type: "ended"}
     | {type: "transferred"; name: string}
     | {type: "feedback"; key: string; score: "like" | "dislike" | null}
     | {type: "history"; messages: HistoryMessage[]}
-    | {type: "log"; messages: LogMessage[]; earlier?: boolean; conversation?: string | null}
+    /** `hidden` names greetings the visitor never saw, as "conversation:event", which stay out. */
+    | {type: "log"; messages: LogMessage[]; earlier?: boolean; conversation?: string | null; hidden?: string[]}
     /** The connection dropped: nothing is being written any more, as far as this page can tell. */
     | {type: "cut"};
 
@@ -112,10 +114,6 @@ function adding(state: Transcript, line: (key: string) => Line): Transcript {
 
 function noticed(state: Transcript, notice: Notice, name: string | null = null, avatarUrl: string | null = null): Transcript {
     return adding(state, (key) => ({kind: "notice", key, notice, name, avatarUrl}));
-}
-
-function hasNotice(state: Transcript, notice: Notice): boolean {
-    return state.lines.some((line) => line.kind === "notice" && line.notice === notice);
 }
 
 /** Whether the page says an operator joined since operators last gave the conversation back. */
@@ -186,10 +184,11 @@ function placeOf(lines: Line[], message: LogMessage, conversation: string | null
     return stillOut === -1 ? lines.length : stillOut;
 }
 
-function withLog(state: Transcript, messages: LogMessage[], earlier: boolean, conversation: string | null): Transcript {
+function withLog(state: Transcript, messages: LogMessage[], earlier: boolean, conversation: string | null, hidden: string[]): Transcript {
     let {lines, next} = state;
     const fresh: Line[] = [];
     for (const message of messages) {
+        if (message.sender_type === "ai" && message.conversation_id !== null && message.event_id !== null && hidden.includes(`${message.conversation_id}:${String(message.event_id)}`)) continue;
         const line = fromLog(message, `line-${String(next)}`);
         if (line === null) continue;
         const known = matchOf(lines, message, conversation);
@@ -341,9 +340,7 @@ export function nextTranscript(state: Transcript, event: TranscriptEvent): Trans
             return noticed({...state, typing: false}, "back");
         case "ended":
             // What's said in the next conversation counts its events afresh, so these are past a thumb.
-            return hasNotice(state, "ended") && state.lines.at(-1)?.kind === "notice"
-                ? state
-                : noticed({...state, typing: false, lines: state.lines.map((line) => (line.kind === "agent" ? {...line, eventId: null} : line))}, "ended");
+            return {...state, typing: false, lines: state.lines.map((line) => (line.kind === "agent" ? {...line, eventId: null, streaming: false} : line))};
         case "transferred":
             return noticed(state, "transferred", event.name);
         case "feedback":
@@ -371,7 +368,7 @@ export function nextTranscript(state: Transcript, event: TranscriptEvent): Trans
             return {...state, lines: [...told, ...rest.filter((line) => !unsent.includes(line)), ...unsent], next};
         }
         case "log":
-            return withLog(state, event.messages, event.earlier === true, event.conversation ?? null);
+            return withLog(state, event.messages, event.earlier === true, event.conversation ?? null, event.hidden ?? []);
         case "cut":
             return {...state, typing: false, lines: state.lines.map((line) => (line.kind === "agent" && line.streaming ? {...line, streaming: false} : line))};
     }

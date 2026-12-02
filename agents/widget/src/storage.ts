@@ -4,6 +4,8 @@
  */
 /** A followed link reopens the panel on the page it leads to, not on a visit later on. */
 const RESUME_OPEN_FOR_MS = 15_000;
+/** The greetings kept out of sight, newest last: a few conversations' worth is plenty. */
+const HIDDEN_REPLIES_KEPT = 20;
 
 export interface WidgetStorage {
     visitorToken(): string | null;
@@ -20,9 +22,9 @@ export interface WidgetStorage {
     /** A link the visitor followed with the panel open, for the page it brings them to. */
     takeResumeOpen(): boolean;
     setResumeOpen(): void;
-    /** The visitor shrank the card to the orb: it stays that way on their next pages. */
-    minimized(): boolean;
-    setMinimized(minimized: boolean): void;
+    /** The greetings of conversations the visitor opened by writing, as "conversation:event", so the log's copy stays out too. */
+    hiddenReplies(): string[];
+    hideReply(reply: string): void;
 }
 
 type Area = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -76,6 +78,15 @@ export function createStorage(
     const tab = safely(areas.session ?? (() => globalThis.sessionStorage));
     const key = (name: string) => `neuronai-widget:${id}:${name}`;
 
+    function hiddenReplies(): string[] {
+        try {
+            const kept = JSON.parse(local.getItem(key("hidden-replies")) ?? "[]") as unknown;
+            return Array.isArray(kept) ? kept.filter((reply): reply is string => typeof reply === "string") : [];
+        } catch {
+            return [];
+        }
+    }
+
     return {
         visitorToken: () => local.getItem(key("visitor")),
         setVisitorToken: (token) => {
@@ -120,10 +131,10 @@ export function createStorage(
         setResumeOpen: () => {
             tab.setItem(key("resume-open"), String(Date.now()));
         },
-        minimized: () => local.getItem(key("minimized")) === "1",
-        setMinimized: (minimized) => {
-            if (minimized) local.setItem(key("minimized"), "1");
-            else local.removeItem(key("minimized"));
+        hiddenReplies,
+        hideReply(reply) {
+            const kept = hiddenReplies().filter((other) => other !== reply);
+            local.setItem(key("hidden-replies"), JSON.stringify([...kept, reply].slice(-HIDDEN_REPLIES_KEPT)));
         },
     };
 }

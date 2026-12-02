@@ -89,6 +89,11 @@ export class WidgetApi {
         await this.call("POST", `${this.widgetPath()}/seen`, {visitorToken});
     }
 
+    /** The visitor ended their conversation: the server ends it, and tells everyone watching it. */
+    async end(visitorToken: string): Promise<void> {
+        await this.call("POST", `${this.widgetPath()}/end`, {visitorToken});
+    }
+
     /** Sent even when the visitor opens the widget and leaves at once. A lost count matters to no one. */
     opened(): void {
         void this.fetcher(`${this.base}${this.widgetPath()}/events`, {
