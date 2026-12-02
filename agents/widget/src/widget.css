@@ -1018,16 +1018,20 @@ p {
     width: 32px;
     height: 32px;
 }
-/* Mute and End, as tall as the field beside them. End is our foreground's dark fill, as a call's End always is. */
+/*
+ * Mute and End beside the field, as small as Send in it and level with it on the field's last line. End is the dark
+ * fill, as a call's End always is.
+ */
 .live-button {
-    width: 42px;
-    height: 42px;
+    width: 32px;
+    height: 32px;
+    margin-bottom: 5px;
     padding: 0;
-    border-radius: 12px;
+    border-radius: 8px;
 }
 .live-button svg {
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
 }
 
 /* Terms and the contact form. */
@@ -1220,8 +1224,8 @@ small {
     padding-block: 12px;
 }
 .panel-full .live-button {
-    width: 54px;
-    height: 54px;
+    width: 44px;
+    height: 44px;
 }
 .panel-full .language-option,
 .panel-full .suggestion {
