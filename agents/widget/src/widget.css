@@ -802,6 +802,11 @@ p {
 .thumb-chosen svg {
     fill: currentColor;
 }
+/* The line between the hand and the cuff stays: dark in the outline, white over the fill. */
+.thumb-chosen svg path:last-child {
+    stroke: var(--card);
+    stroke-linecap: butt;
+}
 .message-failed {
     display: flex;
     align-items: center;
