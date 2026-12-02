@@ -72,6 +72,7 @@ function callControls(context: WidgetContext, live: boolean): VNode[] {
                 type="button"
                 class={["tool-button", muted && "tool-button-on"]}
                 aria-label={muted ? t("call.unmute") : t("call.mute")}
+                title={muted ? t("call.unmute") : t("call.mute")}
                 aria-pressed={muted}
                 onClick={() => {
                     conversation.setMuted(!muted);
@@ -119,14 +120,13 @@ export const Card = defineComponent({
     props: {unread: {type: Number, default: 0}},
     setup(props) {
         const context = useWidget();
-        const {settings, colors, orbColors, i18n, go, openChat, minimize} = context;
+        const {settings, orbColors, i18n, go, openChat, minimize} = context;
         const {t} = i18n;
         const call = useCall(context);
         return () => {
             const {mode, texts} = settings.value;
             const onCall = call.onCall.value;
             const problem = onCall ? null : call.problem.value;
-            const brand = {background: colors.value.brand, color: colors.value.onBrand};
             return (
                 <div class="card" role="group" aria-label={texts.title}>
                     <div class="card-top">
@@ -143,7 +143,6 @@ export const Card = defineComponent({
                             <button
                                 type="button"
                                 class="primary-button"
-                                style={brand}
                                 onClick={() => {
                                     go("chat");
                                 }}
@@ -157,7 +156,6 @@ export const Card = defineComponent({
                             <button
                                 type="button"
                                 class="primary-button"
-                                style={brand}
                                 onClick={() => {
                                     go("call");
                                 }}
@@ -168,7 +166,7 @@ export const Card = defineComponent({
                         )}
                         {/* A voice-only widget has the chat too once there's something to read in it: an operator's reply. */}
                         {mode === "voice_and_text" || (mode === "voice" && (props.unread > 0 || context.conversation.handedOffInCall.value)) ? (
-                            <button type="button" class="tool-button" aria-label={openLabel(context, props.unread)} onClick={openChat}>
+                            <button type="button" class="tool-button" aria-label={openLabel(context, props.unread)} title={openLabel(context, props.unread)} onClick={openChat}>
                                 <Icon name="message" size={18} />
                                 {unreadBadge(props.unread)}
                             </button>
@@ -217,13 +215,13 @@ export const Dock = defineComponent({
     name: "Dock",
     setup() {
         const context = useWidget();
-        const {colors, i18n, close, minimize} = context;
+        const {i18n, close, minimize} = context;
         const {t} = i18n;
         const call = useCall(context);
         return () => (
             <div class="dock">
                 {call.onCall.value ? callControls(context, call.live.value) : null}
-                <button type="button" class="dock-collapse" style={{background: colors.value.brand, color: colors.value.onBrand}} aria-label={t("header.collapse")} onClick={close}>
+                <button type="button" class="dock-collapse" aria-label={t("header.collapse")} title={t("header.collapse")} onClick={close}>
                     <Icon name="down" size={18} />
                 </button>
                 {call.onCall.value ? null : <HeaderButton label={t("header.minimize")} icon="minimize" onClick={minimize} />}

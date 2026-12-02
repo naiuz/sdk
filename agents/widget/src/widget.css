@@ -1,6 +1,9 @@
 /*
- * The widget's own stylesheet, in its shadow root, so a page's CSS doesn't reach it and it doesn't reach the page. It keeps
- * its slate neutrals and wears the customer's brand colour.
+ * The widget's own stylesheet, in its shadow root, so a page's CSS doesn't reach it and it doesn't reach the page. It is
+ * drawn in NeuronAI's design system, light: Onest, the warm neutrals and borders, the radii and shadows. Everything
+ * interactive wears the customer's colours rather than NeuronAI's: the brand on the one main action, the dock's way back
+ * and the visitor's messages, a darker brand under the pointer on those, a tenth of the brand for every other hover and
+ * highlight, and focus in the brand. App.tsx sets the brand's variables on .root.
  */
 :host {
     all: initial;
@@ -10,18 +13,23 @@
     box-sizing: border-box;
 }
 .root {
-    --slate-50: #f8fafc;
-    --slate-100: #f1f5f9;
-    --slate-200: #e2e8f0;
-    --slate-400: #94a3b8;
-    --slate-500: #64748b;
-    --slate-600: #475569;
-    --slate-700: #334155;
-    --slate-900: #0f172a;
-    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --background: hsl(38 80% 98%);
+    --foreground: hsl(28 36% 14%);
+    --card: #fff;
+    --muted: hsl(32 42% 92%);
+    --muted-foreground: hsl(26 24% 38%);
+    --border: hsl(36 34% 88%);
+    --input: hsl(34 28% 82%);
+    --destructive: hsl(2 72% 44%);
+    --shadow-xs: 0 1px 2px rgb(40 24 10 / 0.06);
+    --shadow-md: 0 4px 6px -1px rgb(40 24 10 / 0.1), 0 2px 4px -2px rgb(40 24 10 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(40 24 10 / 0.1), 0 4px 6px -4px rgb(40 24 10 / 0.1);
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+    font-family: "Onest", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     font-size: 14px;
     line-height: 1.45;
-    color: var(--slate-900);
+    color: var(--foreground);
     -webkit-font-smoothing: antialiased;
     text-align: start;
 }
@@ -41,10 +49,6 @@ button {
 button:disabled {
     cursor: not-allowed;
     opacity: 0.5;
-}
-:focus-visible {
-    outline: 2px solid var(--ring, var(--slate-400));
-    outline-offset: 2px;
 }
 h2,
 h3,
@@ -67,7 +71,7 @@ p {
 .attribution {
     margin-top: -12px;
     padding: 0 4px;
-    color: var(--slate-400);
+    color: var(--muted-foreground);
     font-size: 11px;
     line-height: 16px;
 }
@@ -80,7 +84,10 @@ p {
     white-space: nowrap;
 }
 
-/* Buttons the card, the dock and the panel share: the brand's for the one main action, white and slate for the rest. */
+/*
+ * Buttons: the brand's for the one main action, outline (a border, white and a small shadow) and ghost for the rest, all
+ * hovering in the brand. Each keeps a border, transparent where it shows none, so focus has an edge to colour.
+ */
 .primary-button,
 .quiet-button,
 .end-button {
@@ -89,32 +96,47 @@ p {
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 8px;
     height: 36px;
-    padding: 0 12px;
+    padding: 0 14px;
+    border: 1px solid transparent;
     border-radius: 8px;
     font-weight: 500;
+    line-height: 1;
     white-space: nowrap;
-    transition: transform 120ms cubic-bezier(0.4, 0, 0.2, 1), background-color 120ms;
+    transition:
+        transform 120ms var(--ease-standard),
+        background-color 120ms var(--ease-standard);
 }
 .primary-button:active:not(:disabled),
 .quiet-button:active,
 .end-button:active {
     transform: scale(0.98);
 }
+.primary-button,
+.send-button {
+    background: var(--brand);
+    box-shadow: var(--shadow-xs);
+    color: var(--on-brand);
+}
+.primary-button:hover:not(:disabled),
+.send-button:hover:not(:disabled) {
+    background: var(--brand-hover);
+}
 .quiet-button {
-    border: 1px solid var(--slate-200);
-    background: #fff;
+    border-color: var(--border);
+    background: var(--card);
+    box-shadow: var(--shadow-xs);
 }
 .quiet-button:hover {
-    background: var(--slate-100);
+    background: var(--brand-soft);
 }
 .end-button {
-    background: var(--slate-900);
+    background: var(--foreground);
     color: #fff;
 }
 .end-button:hover {
-    background: var(--slate-700);
+    background: hsl(28 30% 24%);
 }
 .tool-button,
 .header-button,
@@ -126,8 +148,11 @@ p {
     place-items: center;
     width: 36px;
     height: 36px;
+    border: 1px solid transparent;
     border-radius: 8px;
-    transition: transform 120ms cubic-bezier(0.4, 0, 0.2, 1), background-color 120ms;
+    transition:
+        transform 120ms var(--ease-standard),
+        background-color 120ms var(--ease-standard);
 }
 .tool-button:active,
 .header-button:active,
@@ -135,29 +160,47 @@ p {
 .dock-collapse:active {
     transform: scale(0.95);
 }
+.primary-button svg,
+.quiet-button svg,
+.end-button svg,
+.tool-button svg,
+.header-button svg,
+.send-button svg,
+.dock-collapse svg {
+    width: 16px;
+    height: 16px;
+}
 .tool-button {
-    border: 1px solid var(--slate-200);
-    background: #fff;
-    color: var(--slate-700);
+    border-color: var(--border);
+    background: var(--card);
+    box-shadow: var(--shadow-xs);
+    color: var(--foreground);
 }
 .tool-button:hover {
-    background: var(--slate-100);
+    background: var(--brand-soft);
 }
 .tool-button-on,
 .tool-button-on:hover {
-    border-color: var(--slate-900);
-    background: var(--slate-900);
+    border-color: var(--foreground);
+    background: var(--foreground);
     color: #fff;
 }
 .tool-button-quiet {
     border-color: transparent;
-    color: var(--slate-500);
+    background: none;
+    box-shadow: none;
+    color: var(--muted-foreground);
 }
-.header-button {
-    color: var(--slate-600);
+.tool-button-quiet:hover {
+    color: var(--foreground);
 }
-.header-button:hover {
-    background: var(--slate-100);
+.header-button,
+.dock-collapse {
+    color: var(--foreground);
+}
+.header-button:hover,
+.dock-collapse:hover {
+    background: var(--brand-soft);
 }
 .badge {
     position: absolute;
@@ -170,9 +213,9 @@ p {
     height: 18px;
     padding: 0 5px;
     border-radius: 9999px;
-    background: var(--slate-900);
-    box-shadow: 0 0 0 2px #fff;
-    color: #fff;
+    background: var(--brand);
+    box-shadow: 0 0 0 2px var(--card);
+    color: var(--on-brand);
     font-size: 11px;
     font-weight: 600;
     line-height: 1;
@@ -181,45 +224,119 @@ p {
 }
 .clock {
     flex-shrink: 0;
-    color: var(--slate-500);
+    color: var(--muted-foreground);
     font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 12px;
     font-variant-numeric: tabular-nums;
 }
-.language-chip {
+
+/* The language: a ghost button with the flag, the name and a chevron, and its menu. */
+.flag {
     position: relative;
+    display: block;
+    flex-shrink: 0;
+    width: 20px;
+    height: 15px;
+    overflow: hidden;
+    border-radius: 3px;
+}
+.flag svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.flag::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+}
+.language {
+    position: relative;
+    flex-shrink: 0;
+}
+.language-trigger,
+.language-name {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     gap: 6px;
-    height: 36px;
+    height: 32px;
     padding: 0 8px;
+    border: 1px solid transparent;
     border-radius: 8px;
-    color: var(--slate-700);
     font-size: 13px;
     font-weight: 500;
-    transition: background-color 120ms;
+    white-space: nowrap;
 }
-.language-chip:hover {
-    background: var(--slate-100);
+.language-trigger {
+    transition:
+        transform 120ms var(--ease-standard),
+        background-color 120ms var(--ease-standard);
 }
-.language-chip:focus-within {
-    outline: 2px solid var(--ring, var(--slate-400));
-    outline-offset: 2px;
+.language-trigger:hover,
+.language-trigger-open {
+    background: var(--brand-soft);
 }
-.language-chip svg {
-    color: var(--slate-500);
+.language-trigger:active {
+    transform: scale(0.98);
 }
-.flag {
-    font-size: 16px;
-    line-height: 1;
+.language-trigger > svg {
+    width: 14px;
+    height: 14px;
+    opacity: 0.5;
 }
-.language-chip select {
+.language-name {
+    color: var(--muted-foreground);
+}
+.language-menu {
     position: absolute;
-    inset: 0;
-    width: 100%;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 10;
+    display: grid;
+    gap: 2px;
+    min-width: 200px;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card);
+    box-shadow: var(--shadow-md);
+    transform-origin: top right;
+    animation: menu-open 180ms var(--ease-enter);
+}
+.language-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 8px 0 28px;
+    border-radius: 6px;
     cursor: pointer;
-    opacity: 0;
+    font-size: 14px;
+    white-space: nowrap;
+}
+.language-option-active,
+.language-option:active {
+    background: var(--brand-soft);
+}
+.language-dot {
+    position: absolute;
+    left: 10px;
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: var(--ring);
+}
+@keyframes menu-open {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
 }
 
 /* The card: the agent's face and a line, then the ways to reach it. A call runs here. */
@@ -227,14 +344,14 @@ p {
 .dock {
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--slate-200);
+    border: 1px solid var(--border);
     border-radius: 12px;
-    background: #fff;
-    box-shadow: 0 10px 30px rgb(15 23 42 / 0.14);
-    animation: rise 280ms cubic-bezier(0, 0, 0.2, 1);
+    background: var(--card);
+    box-shadow: var(--shadow-lg);
+    animation: rise 280ms var(--ease-enter);
 }
 .card {
-    gap: 4px;
+    gap: 8px;
     min-width: 280px;
     max-width: 100%;
     padding: 8px;
@@ -243,8 +360,8 @@ p {
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
-    padding: 0 4px;
+    min-height: 40px;
+    padding: 4px 4px 0;
 }
 .card-face {
     display: grid;
@@ -262,14 +379,13 @@ p {
     overflow-wrap: anywhere;
 }
 .card-problem {
-    color: #b91c1c;
+    color: var(--destructive);
     font-weight: 400;
 }
 .card-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 4px;
+    gap: 6px;
 }
 .card-actions .primary-button,
 .card-actions .end-button {
@@ -278,11 +394,12 @@ p {
 .dock {
     flex-direction: row;
     align-items: center;
-    gap: 8px;
-    padding: 8px;
+    gap: 6px;
+    padding: 6px;
 }
 .dock-collapse {
     order: 1;
+    color: var(--ring);
 }
 .dock .header-button {
     order: 2;
@@ -290,7 +407,7 @@ p {
 .mini-wrap {
     position: relative;
     margin-bottom: 16px;
-    animation: rise 280ms cubic-bezier(0, 0, 0.2, 1);
+    animation: rise 280ms var(--ease-enter);
 }
 .mini {
     display: grid;
@@ -299,8 +416,10 @@ p {
     height: 50px;
     overflow: hidden;
     border-radius: 9999px;
-    box-shadow: 0 10px 30px rgb(15 23 42 / 0.22);
-    transition: transform 120ms cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow:
+        0 10px 15px -3px rgb(40 24 10 / 0.15),
+        0 4px 6px -4px rgb(40 24 10 / 0.15);
+    transition: transform 120ms var(--ease-standard);
 }
 .mini:active {
     transform: scale(0.95);
@@ -315,8 +434,8 @@ p {
     align-items: center;
     gap: 10px;
     padding: 8px 12px;
-    border-bottom: 1px solid var(--slate-200);
-    background: var(--slate-50);
+    border-bottom: 1px solid var(--border);
+    background: var(--background);
 }
 @keyframes rise {
     from {
@@ -332,12 +451,12 @@ p {
     max-width: calc(100vw - 48px);
     height: min(600px, calc(100dvh - 140px));
     overflow: hidden;
-    border: 1px solid var(--slate-200);
+    border: 1px solid var(--border);
     border-radius: 16px;
-    background: #fff;
-    box-shadow: 0 24px 60px rgb(15 23 42 / 0.18);
+    background: var(--card);
+    box-shadow: var(--shadow-lg);
     transform-origin: calc(100% - 24px) 100%;
-    animation: panel-open 280ms cubic-bezier(0, 0, 0.2, 1);
+    animation: panel-open 280ms var(--ease-enter);
 }
 .panel-wide {
     width: min(720px, calc(100vw - 48px));
@@ -357,6 +476,7 @@ p {
     max-height: none;
     border: 0;
     border-radius: 0;
+    box-shadow: none;
     padding-top: env(safe-area-inset-top);
     padding-bottom: env(safe-area-inset-bottom);
 }
@@ -374,12 +494,15 @@ p {
     min-height: 0;
 }
 .panel-header {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-shrink: 0;
     align-items: center;
     gap: 8px;
     min-height: 56px;
-    padding: 0 12px;
+    padding: 0 8px 0 12px;
+    border-bottom: 1px solid var(--border);
 }
 .title {
     flex: 1;
@@ -391,23 +514,6 @@ p {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.stack-phone .card .primary-button,
-.stack-phone .card .end-button {
-    height: 44px;
-}
-.stack-phone .card .tool-button,
-.stack-phone .card .header-button {
-    width: 44px;
-    height: 44px;
-}
-.panel-full .header-button,
-.panel-full .tool-button,
-.panel-full .send-button,
-.panel-full .language-chip,
-.panel-full .end-button {
-    min-width: 44px;
-    height: 44px;
-}
 
 /* The chat. */
 .chat-list {
@@ -416,24 +522,27 @@ p {
     flex-direction: column;
     gap: 12px;
     min-height: 0;
-    padding: 8px 16px 12px;
+    padding: 16px 16px 12px;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px);
     mask-image: linear-gradient(to bottom, transparent 0, #000 16px);
     scrollbar-width: thin;
-    scrollbar-color: var(--slate-200) transparent;
+    scrollbar-color: var(--border) transparent;
 }
 .earlier {
     align-self: center;
     min-height: 32px;
     padding: 4px 12px;
-    border-radius: 9999px;
-    color: var(--slate-600);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--muted-foreground);
     font-size: 12px;
+    transition: background-color 120ms var(--ease-standard);
 }
 .earlier:hover {
-    background: var(--slate-100);
+    background: var(--brand-soft);
+    color: var(--foreground);
 }
 .message {
     display: flex;
@@ -460,7 +569,7 @@ p {
 }
 .message-name {
     max-width: 100%;
-    color: var(--slate-500);
+    color: var(--muted-foreground);
     font-size: 12px;
     overflow-wrap: anywhere;
 }
@@ -478,6 +587,10 @@ p {
     overflow-wrap: anywhere;
     white-space: pre-wrap;
 }
+.bubble-mine {
+    background: var(--brand);
+    color: var(--on-brand);
+}
 .bubble-plain {
     padding: 0;
     border-radius: 0;
@@ -490,23 +603,24 @@ p {
 .suggestion {
     min-height: 32px;
     padding: 6px 10px;
-    border: 1px solid var(--slate-200);
+    border: 1px solid var(--border);
     border-radius: 8px;
-    background: #fff;
+    background: var(--card);
+    box-shadow: var(--shadow-xs);
     font-size: 13px;
     font-weight: 500;
+    line-height: 18px;
     text-align: start;
     overflow-wrap: anywhere;
-    transition: transform 120ms cubic-bezier(0.4, 0, 0.2, 1), background-color 120ms;
+    transition:
+        transform 120ms var(--ease-standard),
+        background-color 120ms var(--ease-standard);
 }
 .suggestion:hover {
-    background: var(--slate-100);
+    background: var(--brand-soft);
 }
 .suggestion:active {
     transform: scale(0.98);
-}
-.panel-full .suggestion {
-    min-height: 44px;
 }
 .message-action {
     display: grid;
@@ -514,9 +628,11 @@ p {
     place-items: center;
     width: 28px;
     height: 28px;
+    border: 1px solid transparent;
     border-radius: 9999px;
-    color: var(--slate-500);
+    color: var(--muted-foreground);
     visibility: hidden;
+    transition: background-color 120ms var(--ease-standard);
 }
 .message-open .message-action,
 .message-action:focus-visible {
@@ -527,12 +643,9 @@ p {
         visibility: visible;
     }
 }
-.panel-full .message-action {
-    width: 44px;
-    height: 44px;
-}
 .message-action:hover {
-    background: var(--slate-100);
+    background: var(--brand-soft);
+    color: var(--foreground);
 }
 .message-quote {
     display: grid;
@@ -574,7 +687,7 @@ p {
 .markdown code {
     padding: 1px 4px;
     border-radius: 4px;
-    background: rgb(15 23 42 / 0.08);
+    background: var(--muted);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.92em;
 }
@@ -592,6 +705,7 @@ p {
         opacity: 0;
     }
 }
+/* Three quiet dots in the muted text, brightening in turn: nothing moves. */
 .typing {
     display: flex;
     gap: 4px;
@@ -601,25 +715,24 @@ p {
     width: 6px;
     height: 6px;
     border-radius: 9999px;
-    background: var(--slate-400);
-    animation: typing 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    background: var(--muted-foreground);
+    opacity: 0.35;
+    animation: typing 1.2s var(--ease-standard) infinite;
+}
+.typing span:nth-child(1) {
+    animation-delay: -300ms;
 }
 .typing span:nth-child(2) {
-    animation-delay: 150ms;
-}
-.typing span:nth-child(3) {
-    animation-delay: 300ms;
+    animation-delay: -150ms;
 }
 @keyframes typing {
     0%,
     60%,
     100% {
         opacity: 0.35;
-        transform: translateY(0);
     }
     30% {
-        opacity: 1;
-        transform: translateY(-2px);
+        opacity: 0.9;
     }
 }
 .message-thumbs {
@@ -631,26 +744,25 @@ p {
     place-items: center;
     width: 28px;
     height: 28px;
+    border: 1px solid transparent;
     border-radius: 9999px;
-    color: var(--slate-400);
-    transition: background-color 120ms, color 120ms;
-}
-.panel-full .thumb {
-    width: 44px;
-    height: 44px;
+    color: var(--muted-foreground);
+    transition:
+        background-color 120ms var(--ease-standard),
+        color 120ms var(--ease-standard);
 }
 .thumb:hover {
-    background: var(--slate-100);
-    color: var(--slate-700);
+    background: var(--brand-soft);
+    color: var(--foreground);
 }
 .thumb-chosen {
-    color: var(--slate-900);
+    color: var(--foreground);
 }
 .message-failed {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #b91c1c;
+    color: var(--destructive);
     font-size: 12px;
 }
 .message-failed button {
@@ -662,7 +774,7 @@ p {
     display: block;
     max-width: 240px;
     overflow: hidden;
-    border-radius: 14px;
+    border-radius: 12px;
 }
 .message-image img {
     display: block;
@@ -676,9 +788,9 @@ p {
     gap: 8px;
     max-width: 260px;
     padding: 8px 12px;
-    border: 1px solid var(--slate-200);
+    border: 1px solid var(--border);
     border-radius: 12px;
-    color: var(--slate-700);
+    color: var(--foreground);
     font-size: 13px;
     text-decoration: none;
 }
@@ -697,8 +809,8 @@ p {
     height: 28px;
     overflow: hidden;
     border-radius: 9999px;
-    background: var(--slate-200);
-    color: var(--slate-600);
+    background: var(--muted);
+    color: var(--muted-foreground);
     font-size: 12px;
     font-weight: 600;
 }
@@ -712,7 +824,7 @@ p {
     max-width: 90%;
     overflow-wrap: anywhere;
     padding: 2px 8px;
-    color: var(--slate-500);
+    color: var(--muted-foreground);
     font-size: 12px;
     text-align: center;
 }
@@ -726,7 +838,7 @@ p {
 .consent-line {
     align-self: stretch;
     padding: 2px 4px;
-    color: var(--slate-500);
+    color: var(--muted-foreground);
     font-size: 12px;
     line-height: 16px;
     overflow-wrap: anywhere;
@@ -741,14 +853,14 @@ p {
     align-self: stretch;
     gap: 10px;
     padding: 10px 12px;
-    border: 1px solid var(--slate-200);
-    border-radius: 14px;
-    background: var(--slate-50);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--background);
     font-weight: 500;
 }
 .problem {
     padding: 8px 16px;
-    color: #b91c1c;
+    color: var(--destructive);
     font-size: 13px;
 }
 .problem-row {
@@ -757,7 +869,7 @@ p {
     justify-content: space-between;
     gap: 12px;
     padding: 8px 16px;
-    color: #b91c1c;
+    color: var(--destructive);
     font-size: 13px;
 }
 .problem-row button {
@@ -766,6 +878,8 @@ p {
     font-weight: 600;
     text-decoration: underline;
 }
+
+/* The composer: our field, 12px with the input's border, the attachment a ghost button and Send in the brand. */
 .composer {
     flex-shrink: 0;
     padding: 0 12px 12px;
@@ -777,7 +891,7 @@ p {
     margin-bottom: 6px;
     padding: 6px 10px;
     border-radius: 8px;
-    background: var(--slate-100);
+    background: var(--muted);
     font-size: 12px;
 }
 .composer-reply span {
@@ -792,16 +906,21 @@ p {
     place-items: center;
     width: 24px;
     height: 24px;
+    border: 1px solid transparent;
+    border-radius: 6px;
 }
 .composer-box {
-    border: 1px solid var(--slate-200);
+    border: 1px solid var(--input);
     border-radius: 12px;
-    background: #fff;
-    box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
-    transition: border-color 120ms;
+    background: var(--card);
+    box-shadow: var(--shadow-xs);
+    transition:
+        border-color 120ms var(--ease-standard),
+        box-shadow 120ms var(--ease-standard);
 }
 .composer-box:focus-within {
     border-color: var(--ring);
+    box-shadow: 0 0 0 3px var(--ring-halo);
 }
 .composer textarea {
     display: block;
@@ -816,13 +935,18 @@ p {
     line-height: 20px;
 }
 .composer textarea::placeholder {
-    color: var(--slate-400);
+    color: var(--muted-foreground);
 }
 .composer-tools {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 0 8px 8px;
+    padding: 4px 8px 8px;
+}
+.composer-tools .tool-button,
+.composer-tools .send-button {
+    width: 32px;
+    height: 32px;
 }
 .composer-gap {
     flex: 1;
@@ -843,12 +967,12 @@ p {
     font-weight: 600;
 }
 .form-text {
-    color: var(--slate-600);
+    color: var(--muted-foreground);
     white-space: pre-wrap;
 }
 .form-link,
 .consent a {
-    color: var(--slate-700);
+    color: var(--foreground);
     font-weight: 500;
     text-decoration: underline;
     text-underline-offset: 2px;
@@ -885,21 +1009,26 @@ p {
     width: 100%;
     min-height: 44px;
     padding: 0 12px;
-    border: 1px solid var(--slate-200);
+    border: 1px solid var(--input);
     border-radius: 12px;
     outline: 0;
-    background: #fff;
+    background: var(--card);
+    box-shadow: var(--shadow-xs);
     font-size: 16px;
     font-weight: 400;
+    transition:
+        border-color 120ms var(--ease-standard),
+        box-shadow 120ms var(--ease-standard);
 }
 .field input:focus {
     border-color: var(--ring);
+    box-shadow: 0 0 0 3px var(--ring-halo);
 }
 .field input[aria-invalid="true"] {
-    border-color: #dc2626;
+    border-color: var(--destructive);
 }
 small {
-    color: #b91c1c;
+    color: var(--destructive);
     font-size: 12px;
     font-weight: 400;
 }
@@ -917,9 +1046,15 @@ small {
     flex-shrink: 0;
     place-items: center;
     width: 52px;
-    border: 1px solid var(--slate-200);
+    border: 1px solid var(--input);
     border-radius: 12px;
+    background: var(--card);
+    box-shadow: var(--shadow-xs);
     font-size: 18px;
+}
+.country:focus-within {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px var(--ring-halo);
 }
 .country select {
     position: absolute;
@@ -964,7 +1099,64 @@ small {
     position: absolute;
     top: 12px;
     right: 12px;
+    color: #fff;
 }
+.lightbox-close:hover {
+    background: rgb(255 255 255 / 0.15);
+}
+
+/*
+ * Focus: the brand's edge and a halo of it, last and under .root so it wins over each control's own border. The
+ * transparent outline still shows in forced colours. The language menu takes focus as a whole, with the highlighted
+ * language showing where it is, and the composer's box rings rather than its field.
+ */
+.root :focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px var(--ring-halo);
+}
+.root .language-menu:focus-visible {
+    border-color: var(--border);
+    box-shadow: var(--shadow-md);
+}
+.root .composer textarea:focus-visible {
+    box-shadow: none;
+}
+
+/* Under a finger: everything pressed is at least 44px. */
+.stack-phone .card .primary-button,
+.stack-phone .card .end-button {
+    height: 44px;
+}
+.stack-phone .card .tool-button,
+.stack-phone .card .header-button {
+    width: 44px;
+    height: 44px;
+}
+.panel-full .header-button,
+.panel-full .tool-button,
+.panel-full .send-button,
+.panel-full .language-trigger,
+.panel-full .end-button {
+    min-width: 44px;
+    height: 44px;
+}
+.panel-full .composer-tools .tool-button,
+.panel-full .composer-tools .send-button {
+    width: 44px;
+    height: 44px;
+}
+.panel-full .language-option,
+.panel-full .suggestion {
+    min-height: 44px;
+}
+.panel-full .message-action,
+.panel-full .thumb {
+    width: 44px;
+    height: 44px;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -972,5 +1164,9 @@ small {
         animation-duration: 1ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 1ms !important;
+    }
+    .typing span {
+        animation: none;
+        opacity: 1;
     }
 }

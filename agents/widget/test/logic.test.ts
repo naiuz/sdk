@@ -2,6 +2,8 @@ import {readFileSync} from "node:fs";
 import {describe, expect, test, vi} from "vitest";
 import {brandColors, contrastRatio, lighterTint, orbColors} from "../src/brand";
 import {callClock} from "../src/caption";
+import {flagMarkup} from "../src/flags";
+import {FONTS_URL, loadFonts} from "../src/fonts";
 import {createI18n, resolveLocale} from "../src/i18n";
 import {isSafeLink, isSameSite} from "../src/links";
 import en from "../src/locales/en.json";
@@ -49,6 +51,17 @@ describe("the brand", () => {
         expect(brandColors("#F08600").onBrand).toBe("#ffffff");
         expect(brandColors("#FDE047").onBrand).toBe("#0f172a");
         expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21);
+    });
+
+    test("hovers, highlights and focus come from the brand, and focus turns muted where the brand wouldn't show", () => {
+        const indigo = brandColors("#4F46E5");
+        expect(indigo.hover).toBe("#4940d3");
+        expect(indigo.soft).toBe("#ededfc");
+        expect(indigo.ring).toBe("#4F46E5");
+        expect(indigo.halo).toBe("rgb(79 70 229 / 0.5)");
+        const yellow = brandColors("#FDE047");
+        expect(yellow.ring).toBe("#785e4a");
+        expect(yellow.halo).toBe("rgb(120 94 74 / 0.5)");
     });
 
     test("the customer's text colour wins, and nonsense leaves the default", () => {
@@ -181,4 +194,38 @@ test("the script stays under 80 KB gzipped", async () => {
     const {gzipSync} = await import("node:zlib");
     const built = new URL("../dist/widget.js", import.meta.url);
     expect(gzipSync(readFileSync(built)).length).toBeLessThan(80 * 1024);
+});
+
+describe("the fonts", () => {
+    test("the page gets the fonts' stylesheet once, however many widgets it has", () => {
+        const links: {rel: string; href: string; getAttribute: (name: string) => string}[] = [];
+        vi.stubGlobal("document", {
+            head: {
+                querySelectorAll: () => links,
+                append: (link: (typeof links)[number]) => links.push(link),
+            },
+            createElement: () => {
+                const link = {rel: "", href: "", getAttribute: (name: string) => (name === "href" ? link.href : "")};
+                return link;
+            },
+        });
+        loadFonts();
+        loadFonts();
+        expect(links).toHaveLength(1);
+        expect(links[0]).toMatchObject({rel: "stylesheet", href: FONTS_URL});
+        expect(FONTS_URL).toContain("family=Onest:wght@400;500;600");
+        vi.unstubAllGlobals();
+    });
+});
+
+describe("the flags", () => {
+    test("each flag keeps its references to itself", () => {
+        const first = flagMarkup("uz", "flag-1");
+        const second = flagMarkup("uz", "flag-2");
+        expect(first).toContain('id="flag-1-a"');
+        expect(first).toContain('href="#flag-1-a"');
+        expect(first).not.toContain("flag-2");
+        expect(second).toContain('href="#flag-2-e"');
+        expect(first).not.toContain("ID-");
+    });
 });

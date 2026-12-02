@@ -7,7 +7,7 @@ export const Terms = defineComponent({
     name: "Terms",
     emits: ["accept"],
     setup(_props, {emit}) {
-        const {settings, colors, i18n, close} = useWidget();
+        const {settings, i18n, close} = useWidget();
         const {t} = i18n;
         return () => {
             const {terms} = settings.value;
@@ -29,7 +29,6 @@ export const Terms = defineComponent({
                             <button
                                 type="button"
                                 class="primary-button"
-                                style={{background: colors.value.brand, color: colors.value.onBrand}}
                                 onClick={() => {
                                     emit("accept");
                                 }}

@@ -17,7 +17,7 @@ export const Composer = defineComponent({
     },
     emits: ["clearReply", "sent"],
     setup(props, {emit}) {
-        const {i18n, settings, colors, conversation, preview, go} = useWidget();
+        const {i18n, settings, conversation, preview, go} = useWidget();
         const {t} = i18n;
         const text = ref("");
         const field = ref<HTMLTextAreaElement | null>(null);
@@ -69,6 +69,7 @@ export const Composer = defineComponent({
                             <button
                                 type="button"
                                 aria-label={t("reply.cancel")}
+                                title={t("reply.cancel")}
                                 onClick={() => {
                                     emit("clearReply");
                                 }}
@@ -77,7 +78,7 @@ export const Composer = defineComponent({
                             </button>
                         </div>
                     )}
-                    <div class="composer-box" style={{"--ring": colors.value.ring}}>
+                    <div class="composer-box">
                         <textarea
                             ref={field}
                             rows={1}
@@ -101,6 +102,7 @@ export const Composer = defineComponent({
                                         type="button"
                                         class="tool-button tool-button-quiet"
                                         aria-label={t("attachments.attach")}
+                                        title={t("attachments.attach")}
                                         onClick={() => {
                                             fileInput.value?.click();
                                         }}
@@ -115,6 +117,7 @@ export const Composer = defineComponent({
                                     type="button"
                                     class="tool-button"
                                     aria-label={t("card.call")}
+                                    title={t("card.call")}
                                     onClick={() => {
                                         go("call");
                                     }}
@@ -122,7 +125,7 @@ export const Composer = defineComponent({
                                     <Icon name="phone" size={18} />
                                 </button>
                             ) : null}
-                            <button type="submit" class="send-button" style={{background: colors.value.brand, color: colors.value.onBrand}} aria-label={t("composer.send")} disabled={text.value.trim() === ""}>
+                            <button type="submit" class="send-button" aria-label={t("composer.send")} title={t("composer.send")} disabled={text.value.trim() === ""}>
                                 <Icon name="send" size={18} />
                             </button>
                         </div>

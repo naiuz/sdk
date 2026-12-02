@@ -1,5 +1,6 @@
 import {defineCustomElement} from "vue";
 import {App, setDefaultApiUrl} from "./App";
+import {loadFonts} from "./fonts";
 import css from "./widget.css?inline";
 
 // A script knows where it came from, which is where its widget's server is.
@@ -16,6 +17,7 @@ export class NeuronaiAgent extends Element {
     constructor() {
         super();
         if (this.shadowRoot !== null) applyStyles(this.shadowRoot);
+        loadFonts();
     }
 }
 

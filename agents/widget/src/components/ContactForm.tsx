@@ -16,7 +16,7 @@ export const ContactForm = defineComponent({
     },
     emits: ["submit"],
     setup(props, {emit}) {
-        const {settings, colors, i18n, conversation} = useWidget();
+        const {settings, i18n, conversation} = useWidget();
         const {t} = i18n;
         const name = ref("");
         const country = ref(UZBEKISTAN);
@@ -90,7 +90,6 @@ export const ContactForm = defineComponent({
                     <PanelHeader />
                     <form
                         class="form-body"
-                        style={{"--ring": colors.value.ring}}
                         novalidate
                         onSubmit={(event: Event) => {
                             event.preventDefault();
@@ -198,7 +197,7 @@ export const ContactForm = defineComponent({
                             </label>
                         )}
                         {conversation.failure.value === "connect" ? <p class="problem">{t("problems.connect")}</p> : null}
-                        <button type="submit" class="primary-button" style={{background: colors.value.brand, color: colors.value.onBrand}} aria-busy={props.busy || undefined}>
+                        <button type="submit" class="primary-button" aria-busy={props.busy || undefined}>
                             {t("contact.continue")}
                         </button>
                     </form>

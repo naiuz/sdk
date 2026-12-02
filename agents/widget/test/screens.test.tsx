@@ -3,7 +3,8 @@ import {afterEach, beforeEach, describe, expect, test, vi} from "vitest";
 import {App} from "../src/App";
 import type {WidgetSettings} from "../src/settings";
 import {sessions} from "./fake-conversation";
-import {fire, mount, settled} from "./harness";
+import {fire, focused, mount, settled} from "./harness";
+import type {FakeNode} from "./harness";
 
 vi.mock("@naiuz/agents-vue", () => import("./fake-conversation"));
 
@@ -89,7 +90,18 @@ function must<Value>(value: Value | undefined): Value {
 const conversationFailed = (page: {text: () => string}) => page.text().includes("The call couldn't start");
 type Page = Awaited<ReturnType<typeof show>>["page"];
 const callbacksOf = (session: (typeof sessions)[number]) => session.callbacks as Record<string, ((value: unknown) => void) | undefined>;
-const languageShown = (page: Page) => must(page.all().find((node) => node.tag === "select")).props.value;
+const wordsOf = (node: FakeNode): string => [node.text ?? "", ...node.children.map(wordsOf)].join("").trim();
+const languageButton = (page: Page) => must(page.all().find((node) => node.props["aria-haspopup"] === "listbox"));
+/** What the language button says: "Language: English". */
+const languageShown = (page: Page) => String(languageButton(page).props["aria-label"]);
+const languageOptions = (page: Page) => page.all().filter((node) => node.props.role === "option");
+/** Opens the language menu and picks the language by its own name. */
+async function pickLanguage(page: Page, name: string): Promise<void> {
+    fire(languageButton(page), "onClick");
+    await settled();
+    fire(must(languageOptions(page).find((option) => wordsOf(option).includes(name))), "onClick");
+    await settled();
+}
 const composer = (page: Page) => must(page.all().find((node) => node.tag === "textarea"));
 const chat = () => must(sessions[0]);
 const call = () => must(sessions[1]);
@@ -158,8 +170,7 @@ describe("the channel page's preview", () => {
         const {page, say, parent} = await previewPage();
         await say("settings", widget({mode: "text", languages: ["en", "ru"]}));
         await say("state", "chat");
-        fire(must(page.all().find((node) => node.tag === "select")), "onChange", {target: {value: "ru"}});
-        await settled();
+        await pickLanguage(page, "Русский");
         expect(parent.postMessage).toHaveBeenCalledWith({type: "neuron-widget:preview:locale", payload: "ru"}, "https://x.uz");
         expect(chat().started).toEqual([]);
     });
@@ -769,8 +780,7 @@ describe("what the review found", () => {
         });
         await page.press("Start a call");
         await page.press("Open chat");
-        fire(must(page.all().find((node) => node.tag === "select")), "onChange", {target: {value: "ru"}});
-        await settled();
+        await pickLanguage(page, "Русский");
         expect(page.hasClass("panel")).toBe(true);
         expect(page.hasClass("end-button")).toBe(true);
     });
@@ -878,22 +888,97 @@ describe("the language", () => {
     test("there's a chip in the open panel when the agent has more than one, and none on the card", async () => {
         const single = await show(widget({mode: "text"}));
         await single.page.press("Send a message");
-        expect(single.page.hasClass("language-chip")).toBe(false);
+        // One language is only its name, with nothing to open.
+        expect(single.page.hasClass("language-trigger")).toBe(false);
+        expect(wordsOf(must(single.page.byClass("language-name")[0]))).toBe("English");
         single.page.unmount();
         sessions.length = 0;
         const {page} = await show(widget({mode: "text", languages: ["uz", "en"]}));
         expect(page.hasClass("card")).toBe(true);
-        expect(page.hasClass("language-chip")).toBe(false);
+        expect(page.hasClass("language-trigger")).toBe(false);
         await page.press("Send a message");
-        expect(page.hasClass("language-chip")).toBe(true);
+        expect(languageShown(page)).toBe("Language: English");
+        expect(languageButton(page).props["aria-expanded"]).toBe(false);
+    });
+
+    test("the menu lists the agent's languages by their own names, the chosen one selected", async () => {
+        const {page} = await show(widget({mode: "text", languages: ["uz", "ru", "en"]}));
+        await page.press("Send a message");
+        fire(languageButton(page), "onClick");
+        await settled();
+        const list = must(page.all().find((node) => node.props.role === "listbox"));
+        expect(languageButton(page).props["aria-expanded"]).toBe(true);
+        expect(languageButton(page).props["aria-controls"]).toBe(list.props.id);
+        expect(languageOptions(page).map(wordsOf)).toEqual(["Oʻzbekcha", "Русский", "English"]);
+        expect(languageOptions(page).map((option) => option.props["aria-selected"])).toEqual([false, false, true]);
+        expect(list.props["aria-activedescendant"]).toBe(languageOptions(page)[2]?.props.id);
+        expect(focused.current).toBe(list);
+        expect(page.byClass("language-dot")).toHaveLength(1);
+    });
+
+    test("the keys open the menu, move through it and pick, and Escape closes it back onto the button", async () => {
+        const {page, asked} = await show(widget({mode: "text", languages: ["uz", "ru", "en"]}));
+        await page.press("Send a message");
+        const prevented = vi.fn();
+        fire(languageButton(page), "onKeydown", {key: "ArrowDown", preventDefault: prevented});
+        await settled();
+        expect(prevented).toHaveBeenCalled();
+        const list = () => must(page.all().find((node) => node.props.role === "listbox"));
+        const key = async (name: string) => {
+            fire(list(), "onKeydown", {key: name, preventDefault: () => undefined, stopPropagation: () => undefined});
+            await settled();
+        };
+        const highlighted = () => wordsOf(must(languageOptions(page).find((option) => option.props.id === list().props["aria-activedescendant"])));
+        expect(highlighted()).toBe("English");
+        await key("ArrowUp");
+        expect(highlighted()).toBe("Русский");
+        await key("Home");
+        expect(highlighted()).toBe("Oʻzbekcha");
+        await key("ArrowUp");
+        expect(highlighted()).toBe("Oʻzbekcha");
+        await key("End");
+        await key("ArrowDown");
+        expect(highlighted()).toBe("English");
+
+        const stopped = vi.fn();
+        fire(list(), "onKeydown", {key: "Escape", preventDefault: () => undefined, stopPropagation: stopped});
+        await settled();
+        // The panel shuts on Escape too: this one stays with the menu.
+        expect(stopped).toHaveBeenCalled();
+        expect(languageOptions(page)).toHaveLength(0);
+        expect(focused.current).toBe(languageButton(page));
+        expect(page.hasClass("panel")).toBe(true);
+
+        fire(languageButton(page), "onKeydown", {key: "ArrowDown", preventDefault: () => undefined});
+        await settled();
+        await key("ArrowUp");
+        await key("Enter");
+        expect(languageOptions(page)).toHaveLength(0);
+        expect(languageShown(page)).toContain("Русский");
+        expect(asked.some(({url}) => url.includes("lang=ru"))).toBe(true);
+        expect(focused.current).toBe(languageButton(page));
+    });
+
+    test("a press anywhere else closes the menu, and the same language picked again changes nothing", async () => {
+        const {page, asked} = await show(widget({mode: "text", languages: ["en", "ru"]}));
+        await page.press("Send a message");
+        fire(languageButton(page), "onClick");
+        await settled();
+        (must(pageEvents.get("pointerdown")) as (event: unknown) => void)({composedPath: () => []});
+        await settled();
+        expect(languageOptions(page)).toHaveLength(0);
+        expect(pageEvents.has("pointerdown")).toBe(false);
+
+        const before = asked.length;
+        await pickLanguage(page, "English");
+        expect(asked).toHaveLength(before);
+        expect(chat().ended).toBe(0);
     });
 
     test("choosing another goes on in it, and it's kept", async () => {
         const {page, asked} = await show(widget({mode: "text", languages: ["uz", "en"]}));
         await page.press("Send a message");
-        const select = must(page.all().find((node) => node.tag === "select"));
-        fire(select, "onChange", {target: {value: "uz"}});
-        await settled();
+        await pickLanguage(page, "Oʻzbekcha");
         expect(asked.some(({url}) => url.includes("lang=uz"))).toBe(true);
         expect(chat().ended).toBe(1);
         expect(chat().started.at(-1)).toMatchObject({token: "resume-1", overrides: {language: "uz"}});
@@ -906,7 +991,7 @@ describe("the language", () => {
         // The card speaks Uzbek: "Send a message".
         expect(page.hasButton("Send a message")).toBe(false);
         await page.press("Xabar yozish");
-        expect(must(page.all().find((node) => node.tag === "select")).props.value).toBe("uz");
+        expect(languageShown(page)).toContain("Oʻzbekcha");
     });
 
     test("a language the agent doesn't speak asks for nothing it would refuse", async () => {
@@ -924,7 +1009,7 @@ describe("the language", () => {
         // The conversation is in Russian, whatever the page is in.
         callbacksOf(chat()).onConnect?.({conversationId: "conv_1", status: "ai_handling", language: "ru"});
         await settled();
-        expect(languageShown(page)).toBe("ru");
+        expect(languageShown(page)).toContain("Русский");
         expect(composer(page).props.placeholder).toBe("Напишите сообщение…");
         expect(asked.some(({url}) => url.includes("lang=ru"))).toBe(true);
         expect(localStorage.getItem(`neuronai-widget:${KEY}:language`)).toBe("ru");
@@ -940,7 +1025,7 @@ describe("the language", () => {
         callbacksOf(chat()).onConnect?.({conversationId: "conv_1", status: "new", language: "en"});
         callbacksOf(chat()).onLanguageChange?.({language: "ru"});
         await settled();
-        expect(languageShown(page)).toBe("ru");
+        expect(languageShown(page)).toContain("Русский");
         expect(composer(page).props.placeholder).toBe("Напишите сообщение…");
         expect(localStorage.getItem(`neuronai-widget:${KEY}:language`)).toBe("ru");
         expect(chat().started).toHaveLength(1);
@@ -952,7 +1037,7 @@ describe("the language", () => {
         await page.press("Send a message");
         callbacksOf(chat()).onLanguageChange?.({language: "kk"});
         await settled();
-        expect(languageShown(page)).toBe("en");
+        expect(languageShown(page)).toContain("English");
         expect(localStorage.getItem(`neuronai-widget:${KEY}:language`)).toBeNull();
     });
 
@@ -975,9 +1060,7 @@ describe("the language", () => {
     test("a language picked on the contact form, with nothing connected, goes with the session it opens", async () => {
         const {page} = await show(widget({mode: "text", languages: ["en", "ru"], contact: {...widget().contact, mode: "before_chat"}}));
         await page.press("Send a message");
-        expect(page.hasClass("language-chip")).toBe(true);
-        fire(must(page.all().find((node) => node.tag === "select")), "onChange", {target: {value: "ru"}});
-        await settled();
+        await pickLanguage(page, "Русский");
         expect(chat().started).toEqual([]);
         fire(must(page.all().find((node) => node.props.autocomplete === "name")), "onInput", {target: {value: "Aziz"}});
         await settled();

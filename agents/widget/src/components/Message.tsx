@@ -19,7 +19,7 @@ export const Message = defineComponent({
     },
     emits: ["reply"],
     setup(props, {emit}) {
-        const {i18n, colors, settings, conversation, openImage, preview} = useWidget();
+        const {i18n, settings, conversation, openImage, preview} = useWidget();
         const {t} = i18n;
         /** A touch screen has no hover: a tap on a message shows what can be done with it. */
         const actionsOpen = ref(false);
@@ -81,6 +81,7 @@ export const Message = defineComponent({
                     type="button"
                     class="message-action"
                     aria-label={t("reply.action")}
+                    title={t("reply.action")}
                     onClick={() => {
                         emit("reply", props.line);
                     }}
@@ -96,7 +97,7 @@ export const Message = defineComponent({
                     <div class="message-body">
                         {replyButton(line.messageId)}
                         {line.text === "" && line.replyTo === null ? null : (
-                            <div class="bubble bubble-mine" style={{background: colors.value.brand, color: colors.value.onBrand}}>
+                            <div class="bubble bubble-mine">
                                 {line.replyTo === null ? null : quote(line.replyTo)}
                                 {line.text}
                             </div>
@@ -129,6 +130,7 @@ export const Message = defineComponent({
                     type="button"
                     class={["thumb", line.feedback === score && "thumb-chosen"]}
                     aria-label={label}
+                    title={label}
                     aria-pressed={line.feedback === score}
                     onClick={() => {
                         conversation.sendFeedback(line, score);

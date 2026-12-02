@@ -1,12 +1,15 @@
 /**
  * The customer's brand colour and what sits on it. Text and icons on it take the customer's text colour; with none, white
- * down to 2.5:1, the floor NeuronAI accepts for its own orange, and slate-900 below it. Fields ring in the brand colour,
- * or slate-400 when the brand is too light to show.
+ * down to 2.5:1, the floor NeuronAI accepts for its own orange, and slate-900 below it. Focus and the brand's marks on
+ * white are in the brand colour, or in the muted text colour when the brand is too light to show. Hovers come from the
+ * brand too: a little darker on its own fill, a tenth of it on white everywhere else.
  */
 const DEFAULT_BRAND = "#F08600";
 const WHITE = "#ffffff";
+const BLACK = "#000000";
 const SLATE_900 = "#0f172a";
-const SLATE_400 = "#94a3b8";
+/** NeuronAI's muted text, hsl(26 24% 38%). */
+const MUTED_INK = "#785e4a";
 const MIN_TEXT_CONTRAST = 2.5;
 
 function rgb(hex: string): [number, number, number] | null {
@@ -35,16 +38,39 @@ export function contrastRatio(first: string, second: string): number {
 export interface BrandColors {
     brand: string;
     onBrand: string;
+    /** The brand's fill under a pointer: 8% darker. */
+    hover: string;
+    /** A tenth of the brand on white, for hovers and highlights off its fill. */
+    soft: string;
+    /** Focus, and the brand's marks on white: the brand where it shows. */
     ring: string;
+    /** The focus halo: the ring at half strength. */
+    halo: string;
+}
+
+/** `amount` of `other` mixed into `hex`, as sRGB channels. */
+function mix(hex: string, other: string, amount: number): string {
+    const from = rgb(hex) ?? [0, 0, 0];
+    const to = rgb(other) ?? [0, 0, 0];
+    return `#${from.map((channel, index) => Math.round(channel + ((to[index] ?? 0) - channel) * amount).toString(16).padStart(2, "0")).join("")}`;
+}
+
+function withAlpha(hex: string, alpha: number): string {
+    const [r, g, b] = rgb(hex) ?? [0, 0, 0];
+    return `rgb(${String(r)} ${String(g)} ${String(b)} / ${String(alpha)})`;
 }
 
 export function brandColors(primary: string | null | undefined, text?: string | null): BrandColors {
     const brand = primary !== null && primary !== undefined && rgb(primary) !== null ? primary : DEFAULT_BRAND;
     const whiteReads = contrastRatio(WHITE, brand) >= MIN_TEXT_CONTRAST;
+    const ring = whiteReads ? brand : MUTED_INK;
     return {
         brand,
         onBrand: text !== null && text !== undefined && rgb(text) !== null ? text : whiteReads ? WHITE : SLATE_900,
-        ring: whiteReads ? brand : SLATE_400,
+        hover: mix(brand, BLACK, 0.08),
+        soft: mix(brand, WHITE, 0.9),
+        ring,
+        halo: withAlpha(ring, 0.5),
     };
 }
 

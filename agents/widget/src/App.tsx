@@ -347,6 +347,7 @@ export const App = defineComponent({
                                 type="button"
                                 class="header-button lightbox-close"
                                 aria-label={i18n.t("header.close")}
+                                title={i18n.t("header.close")}
                                 onClick={() => {
                                     image.value = null;
                                 }}
@@ -372,7 +373,16 @@ export const App = defineComponent({
                 <div
                     class="root"
                     lang={isLocale(i18n.locale.value) ? i18n.locale.value : undefined}
-                    style={{"--brand": colors.value.brand, "--on-brand": colors.value.onBrand, "--ring": colors.value.ring, "--orb-1": orbOne, "--orb-2": orbTwo}}
+                    style={{
+                        "--brand": colors.value.brand,
+                        "--on-brand": colors.value.onBrand,
+                        "--brand-hover": colors.value.hover,
+                        "--brand-soft": colors.value.soft,
+                        "--ring": colors.value.ring,
+                        "--ring-halo": colors.value.halo,
+                        "--orb-1": orbOne,
+                        "--orb-2": orbTwo,
+                    }}
                 >
                     {covered ? (
                         renderPanel(current, true)

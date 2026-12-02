@@ -9,10 +9,23 @@ export interface FakeNode {
     parent: FakeNode | null;
     children: FakeNode[];
     style: Record<string, string>;
+    focus: () => void;
 }
 
+/** Where focus went last. */
+export const focused: {current: FakeNode | null} = {current: null};
+
 function node(tag: string): FakeNode {
-    return {tag, props: {}, parent: null, children: [], style: {}};
+    return {
+        tag,
+        props: {},
+        parent: null,
+        children: [],
+        style: {},
+        focus() {
+            focused.current = this;
+        },
+    };
 }
 
 function detach(child: FakeNode): void {
