@@ -802,6 +802,10 @@ p {
 .thumb-chosen svg {
     fill: currentColor;
 }
+/* Filled, the thumb is its shape alone, with no outline round it. */
+.thumb-chosen svg path:first-child {
+    stroke: none;
+}
 /* The line between the hand and the cuff stays: dark in the outline, white over the fill. */
 .thumb-chosen svg path:last-child {
     stroke: var(--card);
