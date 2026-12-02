@@ -863,6 +863,14 @@ p {
     height: 100%;
     object-fit: cover;
 }
+/* Where the next conversation begins: a hairline across the messages, and nothing to read. */
+.conversation-break {
+    flex-shrink: 0;
+    align-self: stretch;
+    height: 0;
+    margin: 4px 0;
+    border-top: 1px solid var(--border);
+}
 .notice {
     align-self: center;
     max-width: 90%;

@@ -619,6 +619,25 @@ describe("the conversation", () => {
         expect(page.byClass("bubble")).toHaveLength(0);
     });
 
+    test("conversations from the log are divided by a line where one ends and the next begins", async () => {
+        localStorage.setItem(`neuronai-widget:${KEY}:visitor`, "visitor-1");
+        const line = {client_message_id: null, event_id: null, feedback: null, operator: null, reply_to: null, attachments: [], created_at: null};
+        const log = {
+            messages: [
+                {...line, id: 1, conversation_id: "conv_0", sender_type: "customer", content: "Kecha"},
+                {...line, id: 2, conversation_id: "conv_0", sender_type: "ai", content: "Kechagi javob"},
+                {...line, id: 3, conversation_id: "conv_1", sender_type: "customer", content: "Bugun"},
+            ],
+            has_more: false,
+            status: null,
+            conversation_id: null,
+        };
+        const {page} = await show(widget({mode: "text"}), {}, {"/widget/messages": () => new Response(JSON.stringify({data: log}))});
+        await openPanel(page);
+        await page.press("Show messages");
+        expect(page.byClass("conversation-break")).toHaveLength(1);
+    });
+
     test("earlier messages show first, from the log", async () => {
         localStorage.setItem(`neuronai-widget:${KEY}:visitor`, "visitor-1");
         const log = {messages: [{id: 1, conversation_id: "conv_1", client_message_id: null, event_id: null, feedback: null, operator: null, sender_type: "ai", content: "Oldingi javob", reply_to: null, attachments: [], created_at: null}], has_more: true, status: null, conversation_id: null};
@@ -648,11 +667,16 @@ describe("ending and the next conversation", () => {
         expect(page.text()).not.toContain("ended");
         expect(page.hasButton("End chat")).toBe(false);
 
+        expect(page.byClass("conversation-break")).toHaveLength(0);
         await write(page, "Yana");
         expect(asksOf(asked, "/sessions")).toHaveLength(2);
         expect(page.text()).toContain("Salom");
         expect(page.text()).toContain("Yana");
         expect(page.hasButton("End chat")).toBe(true);
+        // The next conversation goes on under a line, which a screen reader names.
+        const breaks = page.byClass("conversation-break");
+        expect(breaks).toHaveLength(1);
+        expect(breaks[0]?.props["aria-label"]).toBe("New conversation");
     });
 
     test("End on a call ends the call and the conversation, back on the start", async () => {

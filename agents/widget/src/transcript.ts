@@ -18,6 +18,8 @@ export interface CustomerLine {
     attachments: Attachment[];
     replyTo: Quote | null;
     at: string | null;
+    /** The conversation the log says it's in; absent for one written just now. */
+    conversationId?: string | null;
 }
 
 export interface AgentLine {
@@ -45,6 +47,8 @@ export interface OperatorLine {
     attachments: Attachment[];
     replyTo: Quote | null;
     at: string | null;
+    /** The conversation the log says it's in; absent for one said just now. */
+    conversationId?: string | null;
 }
 
 export type Notice = "waiting" | "joined" | "back" | "transferred" | "no_balance";
@@ -64,9 +68,13 @@ export interface Transcript {
     /** The agent is writing, and no reply has started yet. */
     typing: boolean;
     next: number;
+    /** The lines said on this page that began the next conversation, after one ended. */
+    breaks: string[];
+    /** A conversation ended here, and the next line to come begins another. */
+    afterEnd: boolean;
 }
 
-export const EMPTY_TRANSCRIPT: Transcript = {lines: [], typing: false, next: 1};
+export const EMPTY_TRANSCRIPT: Transcript = {lines: [], typing: false, next: 1, breaks: [], afterEnd: false};
 
 export type TranscriptEvent =
     | {type: "sending"; clientMessageId: string; text: string; replyTo?: Quote | null; attachments?: Attachment[]}
@@ -109,7 +117,8 @@ function replacing(lines: Line[], line: Line, change: Partial<Line>): Line[] {
 }
 
 function adding(state: Transcript, line: (key: string) => Line): Transcript {
-    return {...state, lines: [...state.lines, line(`line-${String(state.next)}`)], next: state.next + 1};
+    const key = `line-${String(state.next)}`;
+    return {...state, lines: [...state.lines, line(key)], next: state.next + 1, breaks: state.afterEnd ? [...state.breaks, key] : state.breaks, afterEnd: false};
 }
 
 function noticed(state: Transcript, notice: Notice, name: string | null = null, avatarUrl: string | null = null): Transcript {
@@ -138,11 +147,11 @@ function fromLog(message: LogMessage, key: string): Line | null {
     };
     switch (message.sender_type) {
         case "customer":
-            return {...common, kind: "customer", spoken: false, state: "sent", clientMessageId: message.client_message_id};
+            return {...common, kind: "customer", spoken: false, state: "sent", clientMessageId: message.client_message_id, conversationId: message.conversation_id};
         case "ai":
             return {...common, kind: "agent", conversationId: message.conversation_id, eventId: message.event_id, streaming: false, feedback: message.feedback};
         case "operator":
-            return {...common, kind: "operator", eventId: message.event_id, operator: message.operator ?? {name: null, avatar_url: null}};
+            return {...common, kind: "operator", eventId: message.event_id, operator: message.operator ?? {name: null, avatar_url: null}, conversationId: message.conversation_id};
         default:
             return null;
     }
@@ -339,8 +348,14 @@ export function nextTranscript(state: Transcript, event: TranscriptEvent): Trans
         case "handback":
             return noticed({...state, typing: false}, "back");
         case "ended":
-            // What's said in the next conversation counts its events afresh, so these are past a thumb.
-            return {...state, typing: false, lines: state.lines.map((line) => (line.kind === "agent" ? {...line, eventId: null, streaming: false} : line))};
+            // What's said in the next conversation counts its events afresh, so these are past a thumb. Whatever comes next
+            // begins the next conversation, under a line.
+            return {
+                ...state,
+                typing: false,
+                afterEnd: state.lines.length > 0,
+                lines: state.lines.map((line) => (line.kind === "agent" ? {...line, eventId: null, streaming: false} : line)),
+            };
         case "transferred":
             return noticed(state, "transferred", event.name);
         case "feedback":
@@ -372,6 +387,30 @@ export function nextTranscript(state: Transcript, event: TranscriptEvent): Trans
         case "cut":
             return {...state, typing: false, lines: state.lines.map((line) => (line.kind === "agent" && line.streaming ? {...line, streaming: false} : line))};
     }
+}
+
+const DIVIDED = Symbol("divided");
+
+/**
+ * The lines a divider goes above: the first said on this page after a conversation ended, and a stored message whose
+ * conversation isn't the one of the message before it. Notices aren't any conversation's, and a message that doesn't know
+ * its own yet is taken to go on with the one before it, so one conversation is never split, nor two dividers drawn.
+ */
+export function conversationBreaks(lines: Line[], breaks: string[]): Set<string> {
+    const found = new Set<string>();
+    let previous: string | null | typeof DIVIDED = null;
+    lines.forEach((line, index) => {
+        const message = line.kind !== "notice";
+        const conversation = message ? (line.conversationId ?? null) : null;
+        const another = conversation !== null && typeof previous === "string" && conversation !== previous;
+        if (index > 0 && (breaks.includes(line.key) || another)) {
+            found.add(line.key);
+            previous = conversation ?? DIVIDED;
+            return;
+        }
+        if (conversation !== null) previous = conversation;
+    });
+    return found;
 }
 
 /** The newest stored message on the page, to ask the log what came after it. */

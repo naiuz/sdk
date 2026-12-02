@@ -1,6 +1,6 @@
 import {describe, expect, test} from "vitest";
 import type {LogMessage} from "../src/settings";
-import {EMPTY_TRANSCRIPT, firstStoredId, lastStoredId, nextTranscript} from "../src/transcript";
+import {conversationBreaks, EMPTY_TRANSCRIPT, firstStoredId, lastStoredId, nextTranscript} from "../src/transcript";
 import type {Transcript, TranscriptEvent} from "../src/transcript";
 
 const play = (...events: TranscriptEvent[]): Transcript => events.reduce(nextTranscript, EMPTY_TRANSCRIPT);
@@ -202,6 +202,45 @@ describe("a dropped connection", () => {
         );
         expect(texts(state)).toEqual(["Salom", "Va alaykum", "Yarim emas, butun gap"]);
         expect(texts(nextTranscript(state, {type: "history", messages: history}))).toEqual(["Salom", "Va alaykum", "Yarim emas, butun gap"]);
+    });
+});
+
+describe("where one conversation ends and the next begins", () => {
+    const divided = (state: Transcript): string[] =>
+        [...conversationBreaks(state.lines, state.breaks)].map((key) => {
+            const line = state.lines.find((one) => one.key === key);
+            return line === undefined || line.kind === "notice" ? `[${line?.notice ?? "gone"}]` : line.text;
+        });
+
+    test("what's said after an end begins the next under a line, once, and not before anything is said", () => {
+        expect(divided(play({type: "message", message: {source: "ai", message: "Xayr", eventId: 2}}, {type: "ended"}))).toEqual([]);
+        const next = play(
+            {type: "message", message: {source: "ai", message: "Xayr", eventId: 2}},
+            {type: "ended"},
+            {type: "sending", clientMessageId: "c1", text: "Yana"},
+            {type: "message", message: {source: "ai", message: "Javob", eventId: 1}},
+        );
+        expect(divided(next)).toEqual(["Yana"]);
+        expect(divided(play({type: "ended"}, {type: "sending", clientMessageId: "c1", text: "Salom"}))).toEqual([]);
+    });
+
+    test("the log's conversations are divided where they change, and a notice or a message not stored yet doesn't split one", () => {
+        const state = play(
+            {type: "log", conversation: "conv_1", messages: [logged(1, {content: "Kecha", conversation_id: "conv_0"}), logged(2, {content: "Kecha javob", conversation_id: "conv_0"}), logged(3, {content: "Bugun", conversation_id: "conv_1"})]},
+            {type: "handoff", reason: "agent"},
+            {type: "message", message: {source: "ai", message: "Hozir", eventId: 9}},
+        );
+        expect(divided(state)).toEqual(["Bugun"]);
+    });
+
+    test("a line drawn after an end isn't drawn again when the log names the next conversation", () => {
+        const state = play(
+            {type: "log", conversation: "conv_0", messages: [logged(1, {content: "Kecha", conversation_id: "conv_0"})]},
+            {type: "ended"},
+            {type: "handoff", reason: "agent"},
+            {type: "log", conversation: "conv_1", messages: [logged(2, {content: "Bugun", conversation_id: "conv_1"})]},
+        );
+        expect([...conversationBreaks(state.lines, state.breaks)]).toHaveLength(1);
     });
 });
 

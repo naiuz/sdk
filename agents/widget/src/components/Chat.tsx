@@ -2,6 +2,7 @@ import {computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref,
 import {useWidget} from "../context";
 import {followOnThisSite, isSameSite} from "../links";
 import type {Quote} from "../settings";
+import {conversationBreaks} from "../transcript";
 import type {Line} from "../transcript";
 import {Composer} from "./Composer";
 import {PanelHeader} from "./Header";
@@ -106,6 +107,7 @@ export const Chat = defineComponent({
         }
 
         return () => {
+            const divided = conversationBreaks(lines.value, preview ? [] : transcript.value.breaks);
             const problem =
                 failure.value === "connect" || fileProblem.value === null
                     ? null
@@ -132,7 +134,9 @@ export const Chat = defineComponent({
                         ) : null}
                         {loadingLog.value && lines.value.length === 0 ? <p class="notice">{t("messages.loading")}</p> : null}
                         <ConsentLine />
-                        {lines.value.map((line) =>
+                        {lines.value.map((line) => [
+                            // The next conversation goes on under the last, below a line.
+                            divided.has(line.key) ? <div key={`break-${line.key}`} class="conversation-break" role="separator" aria-label={t("messages.new_conversation")} /> : null,
                             line.kind === "notice" ? (
                                 notice(line)
                             ) : (
@@ -144,7 +148,7 @@ export const Chat = defineComponent({
                                     }}
                                 />
                             ),
-                        )}
+                        ])}
                         {transcript.value.typing ? (
                             <div class="message" aria-label={t("messages.agent_typing")}>
                                 <div class="bubble typing">
