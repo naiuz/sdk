@@ -112,8 +112,9 @@ function openLabel(context: WidgetContext, unread: number): string {
 }
 
 /**
- * The widget on the page, as it waits: the agent's face, a line inviting the visitor, and the ways to reach the agent, the
- * call first where there's voice. A call runs right here, with its state, Mute and End, so nobody forgets it's listening.
+ * The widget on the page, as it waits: the agent's face, a line inviting the visitor, and the ways to reach the agent, a
+ * message first wherever there's text and the call beside it. A call runs right here, with its state, Mute and End, so
+ * nobody forgets it's listening.
  */
 export const Card = defineComponent({
     name: "Card",
@@ -139,7 +140,18 @@ export const Card = defineComponent({
                     <div class="card-actions">
                         {onCall ? (
                             callControls(context, call.live.value)
-                        ) : mode === "text" ? (
+                        ) : mode === "voice" ? (
+                            <button
+                                type="button"
+                                class="primary-button"
+                                onClick={() => {
+                                    go("call");
+                                }}
+                            >
+                                <Icon name="phone" size={16} />
+                                <span>{t("card.call")}</span>
+                            </button>
+                        ) : (
                             <button
                                 type="button"
                                 class="primary-button"
@@ -152,20 +164,23 @@ export const Card = defineComponent({
                                 {props.unread > 0 ? <span class="sr-only">{t("launcher.unread", {count: props.unread})}</span> : null}
                                 {unreadBadge(props.unread)}
                             </button>
-                        ) : (
+                        )}
+                        {/* Where there are both, the call waits beside the message. */}
+                        {!onCall && mode === "voice_and_text" ? (
                             <button
                                 type="button"
-                                class="primary-button"
+                                class="tool-button"
+                                aria-label={t("card.call")}
+                                title={t("card.call")}
                                 onClick={() => {
                                     go("call");
                                 }}
                             >
-                                <Icon name="phone" size={16} />
-                                <span>{t("card.call")}</span>
+                                <Icon name="phone" size={18} />
                             </button>
-                        )}
-                        {/* A voice-only widget has the chat too once there's something to read in it: an operator's reply. */}
-                        {mode === "voice_and_text" || (mode === "voice" && (props.unread > 0 || context.conversation.handedOffInCall.value)) ? (
+                        ) : null}
+                        {/* On a call the chat sits beside it, as it does on a voice-only widget once there's something to read: an operator's reply. */}
+                        {(onCall && mode === "voice_and_text") || (mode === "voice" && (props.unread > 0 || context.conversation.handedOffInCall.value)) ? (
                             <button type="button" class="tool-button" aria-label={openLabel(context, props.unread)} title={openLabel(context, props.unread)} onClick={openChat}>
                                 <Icon name="message" size={18} />
                                 {unreadBadge(props.unread)}

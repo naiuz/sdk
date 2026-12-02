@@ -7,8 +7,9 @@ import {Icon} from "./Icon";
 const ACCEPTED = ".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt";
 
 /**
- * Where the visitor writes: one box with the field on top and its tools under it, a file on the left where the widget takes
- * them, and on the right a call where there's voice, then Send. The message it answers, if they chose one, sits above.
+ * Where the visitor writes: one row, as tall as its buttons, with a file on the left where the widget takes them, the field,
+ * then a call where there's voice and Send. The field grows with the text and the buttons stay on its last line. The
+ * message it answers, if they chose one, sits above.
  */
 export const Composer = defineComponent({
     name: "Composer",
@@ -79,12 +80,28 @@ export const Composer = defineComponent({
                         </div>
                     )}
                     <div class="composer-box">
+                        {settings.value.features.attachments ? (
+                            <>
+                                <input ref={fileInput} type="file" accept={ACCEPTED} hidden onChange={onFile} />
+                                <button
+                                    type="button"
+                                    class="tool-button tool-button-quiet"
+                                    aria-label={t("attachments.attach")}
+                                    title={t("attachments.attach")}
+                                    onClick={() => {
+                                        fileInput.value?.click();
+                                    }}
+                                >
+                                    <Icon name="clip" size={18} />
+                                </button>
+                            </>
+                        ) : null}
                         <textarea
                             ref={field}
                             rows={1}
                             maxlength={10000}
                             value={text.value}
-                            placeholder={t(canCall ? "composer.placeholder_or" : "composer.placeholder")}
+                            placeholder={t("composer.placeholder")}
                             aria-label={t("composer.placeholder")}
                             onInput={onInput}
                             onKeydown={(event: KeyboardEvent) => {
@@ -94,41 +111,22 @@ export const Composer = defineComponent({
                                 }
                             }}
                         />
-                        <div class="composer-tools">
-                            {settings.value.features.attachments ? (
-                                <>
-                                    <input ref={fileInput} type="file" accept={ACCEPTED} hidden onChange={onFile} />
-                                    <button
-                                        type="button"
-                                        class="tool-button tool-button-quiet"
-                                        aria-label={t("attachments.attach")}
-                                        title={t("attachments.attach")}
-                                        onClick={() => {
-                                            fileInput.value?.click();
-                                        }}
-                                    >
-                                        <Icon name="clip" size={18} />
-                                    </button>
-                                </>
-                            ) : null}
-                            <span class="composer-gap" />
-                            {canCall ? (
-                                <button
-                                    type="button"
-                                    class="tool-button"
-                                    aria-label={t("card.call")}
-                                    title={t("card.call")}
-                                    onClick={() => {
-                                        go("call");
-                                    }}
-                                >
-                                    <Icon name="phone" size={18} />
-                                </button>
-                            ) : null}
-                            <button type="submit" class="send-button" aria-label={t("composer.send")} title={t("composer.send")} disabled={text.value.trim() === ""}>
-                                <Icon name="send" size={18} />
+                        {canCall ? (
+                            <button
+                                type="button"
+                                class="tool-button"
+                                aria-label={t("card.call")}
+                                title={t("card.call")}
+                                onClick={() => {
+                                    go("call");
+                                }}
+                            >
+                                <Icon name="phone" size={18} />
                             </button>
-                        </div>
+                        ) : null}
+                        <button type="submit" class="send-button" aria-label={t("composer.send")} title={t("composer.send")} disabled={text.value.trim() === ""}>
+                            <Icon name="send" size={18} />
+                        </button>
                     </div>
                 </form>
             );

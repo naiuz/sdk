@@ -182,8 +182,20 @@ describe("what a page shows", () => {
         expect(page.hasClass("card")).toBe(true);
         expect(page.hasClass("panel")).toBe(false);
         expect(page.text()).toContain("Need help?");
-        for (const words of ["Start a call", "Open chat with Shop", "Minimize"]) expect(page.hasButton(words)).toBe(true);
+        for (const words of ["Send a message", "Start a call", "Minimize"]) expect(page.hasButton(words)).toBe(true);
         expect(chat().started).toEqual([]);
+    });
+
+    test("where there's text, a message is the card's main way and the call waits beside it", async () => {
+        const {page} = await show(widget());
+        const main = page.byClass("primary-button");
+        expect(main).toHaveLength(1);
+        expect(wordsOf(must(main[0]))).toContain("Send a message");
+        expect(page.button("Start a call").props.class).toBe("tool-button");
+        expect(page.hasButton("Open chat")).toBe(false);
+
+        const voice = await show(widget({mode: "voice"}));
+        expect(wordsOf(must(voice.page.byClass("primary-button").at(-1)))).toContain("Start a call");
     });
 
     test("the agent's face is the orb on the card, in the panel and minimized, whatever else the branding says", async () => {
@@ -237,13 +249,13 @@ describe("what a page shows", () => {
     test("the card's count, read out too", async () => {
         const {page} = await show(widget({unread: 12}));
         expect(page.byClass("badge")[0]?.children[0]?.text).toBe("9+");
-        expect(page.button("Open chat with Shop 12 new replies")).toBeDefined();
+        expect(page.button("Send a message 12 new replies")).toBeDefined();
     });
 
     test("opening clears the count, and says it's been seen", async () => {
         localStorage.setItem(`neuronai-widget:${KEY}:visitor`, "visitor-1");
         const {page, asked} = await show(widget({unread: 3}));
-        await page.press("Open chat with Shop 3 new replies");
+        await page.press("Send a message 3 new replies");
         await vi.advanceTimersByTimeAsync(1100);
         expect(page.hasClass("badge")).toBe(false);
         expect(asksOf(asked, "/seen")).toHaveLength(1);
@@ -254,7 +266,7 @@ describe("what a page shows", () => {
 describe("each mode", () => {
     test("voice and text opens the chat with the welcome and what others ask, and connects", async () => {
         const {page} = await show(widget({texts: {...widget().texts, suggested_questions: ["Where is my order?"]}, last_message: {excerpt: "Last words", at: null}}));
-        await page.press("Open chat");
+        await page.press("Send a message");
         expect(page.hasClass("chat")).toBe(true);
         expect(page.text()).toContain("Hi, I'm Madina");
         expect(page.hasButton("Where is my order?")).toBe(true);
@@ -263,6 +275,20 @@ describe("each mode", () => {
         expect(page.hasClass("card")).toBe(false);
         for (const words of ["Hide chat", "Minimize", "Start a call"]) expect(page.hasButton(words)).toBe(true);
         expect(chat().started).toHaveLength(1);
+    });
+
+    test("the composer is one row: a file, the field, then the call and Send, and it doesn't put the call first", async () => {
+        const row = async (settings: WidgetSettings) => {
+            const {page} = await show(settings);
+            await page.press("Send a message");
+            const box = must(page.byClass("composer-box")[0]);
+            const parts = box.children.filter((child) => !child.tag.startsWith("#")).map((child) => (child.tag === "button" ? String(child.props["aria-label"]) : child.tag));
+            const placeholder = composer(page).props.placeholder;
+            page.unmount();
+            return {parts, placeholder};
+        };
+        expect(await row(widget())).toEqual({parts: ["input", "Attach a file", "textarea", "Start a call", "Send"], placeholder: "Type your message…"});
+        expect((await row(widget({mode: "text", features: {...widget().features, attachments: false}}))).parts).toEqual(["textarea", "Send"]);
     });
 
     test("text only has no call, and its card opens the chat", async () => {
@@ -289,7 +315,7 @@ describe("each mode", () => {
 
     test("a call from a chat already going on is a second connection on it, and the chat stays open", async () => {
         const {page} = await show(widget());
-        await page.press("Open chat");
+        await page.press("Send a message");
         expect(chat().started[0]).toMatchObject({token: "session-1"});
         await page.press("Start a call");
         expect(call().started[0]).toMatchObject({token: "resume-1", textOnly: false});
@@ -323,7 +349,7 @@ describe("each mode", () => {
 
     test("a suggested question sends it", async () => {
         const {page} = await show(widget({texts: {...widget().texts, suggested_questions: ["Where is my order?"]}}));
-        await page.press("Open chat");
+        await page.press("Send a message");
         await page.press("Where is my order?");
         expect(page.hasClass("chat")).toBe(true);
         expect(chat().sent[0]?.text).toBe("Where is my order?");
@@ -616,7 +642,7 @@ describe("what the review found", () => {
         localStorage.setItem(`neuronai-widget:${KEY}:visitor`, "visitor-1");
         for (const mode of ["voice", "voice_and_text"] as const) {
             const {page} = await show(widget({mode, unread: 1}), {}, {"/widget/messages": () => new Response(JSON.stringify({data: {messages: [operatorLine], has_more: false, status: null, conversation_id: "conv_1"}}), {status: 200})});
-            await page.press("Open chat");
+            await page.press(mode === "voice" ? "Open chat" : "Send a message");
             await settled();
             expect(page.hasClass("chat")).toBe(true);
             expect(page.text()).toContain("Javobim tayyor");
@@ -654,14 +680,14 @@ describe("what the review found", () => {
         await page.press("Start a call");
         expect(page.hasClass("panel")).toBe(false);
         expect(page.text()).toContain("The call couldn't start");
-        await page.press("Open chat");
+        await page.press("Send a message");
         expect(page.hasClass("chat")).toBe(true);
         expect(chat().started).toHaveLength(1);
     });
 
     test("a text session's token that can't call gives way to a session that can", async () => {
         const {page, asked} = await show(widget());
-        await page.press("Open chat");
+        await page.press("Send a message");
         let tries = 0;
         call().startWith = () => {
             tries += 1;
@@ -677,7 +703,7 @@ describe("what the review found", () => {
 
     test("an agent's id with such a token goes on as text, and says so", async () => {
         const {page} = await show(widget(), {widgetKey: undefined, agentId: "agent_1"});
-        await page.press("Open chat");
+        await page.press("Send a message");
         call().startWith = () => Promise.reject(new SessionError(4003, "not_allowed"));
         await page.press("Start a call");
         expect(page.hasClass("chat")).toBe(true);

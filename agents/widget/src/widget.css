@@ -879,7 +879,10 @@ p {
     text-decoration: underline;
 }
 
-/* The composer: our field, 12px with the input's border, the attachment a ghost button and Send in the brand. */
+/*
+ * The composer: one row in our field's border, as tall as its 32px buttons, the field growing up to 120px with the buttons
+ * on its last line. The attachment is a ghost button, the call an outline one and Send in the brand.
+ */
 .composer {
     flex-shrink: 0;
     padding: 0 12px 12px;
@@ -910,6 +913,10 @@ p {
     border-radius: 6px;
 }
 .composer-box {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    padding: 4px;
     border: 1px solid var(--input);
     border-radius: 12px;
     background: var(--card);
@@ -924,10 +931,11 @@ p {
 }
 .composer textarea {
     display: block;
-    width: 100%;
-    min-height: 44px;
+    flex: 1;
+    min-width: 0;
+    min-height: 32px;
     max-height: 120px;
-    padding: 12px 12px 4px;
+    padding: 6px 8px;
     border: 0;
     outline: 0;
     resize: none;
@@ -937,19 +945,10 @@ p {
 .composer textarea::placeholder {
     color: var(--muted-foreground);
 }
-.composer-tools {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 8px 8px;
-}
-.composer-tools .tool-button,
-.composer-tools .send-button {
+.composer-box .tool-button,
+.composer-box .send-button {
     width: 32px;
     height: 32px;
-}
-.composer-gap {
-    flex: 1;
 }
 
 /* Terms and the contact form. */
@@ -1142,10 +1141,14 @@ small {
     min-width: 44px;
     height: 44px;
 }
-.panel-full .composer-tools .tool-button,
-.panel-full .composer-tools .send-button {
+.panel-full .composer-box .tool-button,
+.panel-full .composer-box .send-button {
     width: 44px;
     height: 44px;
+}
+.panel-full .composer textarea {
+    min-height: 44px;
+    padding-block: 12px;
 }
 .panel-full .language-option,
 .panel-full .suggestion {
