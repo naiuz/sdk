@@ -785,8 +785,15 @@ p {
     background: var(--brand-soft);
     color: var(--foreground);
 }
+/* The chosen thumb is filled in, so a like or a dislike reads as pressed at a glance. */
 .thumb-chosen {
     color: var(--foreground);
+}
+.thumb svg {
+    transition: fill 120ms var(--ease-standard);
+}
+.thumb-chosen svg {
+    fill: currentColor;
 }
 .message-failed {
     display: flex;

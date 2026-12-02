@@ -481,8 +481,15 @@ describe("the conversation", () => {
         const {page} = await inChat({features: {...widget().features, feedback: true}});
         callbacksOf(chat()).onMessage?.({source: "ai", message: "Salom", eventId: 2});
         await settled();
+        const chosen = (label: string) => {
+            const thumb = page.button(label);
+            return {pressed: thumb.props["aria-pressed"], filled: (thumb.props.class as unknown[]).includes("thumb-chosen")};
+        };
         await page.press("Good reply");
+        expect(chosen("Good reply")).toEqual({pressed: true, filled: true});
+        expect(chosen("Bad reply")).toEqual({pressed: false, filled: false});
         await page.press("Good reply");
+        expect(chosen("Good reply")).toEqual({pressed: false, filled: false});
         expect(chat().feedback).toEqual([[2, "like"], [2, null]]);
     });
 
