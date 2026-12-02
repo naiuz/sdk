@@ -12,7 +12,7 @@ import {Terms} from "./components/Terms";
 import {provideWidget} from "./context";
 import type {Screen} from "./context";
 import {createI18n, isLocale, resolveLocale} from "./i18n";
-import {usePreviewBridge} from "./preview";
+import {sayPreviewLocale, usePreviewBridge} from "./preview";
 import type {PreviewState} from "./preview";
 import type {ContactDetails, Locale, WidgetSettings} from "./settings";
 import {createChime} from "./sound";
@@ -228,7 +228,8 @@ export const App = defineComponent({
         function chooseLanguage(locale: Locale): void {
             storage.setLanguage(locale);
             i18n.locale.value = locale;
-            if (!props.preview) void load(locale).then(() => conversation.languageChanged());
+            if (props.preview) sayPreviewLocale(locale);
+            else void load(locale).then(() => conversation.languageChanged());
         }
 
         /**

@@ -19,7 +19,6 @@ export interface WidgetBranding {
     orb_color_2?: string | null;
     bubble_icon?: string | null;
     launcher_message?: LauncherMessageTiming | null;
-    logo_url?: string | null;
 }
 
 export interface WidgetTexts {

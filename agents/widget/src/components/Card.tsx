@@ -1,10 +1,10 @@
 import {AgentOrb} from "@naiuz/agents-vue";
-import {computed, defineComponent, Fragment, h, onBeforeUnmount, ref, watch} from "vue";
+import {computed, defineComponent, h, onBeforeUnmount, ref, watch} from "vue";
 import type {VNode} from "vue";
 import {callClock} from "../caption";
 import {useWidget} from "../context";
 import type {WidgetContext} from "../context";
-import {Face, HeaderButton, LanguageChip} from "./Header";
+import {Face, HeaderButton} from "./Header";
 import {Icon, isIconName} from "./Icon";
 
 /** What a call is doing, for the card, the dock and a phone's strip: the orb's state, its level, the word for it and the clock. */
@@ -173,12 +173,7 @@ export const Card = defineComponent({
                                 {unreadBadge(props.unread)}
                             </button>
                         ) : null}
-                        {onCall ? null : (
-                            <>
-                                <LanguageChip />
-                                <HeaderButton label={t("header.minimize")} icon="minimize" onClick={minimize} />
-                            </>
-                        )}
+                        {onCall ? null : <HeaderButton label={t("header.minimize")} icon="minimize" onClick={minimize} />}
                     </div>
                 </div>
             );

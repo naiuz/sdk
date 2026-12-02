@@ -221,12 +221,6 @@ p {
     cursor: pointer;
     opacity: 0;
 }
-.face {
-    flex-shrink: 0;
-    border-radius: 9999px;
-    background: #fff;
-    object-fit: cover;
-}
 
 /* The card: the agent's face and a line, then the ways to reach it. A call runs here. */
 .card,
@@ -398,8 +392,7 @@ p {
     white-space: nowrap;
 }
 .stack-phone .card .primary-button,
-.stack-phone .card .end-button,
-.stack-phone .card .language-chip {
+.stack-phone .card .end-button {
     height: 44px;
 }
 .stack-phone .card .tool-button,

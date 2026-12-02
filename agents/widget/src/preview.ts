@@ -2,7 +2,7 @@ import {onBeforeUnmount, onMounted} from "vue";
 import type {Ref} from "vue";
 import {isLocale} from "./i18n";
 import type {WidgetI18n} from "./i18n";
-import type {WidgetSettings} from "./settings";
+import type {Locale, WidgetSettings} from "./settings";
 
 const PREFIX = "neuron-widget:preview:";
 const STATES = ["launcher", "welcome", "terms", "contact", "chat", "call"] as const;
@@ -56,4 +56,9 @@ export function usePreviewBridge(options: {
     onBeforeUnmount(() => {
         window.removeEventListener("message", onMessage);
     });
+}
+
+/** Tells the channel page the language the visitor picked in the preview, so it can send the settings in that language. */
+export function sayPreviewLocale(locale: Locale): void {
+    window.parent.postMessage({type: `${PREFIX}locale`, payload: locale}, window.location.origin);
 }

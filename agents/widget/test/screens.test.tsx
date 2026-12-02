@@ -96,7 +96,7 @@ const call = () => must(sessions[1]);
 
 describe("the channel page's preview", () => {
     async function previewPage() {
-        const parent = {postMessage: () => undefined};
+        const parent = {postMessage: vi.fn()};
         let receive: (event: MessageEvent) => void = () => undefined;
         vi.stubGlobal("window", {
             location: {origin: "https://x.uz"},
@@ -113,7 +113,7 @@ describe("the channel page's preview", () => {
             receive({origin: "https://x.uz", source: parent, data: {type: `neuron-widget:preview:${type}`, payload}} as never);
             await settled();
         };
-        return {page, say};
+        return {page, say, parent};
     }
 
     test("Launcher and Call are the card, waiting and on a call, and a voice-only Welcome is the card too", async () => {
@@ -153,6 +153,16 @@ describe("the channel page's preview", () => {
         expect(page.byClass("bubble-mine")).toHaveLength(1);
         expect(chat().started).toEqual([]);
     });
+
+    test("a language picked in the preview goes to the page, and nothing connects", async () => {
+        const {page, say, parent} = await previewPage();
+        await say("settings", widget({mode: "text", languages: ["en", "ru"]}));
+        await say("state", "chat");
+        fire(must(page.all().find((node) => node.tag === "select")), "onChange", {target: {value: "ru"}});
+        await settled();
+        expect(parent.postMessage).toHaveBeenCalledWith({type: "neuron-widget:preview:locale", payload: "ru"}, "https://x.uz");
+        expect(chat().started).toEqual([]);
+    });
 });
 
 describe("what a page shows", () => {
@@ -163,6 +173,19 @@ describe("what a page shows", () => {
         expect(page.text()).toContain("Need help?");
         for (const words of ["Start a call", "Open chat with Shop", "Minimize"]) expect(page.hasButton(words)).toBe(true);
         expect(chat().started).toEqual([]);
+    });
+
+    test("the agent's face is the orb on the card, in the panel and minimized, whatever else the branding says", async () => {
+        const branding = {...widget().branding, logo_url: "https://shop.uz/logo.png"};
+        const {page} = await show(widget({mode: "text", branding}));
+        const anImage = () => page.all().some((node) => node.tag === "img");
+        expect(anImage()).toBe(false);
+        await page.press("Send a message");
+        expect(page.hasClass("panel-header")).toBe(true);
+        expect(anImage()).toBe(false);
+        await page.press("Minimize");
+        expect(page.hasClass("mini")).toBe(true);
+        expect(anImage()).toBe(false);
     });
 
     test("the card's line is the launcher message, when there is one", async () => {
@@ -852,13 +875,15 @@ describe("what the review found", () => {
 });
 
 describe("the language", () => {
-    test("there's a chip when the agent has more than one", async () => {
+    test("there's a chip in the open panel when the agent has more than one, and none on the card", async () => {
         const single = await show(widget({mode: "text"}));
         await single.page.press("Send a message");
         expect(single.page.hasClass("language-chip")).toBe(false);
         single.page.unmount();
         sessions.length = 0;
         const {page} = await show(widget({mode: "text", languages: ["uz", "en"]}));
+        expect(page.hasClass("card")).toBe(true);
+        expect(page.hasClass("language-chip")).toBe(false);
         await page.press("Send a message");
         expect(page.hasClass("language-chip")).toBe(true);
     });
@@ -947,14 +972,18 @@ describe("the language", () => {
         expect(asked[0]?.url).toContain("lang=en");
     });
 
-    test("a language picked with nothing connected goes with the next session, even one going on with the conversation", async () => {
-        localStorage.setItem(`neuronai-widget:${KEY}:session`, JSON.stringify({token: "kept", url: "wss://x.uz/ws"}));
-        const {page} = await show(widget({mode: "text", languages: ["en", "ru"]}));
+    test("a language picked on the contact form, with nothing connected, goes with the session it opens", async () => {
+        const {page} = await show(widget({mode: "text", languages: ["en", "ru"], contact: {...widget().contact, mode: "before_chat"}}));
+        await page.press("Send a message");
+        expect(page.hasClass("language-chip")).toBe(true);
         fire(must(page.all().find((node) => node.tag === "select")), "onChange", {target: {value: "ru"}});
         await settled();
         expect(chat().started).toEqual([]);
-        await page.press("Написать");
-        expect(chat().started[0]).toMatchObject({token: "kept", overrides: {language: "ru"}});
+        fire(must(page.all().find((node) => node.props.autocomplete === "name")), "onInput", {target: {value: "Aziz"}});
+        await settled();
+        fire(must(page.all().find((node) => node.tag === "form")), "onSubmit", {preventDefault: () => undefined});
+        await settled();
+        expect(chat().started[0]).toMatchObject({overrides: {language: "ru"}});
     });
 
     test("a call that opens the conversation asks for the chip's language, the chat on its token doesn't, and a switch in the call moves the chip", async () => {

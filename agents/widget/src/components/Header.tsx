@@ -1,54 +1,29 @@
 import {AgentOrb} from "@naiuz/agents-vue";
-import {defineComponent, h, ref, watch} from "vue";
+import {defineComponent, h} from "vue";
 import {useWidget} from "../context";
 import {isLocale} from "../i18n";
-import {isSafeLink} from "../links";
 import {Icon} from "./Icon";
 
 const FLAGS: Record<string, string> = {uz: "🇺🇿", ru: "🇷🇺", en: "🇬🇧"};
 const NAMES: Record<string, string> = {uz: "Oʻzbekcha", ru: "Русский", en: "English"};
 
-/** The agent's face: the customer's image if they set one, otherwise the orb. */
+/** The agent's face: the orb, in the agent's colours. */
 export const Face = defineComponent({
     name: "Face",
     props: {size: {type: Number, default: 40}},
     setup(props) {
-        const {settings, orbColors} = useWidget();
-        const failed = ref(false);
-        watch(
-            () => settings.value.branding.logo_url,
-            () => {
-                failed.value = false;
-            },
-        );
-        return () => {
-            const logo = settings.value.branding.logo_url ?? null;
-            return logo !== null && !failed.value && isSafeLink(logo) ? (
-                <img
-                    class="face"
-                    src={logo}
-                    alt=""
-                    width={props.size}
-                    height={props.size}
-                    onError={() => {
-                        failed.value = true;
-                    }}
-                />
-            ) : (
-                <AgentOrb state="idle" colors={orbColors.value} size={props.size} />
-            );
-        };
+        const {orbColors} = useWidget();
+        return () => <AgentOrb state="idle" colors={orbColors.value} size={props.size} />;
     },
 });
 
 /**
- * The language, when the agent has more than one: the flag and a chevron on the card, the flag and the language's own name
- * in the panel. A native select lies over it, so it works by touch and by keys as the page's own would.
+ * The language, when the agent has more than one: the flag and the language's own name, in the open panel only. A native
+ * select lies over it, so it works by touch and by keys as the page's own would.
  */
 export const LanguageChip = defineComponent({
     name: "LanguageChip",
-    props: {named: {type: Boolean, default: false}},
-    setup(props) {
+    setup() {
         const {settings, i18n, chooseLanguage} = useWidget();
         return () => {
             const languages = settings.value.languages.filter(isLocale);
@@ -59,7 +34,7 @@ export const LanguageChip = defineComponent({
                     <span class="flag" aria-hidden="true">
                         {FLAGS[current]}
                     </span>
-                    {props.named ? <span aria-hidden="true">{NAMES[current]}</span> : null}
+                    <span aria-hidden="true">{NAMES[current]}</span>
                     <Icon name="down" size={12} />
                     <select
                         aria-label={i18n.t("header.language")}
@@ -100,7 +75,7 @@ export const PanelHeader = defineComponent({
             <header class="panel-header">
                 <Face size={32} />
                 <h2 class="title">{settings.value.texts.title}</h2>
-                <LanguageChip named />
+                <LanguageChip />
                 {fullScreen.value ? (
                     <HeaderButton label={t("header.close")} icon="down" onClick={close} />
                 ) : (
