@@ -1,16 +1,17 @@
 /**
  * The customer's brand colour and what sits on it. Text and icons on it take the customer's text colour; with none, white
- * down to 2.5:1, the floor NeuronAI accepts for its own orange, and NeuronAI's foreground below it. Focus and the brand's
- * marks on white are in the brand colour, or in the muted text colour when the brand is too light to show. Hovers come
- * from the brand too: a little darker on its own fill, a tenth of it on white everywhere else.
+ * down to 2.5:1, the floor NeuronAI accepts for its own orange, and the widget's near-black below it. Focus and the brand's
+ * marks on white are in the brand colour, or in the widget's grey when the brand is too light to show. Hovers come from the
+ * brand too: a little darker on its own fill, a tenth of it on white everywhere else. The greys are plain ones, with no
+ * tint of NeuronAI's warmth, so they sit well on any site.
  */
 const DEFAULT_BRAND = "#F08600";
 const WHITE = "#ffffff";
 const BLACK = "#000000";
-/** NeuronAI's foreground, hsl(28 36% 14%). */
-const FOREGROUND = "#312317";
-/** NeuronAI's muted text, hsl(26 24% 38%). */
-const MUTED_INK = "#785e4a";
+/** The widget's text, a near-black with no tint (widget.css --foreground). */
+const FOREGROUND = "#18181b";
+/** The widget's muted grey (widget.css --muted-foreground). */
+const MUTED_INK = "#71717a";
 const MIN_TEXT_CONTRAST = 2.5;
 
 function rgb(hex: string): [number, number, number] | null {

@@ -1,6 +1,7 @@
 /*
  * The widget's own stylesheet, in its shadow root, so a page's CSS doesn't reach it and it doesn't reach the page. It is
- * drawn in NeuronAI's design system, light: Onest, the warm neutrals and borders, the radii and shadows. Everything
+ * drawn in NeuronAI's design system's shapes, light: Onest, the radii and shadows. Its text, borders, fills and icons are
+ * plain greys with no tint, so it sits well on any site, rather than NeuronAI's warm neutrals. Everything
  * interactive wears the customer's colours rather than NeuronAI's: the brand on Send and the visitor's messages, a darker
  * brand under the pointer on those, a tenth of the brand for every other hover and highlight, and focus in the brand.
  * App.tsx sets the brand's variables on .root.
@@ -13,17 +14,17 @@
     box-sizing: border-box;
 }
 .root {
-    --background: hsl(38 80% 98%);
-    --foreground: hsl(28 36% 14%);
+    --background: #fafafa;
+    --foreground: #18181b;
     --card: #fff;
-    --muted: hsl(32 42% 92%);
-    --muted-foreground: hsl(26 24% 38%);
-    --border: hsl(36 34% 88%);
-    --input: hsl(34 28% 82%);
-    --destructive: hsl(2 72% 44%);
-    --shadow-xs: 0 1px 2px rgb(40 24 10 / 0.06);
-    --shadow-md: 0 4px 6px -1px rgb(40 24 10 / 0.1), 0 2px 4px -2px rgb(40 24 10 / 0.1);
-    --shadow-lg: 0 10px 15px -3px rgb(40 24 10 / 0.1), 0 4px 6px -4px rgb(40 24 10 / 0.1);
+    --muted: #f4f4f5;
+    --muted-foreground: #71717a;
+    --border: #e4e4e7;
+    --input: #d4d4d8;
+    --destructive: #dc2626;
+    --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.08);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.08);
     --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
     --ease-enter: cubic-bezier(0, 0, 0.2, 1);
     font-family: "Onest", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -56,23 +57,28 @@ p {
     margin: 0;
 }
 
-/* The widget in the corner: the pill, or the open panel in its place. */
+/* The widget in the corner: the pill, or the open panel in its place, and the attribution under either, outside it. */
 .stack {
     position: fixed;
     right: 24px;
-    bottom: 24px;
+    bottom: 8px;
     z-index: 2147483000;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
+    gap: 6px;
     max-width: calc(100vw - 32px);
 }
 .attribution {
     flex-shrink: 0;
-    padding: 0 12px 8px;
+    padding: 0 4px;
     color: var(--muted-foreground);
     font-size: 11px;
     line-height: 16px;
+}
+/* A phone's panel fills the screen, so there the line sits at its foot. */
+.panel-full .attribution {
+    padding-bottom: 8px;
     text-align: center;
 }
 .sr-only {
@@ -136,7 +142,7 @@ p {
     color: #fff;
 }
 .end-button:hover {
-    background: hsl(28 30% 24%);
+    background: #3f3f46;
 }
 .tool-button,
 .header-button,
@@ -400,7 +406,7 @@ p {
     flex-direction: column;
     width: 380px;
     max-width: calc(100vw - 48px);
-    height: min(540px, calc(100dvh - 48px));
+    height: min(540px, calc(100dvh - 64px));
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: 16px;
@@ -785,9 +791,10 @@ p {
     background: var(--brand-soft);
     color: var(--foreground);
 }
-/* The chosen thumb is filled in, so a like or a dislike reads as pressed at a glance. */
-.thumb-chosen {
-    color: var(--foreground);
+/* The chosen thumb is the icon's filled style, in the same grey, so a like or a dislike reads as pressed at a glance. */
+.thumb-chosen,
+.thumb-chosen:hover {
+    color: var(--muted-foreground);
 }
 .thumb svg {
     transition: fill 120ms var(--ease-standard);

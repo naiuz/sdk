@@ -346,7 +346,8 @@ export const App = defineComponent({
                     ) : null}
                     {screen.value === "terms" ? <Terms onAccept={acceptTerms} /> : null}
                     {screen.value === "contact" ? <ContactForm busy={busy.value} onSubmit={(details: ContactDetails) => void submitContact(details)} /> : null}
-                    <p class="attribution">{i18n.t("footer.powered_by")}</p>
+                    {/* Under the widget, outside it, except where the panel fills a phone's screen. */}
+                    {covering ? <p class="attribution">{i18n.t("footer.powered_by")}</p> : null}
                     {image.value === null ? null : (
                         <div class="lightbox">
                             <button
@@ -391,7 +392,10 @@ export const App = defineComponent({
                     {covered ? (
                         renderPanel(current, true)
                     ) : (
-                        <div class={["stack", fullScreen.value && "stack-phone"]}>{isOpen.value ? renderPanel(current, false) : <Pill unread={conversation.unread.value} onOpen={open} />}</div>
+                        <div class={["stack", fullScreen.value && "stack-phone"]}>
+                            {isOpen.value ? renderPanel(current, false) : <Pill unread={conversation.unread.value} onOpen={open} />}
+                            <p class="attribution">{i18n.t("footer.powered_by")}</p>
+                        </div>
                     )}
                 </div>
             );

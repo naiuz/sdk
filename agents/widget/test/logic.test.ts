@@ -47,9 +47,9 @@ describe("the words", () => {
 });
 
 describe("the brand", () => {
-    test("white stays on the brand down to 2.5:1, and our foreground below it", () => {
+    test("white stays on the brand down to 2.5:1, and the widget's near-black below it", () => {
         expect(brandColors("#F08600").onBrand).toBe("#ffffff");
-        expect(brandColors("#FDE047").onBrand).toBe("#312317");
+        expect(brandColors("#FDE047").onBrand).toBe("#18181b");
         expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21);
     });
 
@@ -60,8 +60,8 @@ describe("the brand", () => {
         expect(indigo.ring).toBe("#4F46E5");
         expect(indigo.halo).toBe("rgb(79 70 229 / 0.5)");
         const yellow = brandColors("#FDE047");
-        expect(yellow.ring).toBe("#785e4a");
-        expect(yellow.halo).toBe("rgb(120 94 74 / 0.5)");
+        expect(yellow.ring).toBe("#71717a");
+        expect(yellow.halo).toBe("rgb(113 113 122 / 0.5)");
     });
 
     test("the customer's text colour wins, and nonsense leaves the default", () => {

@@ -257,6 +257,36 @@ describe("what a page shows", () => {
         expect(page.hasClass("chat")).toBe(true);
     });
 
+    test("the attribution sits under the widget, outside it, shut or open, and at the foot of a phone's full-screen panel", async () => {
+        const classes = (node: FakeNode): string[] => {
+            const flat = (value: unknown): string[] => (Array.isArray(value) ? value.flatMap(flat) : typeof value === "string" ? value.split(" ") : []);
+            return flat(node.props.class);
+        };
+        const inPanel = (node: FakeNode): boolean => node.parent !== null && (classes(node.parent).includes("panel") || inPanel(node.parent));
+        const attribution = (page: Page) => must(page.byClass("attribution")[0]);
+
+        const {page} = await show(widget());
+        expect(page.byClass("attribution")).toHaveLength(1);
+        expect(inPanel(attribution(page))).toBe(false);
+        await openPanel(page);
+        expect(page.byClass("attribution")).toHaveLength(1);
+        expect(inPanel(attribution(page))).toBe(false);
+        page.unmount();
+
+        vi.stubGlobal("window", {
+            matchMedia: () => ({matches: true, addEventListener: () => undefined, removeEventListener: () => undefined}),
+            addEventListener: () => undefined,
+            removeEventListener: () => undefined,
+            location: {origin: "https://shop.uz", hostname: "shop.uz"},
+            parent: {postMessage: vi.fn()},
+        });
+        const phone = await show(widget());
+        await openPanel(phone.page);
+        expect(phone.page.hasClass("panel-full")).toBe(true);
+        expect(phone.page.byClass("attribution")).toHaveLength(1);
+        expect(inPanel(attribution(phone.page))).toBe(true);
+    });
+
     test("nothing, where nothing could answer", async () => {
         const {page} = await show(null);
         expect(page.text()).toBe("");
