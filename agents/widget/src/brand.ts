@@ -1,13 +1,14 @@
 /**
  * The customer's brand colour and what sits on it. Text and icons on it take the customer's text colour; with none, white
- * down to 2.5:1, the floor NeuronAI accepts for its own orange, and slate-900 below it. Focus and the brand's marks on
- * white are in the brand colour, or in the muted text colour when the brand is too light to show. Hovers come from the
- * brand too: a little darker on its own fill, a tenth of it on white everywhere else.
+ * down to 2.5:1, the floor NeuronAI accepts for its own orange, and NeuronAI's foreground below it. Focus and the brand's
+ * marks on white are in the brand colour, or in the muted text colour when the brand is too light to show. Hovers come
+ * from the brand too: a little darker on its own fill, a tenth of it on white everywhere else.
  */
 const DEFAULT_BRAND = "#F08600";
 const WHITE = "#ffffff";
 const BLACK = "#000000";
-const SLATE_900 = "#0f172a";
+/** NeuronAI's foreground, hsl(28 36% 14%). */
+const FOREGROUND = "#312317";
 /** NeuronAI's muted text, hsl(26 24% 38%). */
 const MUTED_INK = "#785e4a";
 const MIN_TEXT_CONTRAST = 2.5;
@@ -66,7 +67,7 @@ export function brandColors(primary: string | null | undefined, text?: string | 
     const ring = whiteReads ? brand : MUTED_INK;
     return {
         brand,
-        onBrand: text !== null && text !== undefined && rgb(text) !== null ? text : whiteReads ? WHITE : SLATE_900,
+        onBrand: text !== null && text !== undefined && rgb(text) !== null ? text : whiteReads ? WHITE : FOREGROUND,
         hover: mix(brand, BLACK, 0.08),
         soft: mix(brand, WHITE, 0.9),
         ring,

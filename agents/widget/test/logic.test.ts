@@ -47,9 +47,9 @@ describe("the words", () => {
 });
 
 describe("the brand", () => {
-    test("white stays on the brand down to 2.5:1, and slate below it", () => {
+    test("white stays on the brand down to 2.5:1, and our foreground below it", () => {
         expect(brandColors("#F08600").onBrand).toBe("#ffffff");
-        expect(brandColors("#FDE047").onBrand).toBe("#0f172a");
+        expect(brandColors("#FDE047").onBrand).toBe("#312317");
         expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21);
     });
 
