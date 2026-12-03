@@ -2,7 +2,7 @@ import {expect, test} from "vitest";
 import {clientFrames, expectedMessages, loadFixture, replay} from "./replay";
 import {ids} from "./fake-socket";
 
-test.each(["new-conversation", "handoff", "debug", "ended", "resume", "refused-message", "unknown-event", "invalid-message"])("replays %s", async (name) => {
+test.each(["new-conversation", "handoff", "debug", "ended", "resume", "refused-message", "unknown-event", "invalid-message", "handback"])("replays %s", async (name) => {
     const recorded = loadFixture(name);
     const {sent, calls} = await replay(recorded, {idGenerator: ids("c-1", "c-2")});
     expect(sent).toEqual(clientFrames(recorded));
@@ -22,6 +22,12 @@ test("a withdrawn reply, the holding message and the handoff reach their callbac
     const {calls} = await replay(loadFixture("handoff"), {idGenerator: ids("c-1")});
     expect(calls.onAgentResponseCorrection).toEqual([[{eventId: 2, text: ""}]]);
     expect(calls.onHandoff).toEqual([[{reason: "agent_failed"}]]);
+});
+
+test("an operator's handback reaches onHandback, and the agent answers the next message", async () => {
+    const {calls} = await replay(loadFixture("handback"), {idGenerator: ids("c-1")});
+    expect(calls.onHandback).toEqual([[]]);
+    expect(calls.onMessage.map(([message]) => message.source)).toEqual(["operator", "ai"]);
 });
 
 test("a resume shows its history, another viewer's message and an operator's reply", async () => {

@@ -715,10 +715,10 @@ describe("ending and the next conversation", () => {
             return Promise.resolve();
         };
         await write(page, "Narxi qancha?");
-        callbacksOf(chat()).onMessage?.({source: "ai", message: "Ming soʻm", eventId: 2});
+        callbacksOf(chat()).onMessage?.({source: "ai", message: "Yetkazib berish bepul", eventId: 2});
         await settled();
         expect(page.text()).not.toContain("Salom, men Madina");
-        expect(page.text()).toContain("Ming soʻm");
+        expect(page.text()).toContain("Yetkazib berish bepul");
         expect(localStorage.getItem(`neuronai-widget:${KEY}:hidden-replies`)).toBe(JSON.stringify(["conv_1:1"]));
         // The log, read after the reply, has the greeting stored, and it stays out.
         logged = [greeting];
