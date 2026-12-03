@@ -80,7 +80,8 @@ test("the agents packages' checks run on Node 20, 22 and 24 when agents/ or spec
     assert.match(agents, /working-directory: agents\n/);
     assert.match(agents, /cache-dependency-path: agents\/package-lock\.json/);
     // The protocol's types and the worklet module are generated and committed: CI fails when they are stale.
-    const steps = ["npm ci", "npm run generate", "git diff --exit-code", "npm run lint", "npm run typecheck", "npm test", "npm run build"]
+    // Each package reads the one before it through its built types, so the build comes before lint.
+    const steps = ["npm ci", "npm run generate", "git diff --exit-code", "npm run build", "npm run lint", "npm run typecheck", "npm test"]
         .map((command) => agents.indexOf(`run: ${command}\n`));
     assert.ok(steps.every((index) => index > 0), "every step is there");
     assert.deepEqual([...steps].sort((a, b) => a - b), steps, "in this order");
