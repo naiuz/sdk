@@ -44,7 +44,7 @@
     "body": {
       "json": {
         "data": {
-          "id": 31,
+          "id": "doc_01JDJV0000000000000000000Z",
           "folder_id": null,
           "name": "Narxlar",
           "kind": "pdf",
@@ -77,7 +77,7 @@
   },
   "result": {
     "data": {
-      "id": 31,
+      "id": "doc_01JDJV0000000000000000000Z",
       "folder_id": null,
       "name": "Narxlar",
       "kind": "pdf",

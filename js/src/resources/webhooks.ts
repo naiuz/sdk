@@ -4,7 +4,7 @@ import type {HttpClient, RequestOptions} from "../core/http";
 import {requestPage, type PagePromise} from "../core/pagination";
 import {readEnvelope, readNoContent, type WithRequestId} from "../core/parse";
 import {WebhookVerificationError} from "../errors";
-import type {CreateWebhookEndpointRequest, CreatedWebhookEndpoint, UpdateWebhookEndpointRequest, WebhookEndpoint, WebhookEvent} from "../types/webhooks";
+import type {CreateWebhookEndpointRequest, CreatedWebhookEndpoint, ListWebhookEndpointsParams, UpdateWebhookEndpointRequest, WebhookEndpoint, WebhookEvent} from "../types/webhooks";
 
 /** What `webhooks.verify` can be told. */
 export interface VerifyWebhookOptions {
@@ -44,9 +44,9 @@ export class Webhooks {
         this.#http = http;
     }
 
-    /** Your organization's endpoints. A signing secret never appears here. */
-    list(options?: RequestOptions): PagePromise<WebhookEndpoint> {
-        return requestPage<WebhookEndpoint>(this.#http, {method: "GET", path: "/webhooks", retry: "safe", options});
+    /** Your organization's endpoints, a page at a time. A signing secret never appears here. */
+    list(params: ListWebhookEndpointsParams = {}, options?: RequestOptions): PagePromise<WebhookEndpoint> {
+        return requestPage<WebhookEndpoint>(this.#http, {method: "GET", path: "/webhooks", query: {...params}, retry: "safe", options});
     }
 
     /** One endpoint, and how its last delivery went. */

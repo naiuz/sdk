@@ -3,12 +3,12 @@
   "operationId": "retrieveDocument",
   "call": {
     "path_params": {
-      "document": "31"
+      "document": "doc_01JDJV0000000000000000000Z"
     }
   },
   "request": {
     "method": "GET",
-    "path": "/knowledge-base/31",
+    "path": "/knowledge-base/doc_01JDJV0000000000000000000Z",
     "headers": {
       "authorization": "Bearer nai_test_fixture_key"
     },
@@ -23,7 +23,7 @@
     "body": {
       "json": {
         "data": {
-          "id": 31,
+          "id": "doc_01JDJV0000000000000000000Z",
           "folder_id": null,
           "name": "Yetkazib berish",
           "kind": "text",
@@ -62,7 +62,7 @@
   },
   "result": {
     "data": {
-      "id": 31,
+      "id": "doc_01JDJV0000000000000000000Z",
       "folder_id": null,
       "name": "Yetkazib berish",
       "kind": "text",

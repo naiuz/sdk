@@ -12,8 +12,8 @@ use Naiuz\Core\Fields;
 final readonly class KnowledgeDocument extends ApiObject
 {
     /**
-     * @param int $id The document's id.
-     * @param int|null $folder_id The folder it sits in, or null at the top of the knowledge base.
+     * @param string $id The document's id, `doc_…`.
+     * @param string|null $folder_id The folder it sits in, `fld_…`, or null at the top of the knowledge base.
      * @param string $name Its name.
      * @param string $kind `pdf`, `docx`, `txt`, `xlsx`, `csv`, `text`, `qa`, `website`, `google_doc` or `google_sheet`.
      * @param string $status How far reading it has got, such as `processing` or `ready`.
@@ -43,8 +43,8 @@ final readonly class KnowledgeDocument extends ApiObject
      */
     private function __construct(
         \stdClass $sent,
-        public int $id,
-        public ?int $folder_id,
+        public string $id,
+        public ?string $folder_id,
         public string $name,
         public string $kind,
         public string $status,
@@ -85,8 +85,8 @@ final readonly class KnowledgeDocument extends ApiObject
 
         return new self(
             $fields->object(),
-            $fields->int('id'),
-            $fields->nullableInt('folder_id'),
+            $fields->string('id'),
+            $fields->nullableString('folder_id'),
             $fields->string('name'),
             $fields->string('kind'),
             $fields->string('status'),

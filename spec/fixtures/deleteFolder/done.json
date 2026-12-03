@@ -3,7 +3,7 @@
   "operationId": "deleteFolder",
   "call": {
     "path_params": {
-      "folder": "7"
+      "folder": "fld_01JDJV00000000000000000007"
     },
     "params": {
       "detach": true
@@ -11,7 +11,7 @@
   },
   "request": {
     "method": "DELETE",
-    "path": "/knowledge-base/folders/7",
+    "path": "/knowledge-base/folders/fld_01JDJV00000000000000000007",
     "query": {
       "detach": "true"
     },

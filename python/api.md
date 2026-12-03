@@ -236,7 +236,7 @@ Your organization's agents.
 
 ### `agents.list(*, search=None, status=None, limit=None, cursor=None) -> Page[Agent]`
 
-`GET /agents`. Your organization's agents, the ones changed last first. Loop over the result for every agent, each page fetched when the loop reaches it.
+`GET /agents`. Your organization's agents, the newest first. Loop over the result for every agent, each page fetched when the loop reaches it.
 
 | Parameter | Type | |
 |---|---|---|
@@ -343,7 +343,7 @@ What's said in a conversation.
 
 | Parameter | Type | |
 |---|---|---|
-| `after` | `str \| int \| None` | The message to read on from. |
+| `after` | `str \| None` | The message to read on from, `msg_…`. |
 | `limit` | `int \| None` | How many, from 1 to 100 (50 when left out). |
 | `cursor` | `str \| None` | A page's `next_cursor`, to start from the page after it. |
 
@@ -351,9 +351,18 @@ What's said in a conversation.
 
 The documents agents answer from.
 
-### `knowledge_base.list() -> KnowledgeDocuments`
+### `knowledge_base.list(*, limit=None, cursor=None) -> Page[KnowledgeDocument]`
 
-`GET /knowledge-base`. Your organization's documents, and how much of its room they use.
+`GET /knowledge-base`. Your organization's documents, the newest first. How much of its room they use is `usage()`. Loop over the result for every document, each page fetched when the loop reaches it.
+
+| Parameter | Type | |
+|---|---|---|
+| `limit` | `int \| None` | How many, from 1 to 100 (50 when left out). |
+| `cursor` | `str \| None` | A page's `next_cursor`, to start from the page after it. |
+
+### `knowledge_base.usage() -> KnowledgeUsage`
+
+`GET /knowledge-base/usage`. How much of its room for documents your organization has used, in characters, and how much an agent can always have in its prompt.
 
 ### `knowledge_base.retrieve(document) -> KnowledgeDocument`
 
@@ -367,7 +376,7 @@ The documents agents answer from.
 |---|---|---|
 | `name` | `str` | Required. The document's name. |
 | `text` | `str` | Required. Its text, up to 300,000 characters. |
-| `folder_id` | `int \| None` | The folder it goes in. Leave it out for the top of the knowledge base. |
+| `folder_id` | `str \| None` | The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base. |
 
 ### `knowledge_base.create_qa(*, name, pairs, folder_id=) -> KnowledgeDocument`
 
@@ -377,7 +386,7 @@ The documents agents answer from.
 |---|---|---|
 | `name` | `str` | Required. The document's name. |
 | `pairs` | `Sequence[DocumentPairParam]` | Required. Up to 2,000 pairs of `question` and `answer`. |
-| `folder_id` | `int \| None` | The folder it goes in. Leave it out for the top of the knowledge base. |
+| `folder_id` | `str \| None` | The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base. |
 
 ### `knowledge_base.create_link(*, url, crawl_scope=, name=, folder_id=) -> KnowledgeDocument`
 
@@ -388,7 +397,7 @@ The documents agents answer from.
 | `url` | `str` | Required. An https address. |
 | `crawl_scope` | `str \| None` | How far to read a website: this `page`, or the whole `site`. |
 | `name` | `str \| None` | The document's name, up to 255 characters. The address's host when left out. |
-| `folder_id` | `int \| None` | The folder it goes in. Leave it out for the top of the knowledge base. |
+| `folder_id` | `str \| None` | The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base. |
 
 ### `knowledge_base.create_file(*, file, name=, folder_id=) -> KnowledgeDocument`
 
@@ -398,7 +407,7 @@ The documents agents answer from.
 |---|---|---|
 | `file` | `Uploadable` | Required. A PDF, a Word document, a spreadsheet or a text file. |
 | `name` | `str \| None` | The document's name, up to 255 characters. The file's when left out. |
-| `folder_id` | `int \| None` | The folder it goes in. Leave it out for the top of the knowledge base. |
+| `folder_id` | `str \| None` | The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base. |
 
 ### `knowledge_base.update(document, *, name=, text=, pairs=, folder_id=, crawl_scope=) -> KnowledgeDocument`
 
@@ -409,7 +418,7 @@ The documents agents answer from.
 | `name` | `str` | The document's name. |
 | `text` | `str` | A text document's text. |
 | `pairs` | `Sequence[DocumentPairParam]` | A questions document's pairs. |
-| `folder_id` | `int \| None` | The folder it moves to, or None for the top of the knowledge base. Leave it out to keep it where it is. |
+| `folder_id` | `str \| None` | The folder it moves to, `fld_…`, or None for the top of the knowledge base. Leave it out to keep it where it is. |
 | `crawl_scope` | `str` | How far to read a website: this `page`, or the whole `site`. |
 
 ### `knowledge_base.refresh(document) -> None`
@@ -428,9 +437,14 @@ The documents agents answer from.
 
 The folders the knowledge base's documents sit in.
 
-### `knowledge_base.folders.list() -> KnowledgeFolders`
+### `knowledge_base.folders.list(*, limit=None, cursor=None) -> Page[KnowledgeFolder]`
 
-`GET /knowledge-base/folders`. Every folder your organization has, by name. A folder with no `parent_id` sits at the top; `path` runs from the top down to the folder itself.
+`GET /knowledge-base/folders`. Your organization's folders, the newest first. A folder with no `parent_id` sits at the top; `path` runs from the top down to the folder itself. Loop over the result for every folder, each page fetched when the loop reaches it.
+
+| Parameter | Type | |
+|---|---|---|
+| `limit` | `int \| None` | How many, from 1 to 100 (50 when left out). |
+| `cursor` | `str \| None` | A page's `next_cursor`, to start from the page after it. |
 
 ### `knowledge_base.folders.retrieve(folder) -> KnowledgeFolder`
 
@@ -443,7 +457,7 @@ The folders the knowledge base's documents sit in.
 | Parameter | Type | |
 |---|---|---|
 | `name` | `str` | Required. The folder's name, up to 255 characters. |
-| `parent_id` | `int \| None` | The folder it goes in. Leave it out, or pass None, for the top. |
+| `parent_id` | `str \| None` | The folder it goes in, `fld_…`. Leave it out, or pass None, for the top. |
 
 ### `knowledge_base.folders.update(folder, *, name=, parent_id=) -> KnowledgeFolder`
 
@@ -452,7 +466,7 @@ The folders the knowledge base's documents sit in.
 | Parameter | Type | |
 |---|---|---|
 | `name` | `str` | The folder's name, up to 255 characters. |
-| `parent_id` | `int \| None` | The folder it moves into, or None for the top. Leave it out to keep it where it is. |
+| `parent_id` | `str \| None` | The folder it moves into, `fld_…`, or None for the top. Leave it out to keep it where it is. |
 
 ### `knowledge_base.folders.delete(folder, *, detach=None) -> None`
 
@@ -466,9 +480,14 @@ The folders the knowledge base's documents sit in.
 
 The tools agents can use.
 
-### `tools.list() -> Page[Tool]`
+### `tools.list(*, limit=None, cursor=None) -> Page[Tool]`
 
-`GET /tools`. Your organization's tools.
+`GET /tools`. Your organization's tools, the newest first. Loop over the result for every tool, each page fetched when the loop reaches it.
+
+| Parameter | Type | |
+|---|---|---|
+| `limit` | `int \| None` | How many, from 1 to 100 (50 when left out). |
+| `cursor` | `str \| None` | A page's `next_cursor`, to start from the page after it. |
 
 ### `tools.retrieve(tool) -> Tool`
 
@@ -510,9 +529,14 @@ The tools agents can use.
 
 The addresses that hear of what agents and operators say.
 
-### `webhooks.list() -> Page[WebhookEndpoint]`
+### `webhooks.list(*, limit=None, cursor=None) -> Page[WebhookEndpoint]`
 
-`GET /webhooks`. Your organization's endpoints. A signing secret never appears here.
+`GET /webhooks`. Your organization's endpoints. A signing secret never appears here. Loop over the result for every endpoint, each page fetched when the loop reaches it.
+
+| Parameter | Type | |
+|---|---|---|
+| `limit` | `int \| None` | How many, from 1 to 100 (50 when left out). |
+| `cursor` | `str \| None` | A page's `next_cursor`, to start from the page after it. |
 
 ### `webhooks.retrieve(endpoint) -> WebhookEndpoint`
 

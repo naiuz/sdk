@@ -3,12 +3,12 @@
   "operationId": "retrieveTool",
   "call": {
     "path_params": {
-      "tool": "7"
+      "tool": "tool_01JDJV00000000000000000007"
     }
   },
   "request": {
     "method": "GET",
-    "path": "/tools/7",
+    "path": "/tools/tool_01JDJV00000000000000000007",
     "headers": {
       "authorization": "Bearer nai_test_fixture_key"
     },
@@ -23,7 +23,7 @@
     "body": {
       "json": {
         "data": {
-          "id": 7,
+          "id": "tool_01JDJV00000000000000000007",
           "kind": "webhook",
           "name": "check_order",
           "description": "Finds an order by its number.",
@@ -45,7 +45,7 @@
   },
   "result": {
     "data": {
-      "id": 7,
+      "id": "tool_01JDJV00000000000000000007",
       "kind": "webhook",
       "name": "check_order",
       "description": "Finds an order by its number.",

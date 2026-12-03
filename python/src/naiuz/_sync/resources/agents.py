@@ -31,7 +31,7 @@ class Agents(APIResource):
         max_retries: int | None = None,
         extra_headers: Mapping[str, str] | None = None,
     ) -> Page[Agent]:
-        """Your organization's agents, the ones changed last first.
+        """Your organization's agents, the newest first.
 
         Loop over the result for every agent, each page fetched when the loop reaches it.
 

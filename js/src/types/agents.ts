@@ -1,7 +1,5 @@
 /** A channel an agent answers on. */
 export interface AgentChannel {
-    /** The channel's id. */
-    id: number;
     /** `telegram`, `instagram`, `facebook`, `widget` or `voice`. */
     type: string;
     /** The channel's name. */

@@ -66,7 +66,7 @@ const client = new NeuronAI({
 | `client.agents` | `list`, `retrieve`, `create`, `update`, `publish`, `signedUrl` |
 | `client.conversations` | `list`, `retrieve`, `transcript`, `audio`, `create` |
 | `client.conversations.messages` | `create`, `list` |
-| `client.knowledgeBase` | `list`, `retrieve`, `createText`, `createQa`, `createLink`, `createFile`, `update`, `refresh`, `delete` |
+| `client.knowledgeBase` | `list`, `usage`, `retrieve`, `createText`, `createQa`, `createLink`, `createFile`, `update`, `refresh`, `delete` |
 | `client.knowledgeBase.folders` | `list`, `retrieve`, `create`, `update`, `delete` |
 | `client.tools` | `list`, `retrieve`, `create`, `update`, `delete` |
 | `client.webhooks` | `list`, `retrieve`, `create`, `update`, `delete`, `verify` |
@@ -217,7 +217,7 @@ if (event.type === "conversation.message.created") {
 
 ## Lists and pages
 
-`voices.list` and `apiKeys.list` resolve to a `Page`: its `data`, its `next_cursor`, `hasNextPage()` and `nextPage()`. Loop over the call with `for await` to walk every item, fetching the pages as it goes:
+Every `list` method, from `voices.list` and `apiKeys.list` to `knowledgeBase.list` and `tools.list`, resolves to a `Page`: its `data`, its `next_cursor`, `hasNextPage()` and `nextPage()`. Loop over the call with `for await` to walk every item, fetching the pages as it goes:
 
 ```ts
 for await (const voice of client.voices.list({type: "custom", limit: 50})) console.log(voice.id, voice.name);

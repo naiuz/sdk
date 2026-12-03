@@ -19,12 +19,14 @@ use Naiuz\Types\WebhookEvent;
 /**
  * The addresses that hear of what agents and operators say.
  *
+ * @phpstan-type ListWebhookEndpointsParams array{limit?: int|null, cursor?: string|null}
  * @phpstan-type CreateWebhookEndpointRequest array{url: string, events: list<string>}
  * @phpstan-type UpdateWebhookEndpointRequest array{url?: string, events?: list<string>, enabled?: bool}
  * @phpstan-import-type CallOptions from RequestOptions
  */
 readonly class Webhooks
 {
+    private const LIST_WEBHOOK_ENDPOINTS_PARAMS = ['limit', 'cursor'];
     private const CREATE_WEBHOOK_ENDPOINT_REQUEST = ['url', 'events'];
     private const UPDATE_WEBHOOK_ENDPOINT_REQUEST = ['url', 'events', 'enabled'];
 
@@ -32,15 +34,19 @@ readonly class Webhooks
     public function __construct(private HttpClient $http) {}
 
     /**
-     * Your organization's endpoints. A signing secret never appears here.
+     * Your organization's endpoints. A signing secret never appears here. Loop over the result for every endpoint, each page fetched when the loop reaches it.
      *
+     * @param ListWebhookEndpointsParams $query
+     *     - limit: How many, from 1 to 100 (50 when left out).
+     *     - cursor: A page's `next_cursor`, to start from the page after it.
      * @param CallOptions $options
      *
      * @return Page<WebhookEndpoint>
      */
-    public function list(array $options = []): Page
+    public function list(array $query = [], array $options = []): Page
     {
-        $request = new APIRequest('GET', '/webhooks', RetryClass::Safe, options: RequestOptions::from($options));
+        $query = Params::check('webhooks->list', $query, self::LIST_WEBHOOK_ENDPOINTS_PARAMS);
+        $request = new APIRequest('GET', '/webhooks', RetryClass::Safe, query: $query, options: RequestOptions::from($options));
 
         return Page::fetch($this->http, $request, WebhookEndpoint::from(...));
     }

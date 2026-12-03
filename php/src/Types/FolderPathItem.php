@@ -12,12 +12,12 @@ use Naiuz\Core\Fields;
 final readonly class FolderPathItem extends ApiObject
 {
     /**
-     * @param int $id The folder's id.
+     * @param string $id The folder's id, `fld_…`.
      * @param string $name Its name.
      */
     private function __construct(
         \stdClass $sent,
-        public int $id,
+        public string $id,
         public string $name,
     ) {
         parent::__construct($sent);
@@ -34,7 +34,7 @@ final readonly class FolderPathItem extends ApiObject
 
         return new self(
             $fields->object(),
-            $fields->int('id'),
+            $fields->string('id'),
             $fields->string('name'),
         );
     }

@@ -4,7 +4,7 @@
   "call": {
     "params": {
       "name": "Eski narxlar",
-      "parent_id": 7
+      "parent_id": "fld_01JDJV00000000000000000007"
     }
   },
   "request": {
@@ -17,7 +17,7 @@
     "body": {
       "json": {
         "name": "Eski narxlar",
-        "parent_id": 7
+        "parent_id": "fld_01JDJV00000000000000000007"
       }
     }
   },
@@ -30,16 +30,16 @@
     "body": {
       "json": {
         "data": {
-          "id": 8,
+          "id": "fld_01JDJV00000000000000000008",
           "name": "Eski narxlar",
-          "parent_id": 7,
+          "parent_id": "fld_01JDJV00000000000000000007",
           "path": [
             {
-              "id": 7,
+              "id": "fld_01JDJV00000000000000000007",
               "name": "Narxlar"
             },
             {
-              "id": 8,
+              "id": "fld_01JDJV00000000000000000008",
               "name": "Eski narxlar"
             }
           ],
@@ -55,16 +55,16 @@
   },
   "result": {
     "data": {
-      "id": 8,
+      "id": "fld_01JDJV00000000000000000008",
       "name": "Eski narxlar",
-      "parent_id": 7,
+      "parent_id": "fld_01JDJV00000000000000000007",
       "path": [
         {
-          "id": 7,
+          "id": "fld_01JDJV00000000000000000007",
           "name": "Narxlar"
         },
         {
-          "id": 8,
+          "id": "fld_01JDJV00000000000000000008",
           "name": "Eski narxlar"
         }
       ],

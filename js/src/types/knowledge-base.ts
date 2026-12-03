@@ -20,10 +20,10 @@ export interface DocumentPair {
 
 /** A document agents answer from. */
 export interface KnowledgeDocument {
-    /** The document's id. */
-    id: number;
-    /** The folder it sits in, or null at the top of the knowledge base. */
-    folder_id: number | null;
+    /** The document's id, `doc_…`. */
+    id: string;
+    /** The folder it sits in, `fld_…`, or null at the top of the knowledge base. */
+    folder_id: string | null;
     /** Its name. */
     name: string;
     /** `pdf`, `docx`, `txt`, `xlsx`, `csv`, `text`, `qa`, `website`, `google_doc` or `google_sheet`. */
@@ -74,22 +74,22 @@ export interface KnowledgeDocument {
     pairs?: DocumentPair[] | null;
 }
 
-/** How much of its room an organization has used. */
+/** How much of its room for documents an organization has used, in characters. */
 export interface KnowledgeUsage {
-    /** Characters used. */
+    /** The characters its documents hold. */
     used: number;
-    /** Characters it can hold. */
+    /** The characters its documents may hold. */
     limit: number;
-    /** Characters that can be in every prompt. */
+    /** The characters of documents an agent can use with `always`, which are in its prompt on every turn. */
     always_limit: number;
 }
 
-/** An organization's documents. */
-export interface KnowledgeDocuments {
-    /** The documents. */
-    documents: KnowledgeDocument[];
-    /** How much of its room they use. */
-    usage: KnowledgeUsage;
+/** What `knowledgeBase.list` takes. */
+export interface ListDocumentsParams {
+    /** How many, from 1 to 100 (50 when left out). */
+    limit?: number | null;
+    /** A page's `next_cursor`, to start from the page after it. */
+    cursor?: string | null;
 }
 
 /** A question and its answer. */
@@ -106,8 +106,8 @@ export interface CreateTextDocumentRequest {
     name: string;
     /** Its text, up to 300,000 characters. */
     text: string;
-    /** The folder it goes in. Leave it out for the top of the knowledge base. */
-    folder_id?: number | null;
+    /** The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base. */
+    folder_id?: string | null;
 }
 
 /** What `createQaDocument` takes. */
@@ -116,8 +116,8 @@ export interface CreateQaDocumentRequest {
     name: string;
     /** Up to 2,000 pairs of `question` and `answer`. */
     pairs: DocumentPairParam[];
-    /** The folder it goes in. Leave it out for the top of the knowledge base. */
-    folder_id?: number | null;
+    /** The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base. */
+    folder_id?: string | null;
 }
 
 /** What `createLinkDocument` takes. */
@@ -128,8 +128,8 @@ export interface CreateLinkDocumentRequest {
     crawl_scope?: string | null;
     /** The document's name, up to 255 characters. The address's host when left out. */
     name?: string | null;
-    /** The folder it goes in. Leave it out for the top of the knowledge base. */
-    folder_id?: number | null;
+    /** The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base. */
+    folder_id?: string | null;
 }
 
 /** What `createFileDocument` takes. */
@@ -138,8 +138,8 @@ export interface CreateFileDocumentRequest {
     file: Uploadable;
     /** The document's name, up to 255 characters. The file's when left out. */
     name?: string | null;
-    /** The folder it goes in. Leave it out for the top of the knowledge base. */
-    folder_id?: number | null;
+    /** The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base. */
+    folder_id?: string | null;
 }
 
 /** What `updateDocument` takes. */
@@ -150,8 +150,8 @@ export interface UpdateDocumentRequest {
     text?: string;
     /** A questions document's pairs. */
     pairs?: DocumentPairParam[];
-    /** The folder it moves to, or null for the top of the knowledge base. Leave it out to keep it where it is. */
-    folder_id?: number | null;
+    /** The folder it moves to, `fld_…`, or null for the top of the knowledge base. Leave it out to keep it where it is. */
+    folder_id?: string | null;
     /** How far to read a website: this `page`, or the whole `site`. */
     crawl_scope?: string;
 }
@@ -174,20 +174,20 @@ export interface FolderUser {
 
 /** One folder on the way to a folder. */
 export interface FolderPathItem {
-    /** The folder's id. */
-    id: number;
+    /** The folder's id, `fld_…`. */
+    id: string;
     /** Its name. */
     name: string;
 }
 
 /** A folder of documents. */
 export interface KnowledgeFolder {
-    /** The folder's id. */
-    id: number;
+    /** The folder's id, `fld_…`. */
+    id: string;
     /** Its name. */
     name: string;
-    /** The folder it sits in, or null at the top of the knowledge base. */
-    parent_id: number | null;
+    /** The folder it sits in, `fld_…`, or null at the top of the knowledge base. */
+    parent_id: string | null;
     /** The folders from the top down to this one, itself included. */
     path: FolderPathItem[];
     /** The documents it holds itself, not those in its folders. */
@@ -202,26 +202,28 @@ export interface KnowledgeFolder {
     used_by: FolderUser[];
 }
 
-/** An organization's folders. */
-export interface KnowledgeFolders {
-    /** Every folder, by name. */
-    folders: KnowledgeFolder[];
+/** What `knowledgeBase.folders.list` takes. */
+export interface ListFoldersParams {
+    /** How many, from 1 to 100 (50 when left out). */
+    limit?: number | null;
+    /** A page's `next_cursor`, to start from the page after it. */
+    cursor?: string | null;
 }
 
 /** What `createFolder` takes. */
 export interface CreateFolderRequest {
     /** The folder's name, up to 255 characters. */
     name: string;
-    /** The folder it goes in. Leave it out, or send null, for the top. */
-    parent_id?: number | null;
+    /** The folder it goes in, `fld_…`. Leave it out, or send null, for the top. */
+    parent_id?: string | null;
 }
 
 /** What `updateFolder` takes. */
 export interface UpdateFolderRequest {
     /** The folder's name, up to 255 characters. */
     name?: string;
-    /** The folder it moves into, or null for the top. Leave it out to keep it where it is. */
-    parent_id?: number | null;
+    /** The folder it moves into, `fld_…`, or null for the top. Leave it out to keep it where it is. */
+    parent_id?: string | null;
 }
 
 /** What `deleteFolder` takes. */

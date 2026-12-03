@@ -14,6 +14,7 @@ use Naiuz\Types\Tool;
 /**
  * The tools agents can use: these methods, each returning a RawResponse: the result with its answer's status and headers.
  *
+ * @phpstan-import-type ListToolsParams from Tools
  * @phpstan-import-type SaveToolRequest from Tools
  * @phpstan-import-type DeleteToolParams from Tools
  * @phpstan-import-type CallOptions from RequestOptions
@@ -24,13 +25,14 @@ readonly class ToolsWithRawResponse
     public function __construct(private HttpClient $http) {}
 
     /**
+     * @param ListToolsParams $query
      * @param CallOptions $options
      *
      * @return RawResponse<Page<Tool>>
      */
-    public function list(array $options = []): RawResponse
+    public function list(array $query = [], array $options = []): RawResponse
     {
-        return Raw::capture($this->http, static fn(HttpClient $http): Page => (new Tools($http))->list($options));
+        return Raw::capture($this->http, static fn(HttpClient $http): Page => (new Tools($http))->list($query, $options));
     }
 
     /**
@@ -38,7 +40,7 @@ readonly class ToolsWithRawResponse
      *
      * @return RawResponse<Tool>
      */
-    public function retrieve(int|string $tool, array $options = []): RawResponse
+    public function retrieve(string $tool, array $options = []): RawResponse
     {
         return Raw::capture($this->http, static fn(HttpClient $http): Tool => (new Tools($http))->retrieve($tool, $options));
     }
@@ -60,7 +62,7 @@ readonly class ToolsWithRawResponse
      *
      * @return RawResponse<Tool>
      */
-    public function update(int|string $tool, array $params, array $options = []): RawResponse
+    public function update(string $tool, array $params, array $options = []): RawResponse
     {
         return Raw::capture($this->http, static fn(HttpClient $http): Tool => (new Tools($http))->update($tool, $params, $options));
     }
@@ -71,7 +73,7 @@ readonly class ToolsWithRawResponse
      *
      * @return RawResponse<null>
      */
-    public function delete(int|string $tool, array $query = [], array $options = []): RawResponse
+    public function delete(string $tool, array $query = [], array $options = []): RawResponse
     {
         return Raw::capture($this->http, static function (HttpClient $http) use ($tool, $query, $options): null {
             (new Tools($http))->delete($tool, $query, $options);

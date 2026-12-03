@@ -3,12 +3,12 @@
   "operationId": "retrieveFolder",
   "call": {
     "path_params": {
-      "folder": "7"
+      "folder": "fld_01JDJV00000000000000000007"
     }
   },
   "request": {
     "method": "GET",
-    "path": "/knowledge-base/folders/7",
+    "path": "/knowledge-base/folders/fld_01JDJV00000000000000000007",
     "headers": {
       "authorization": "Bearer nai_test_fixture_key"
     },
@@ -23,12 +23,12 @@
     "body": {
       "json": {
         "data": {
-          "id": 7,
+          "id": "fld_01JDJV00000000000000000007",
           "name": "Narxlar",
           "parent_id": null,
           "path": [
             {
-              "id": 7,
+              "id": "fld_01JDJV00000000000000000007",
               "name": "Narxlar"
             }
           ],
@@ -50,12 +50,12 @@
   },
   "result": {
     "data": {
-      "id": 7,
+      "id": "fld_01JDJV00000000000000000007",
       "name": "Narxlar",
       "parent_id": null,
       "path": [
         {
-          "id": 7,
+          "id": "fld_01JDJV00000000000000000007",
           "name": "Narxlar"
         }
       ],

@@ -3,7 +3,7 @@
   "operationId": "updateFolder",
   "call": {
     "path_params": {
-      "folder": "8"
+      "folder": "fld_01JDJV00000000000000000008"
     },
     "params": {
       "name": "Arxiv"
@@ -11,7 +11,7 @@
   },
   "request": {
     "method": "PUT",
-    "path": "/knowledge-base/folders/8",
+    "path": "/knowledge-base/folders/fld_01JDJV00000000000000000008",
     "headers": {
       "authorization": "Bearer nai_test_fixture_key",
       "content-type": "application/json"
@@ -31,16 +31,16 @@
     "body": {
       "json": {
         "data": {
-          "id": 8,
+          "id": "fld_01JDJV00000000000000000008",
           "name": "Arxiv",
-          "parent_id": 7,
+          "parent_id": "fld_01JDJV00000000000000000007",
           "path": [
             {
-              "id": 7,
+              "id": "fld_01JDJV00000000000000000007",
               "name": "Narxlar"
             },
             {
-              "id": 8,
+              "id": "fld_01JDJV00000000000000000008",
               "name": "Arxiv"
             }
           ],
@@ -56,16 +56,16 @@
   },
   "result": {
     "data": {
-      "id": 8,
+      "id": "fld_01JDJV00000000000000000008",
       "name": "Arxiv",
-      "parent_id": 7,
+      "parent_id": "fld_01JDJV00000000000000000007",
       "path": [
         {
-          "id": 7,
+          "id": "fld_01JDJV00000000000000000007",
           "name": "Narxlar"
         },
         {
-          "id": 8,
+          "id": "fld_01JDJV00000000000000000008",
           "name": "Arxiv"
         }
       ],

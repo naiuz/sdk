@@ -134,8 +134,8 @@ export interface CreateConversationMessageRequest {
 
 /** What `listConversationMessages` takes. */
 export interface ListConversationMessagesParams {
-    /** The message to read on from. */
-    after?: string | number | null;
+    /** The message to read on from, `msg_…`. */
+    after?: string | null;
     /** How many, from 1 to 100 (50 when left out). */
     limit?: number | null;
     /** A page's `next_cursor`, to start from the page after it. */

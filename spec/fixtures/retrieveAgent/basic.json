@@ -35,7 +35,6 @@
           "last_published_at": "2026-11-04T10:00:00Z",
           "channels": [
             {
-              "id": 12,
               "type": "telegram",
               "name": "Support bot"
             }
@@ -68,7 +67,6 @@
       "last_published_at": "2026-11-04T10:00:00Z",
       "channels": [
         {
-          "id": 12,
           "type": "telegram",
           "name": "Support bot"
         }

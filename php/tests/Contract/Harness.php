@@ -31,7 +31,7 @@ final class Harness
 
     public const COMPATIBLE_OPERATIONS = ['createChatCompletion', 'listModels', 'createEmbedding', 'rerank'];
 
-    public const PAGE_OPERATIONS = ['listVoices', 'listApiKeys', 'listAgents', 'listConversations', 'listConversationMessages', 'listTools', 'listWebhookEndpoints'];
+    public const PAGE_OPERATIONS = ['listVoices', 'listApiKeys', 'listAgents', 'listDocuments', 'listFolders', 'listConversations', 'listConversationMessages', 'listTools', 'listWebhookEndpoints'];
 
     public const AUDIO_OPERATIONS = ['synthesizeSpeech', 'synthesizeDialogue', 'downloadTtsJobAudio', 'downloadConversationAudio'];
 

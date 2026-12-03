@@ -1,5 +1,5 @@
 {
-  "description": "Your organization's tools.",
+  "description": "Your organization's tools, the newest first, a page at a time.",
   "operationId": "listTools",
   "call": {},
   "request": {
@@ -20,7 +20,7 @@
       "json": {
         "data": [
           {
-            "id": 7,
+            "id": "tool_01JDJV00000000000000000007",
             "kind": "webhook",
             "name": "check_order",
             "description": "Finds an order by its number.",
@@ -41,7 +41,7 @@
   "result": {
     "data": [
       {
-        "id": 7,
+        "id": "tool_01JDJV00000000000000000007",
         "kind": "webhook",
         "name": "check_order",
         "description": "Finds an order by its number.",

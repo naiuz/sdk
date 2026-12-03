@@ -3,7 +3,7 @@
   "operationId": "deleteTool",
   "call": {
     "path_params": {
-      "tool": "7"
+      "tool": "tool_01JDJV00000000000000000007"
     },
     "params": {
       "detach": true
@@ -11,7 +11,7 @@
   },
   "request": {
     "method": "DELETE",
-    "path": "/tools/7",
+    "path": "/tools/tool_01JDJV00000000000000000007",
     "query": {
       "detach": "true"
     },

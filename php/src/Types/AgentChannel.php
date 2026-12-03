@@ -12,13 +12,11 @@ use Naiuz\Core\Fields;
 final readonly class AgentChannel extends ApiObject
 {
     /**
-     * @param int $id The channel's id.
      * @param string $type `telegram`, `instagram`, `facebook`, `widget` or `voice`.
      * @param string $name The channel's name.
      */
     private function __construct(
         \stdClass $sent,
-        public int $id,
         public string $type,
         public string $name,
     ) {
@@ -36,7 +34,6 @@ final readonly class AgentChannel extends ApiObject
 
         return new self(
             $fields->object(),
-            $fields->int('id'),
             $fields->string('type'),
             $fields->string('name'),
         );

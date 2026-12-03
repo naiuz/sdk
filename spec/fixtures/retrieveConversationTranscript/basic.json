@@ -26,14 +26,14 @@
           "conversation_id": "conv_01JB8Z5R4Q6Y2N7K3M9D0F1H2K",
           "messages": [
             {
-              "id": "980",
+              "id": "msg_01JDJV000000000000000000YM",
               "role": "customer",
               "text": "Yetkazib berish bormi?",
               "client_message_id": "msg-1",
               "occurred_at": "2026-11-04T10:00:01.250Z"
             },
             {
-              "id": "981",
+              "id": "msg_01JDJV000000000000000000YN",
               "role": "agent",
               "text": "Ha, bepul yetkazib beramiz.",
               "client_message_id": null,
@@ -51,14 +51,14 @@
       "conversation_id": "conv_01JB8Z5R4Q6Y2N7K3M9D0F1H2K",
       "messages": [
         {
-          "id": "980",
+          "id": "msg_01JDJV000000000000000000YM",
           "role": "customer",
           "text": "Yetkazib berish bormi?",
           "client_message_id": "msg-1",
           "occurred_at": "2026-11-04T10:00:01.250Z"
         },
         {
-          "id": "981",
+          "id": "msg_01JDJV000000000000000000YN",
           "role": "agent",
           "text": "Ha, bepul yetkazib beramiz.",
           "client_message_id": null,

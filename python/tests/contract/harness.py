@@ -30,6 +30,8 @@ PAGE_OPERATIONS = {
     "listVoices",
     "listApiKeys",
     "listAgents",
+    "listDocuments",
+    "listFolders",
     "listConversations",
     "listConversationMessages",
     "listTools",

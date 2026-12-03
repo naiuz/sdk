@@ -22,17 +22,27 @@ class AsyncTools(AsyncAPIResource):
     def list(
         self,
         *,
+        limit: int | None = None,
+        cursor: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
         extra_headers: Mapping[str, str] | None = None,
     ) -> AsyncPaginator[Tool]:
-        """Your organization's tools."""
+        """Your organization's tools, the newest first, a page at a time.
+
+        Loop over the result for every tool, each page fetched when the loop reaches it.
+
+        Args:
+            limit: How many, from 1 to 100 (50 when left out).
+            cursor: A page's `next_cursor`, to start from the page after it.
+        """
         options = RequestOptions(timeout=timeout, max_retries=max_retries, extra_headers=extra_headers)
-        return paginate(self._http, APIRequest("GET", "/tools", "safe", options=options), Tool)
+        query = {"limit": limit, "cursor": cursor}
+        return paginate(self._http, APIRequest("GET", "/tools", "safe", query=query, options=options), Tool)
 
     async def retrieve(
         self,
-        tool: str | int,
+        tool: str,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
@@ -43,7 +53,7 @@ class AsyncTools(AsyncAPIResource):
         Secrets appear by id, never by value.
         """
         options = RequestOptions(timeout=timeout, max_retries=max_retries, extra_headers=extra_headers)
-        request = APIRequest("GET", "/tools/{tool}", "safe", path_params={"tool": str(tool)}, options=options)
+        request = APIRequest("GET", "/tools/{tool}", "safe", path_params={"tool": tool}, options=options)
         return await self._http.request(request, read_envelope(Tool))
 
     async def create(
@@ -78,7 +88,7 @@ class AsyncTools(AsyncAPIResource):
 
     async def update(
         self,
-        tool: str | int,
+        tool: str,
         *,
         kind: str,
         name: str,
@@ -106,14 +116,12 @@ class AsyncTools(AsyncAPIResource):
         """
         options = RequestOptions(timeout=timeout, max_retries=max_retries, extra_headers=extra_headers)
         body = given(kind=kind, name=name, description=description, config=config, last_test_status=last_test_status)
-        request = APIRequest(
-            "PUT", "/tools/{tool}", "safe", path_params={"tool": str(tool)}, body=body, options=options
-        )
+        request = APIRequest("PUT", "/tools/{tool}", "safe", path_params={"tool": tool}, body=body, options=options)
         return await self._http.request(request, read_envelope(Tool))
 
     async def delete(
         self,
-        tool: str | int,
+        tool: str,
         *,
         detach: bool | None = None,
         timeout: float | None = None,
@@ -128,7 +136,7 @@ class AsyncTools(AsyncAPIResource):
         options = RequestOptions(timeout=timeout, max_retries=max_retries, extra_headers=extra_headers)
         query = {"detach": detach}
         request = APIRequest(
-            "DELETE", "/tools/{tool}", "safe", path_params={"tool": str(tool)}, query=query, options=options
+            "DELETE", "/tools/{tool}", "safe", path_params={"tool": tool}, query=query, options=options
         )
         await self._http.request(request, read_nothing)
 

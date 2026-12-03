@@ -41,10 +41,10 @@ class DocumentPair(BaseModel):
 class KnowledgeDocument(WithRequestId):
     """A document agents answer from."""
 
-    id: int
-    """The document's id."""
-    folder_id: int | None
-    """The folder it sits in, or None at the top of the knowledge base."""
+    id: str
+    """The document's id, `doc_…`."""
+    folder_id: str | None
+    """The folder it sits in, `fld_…`, or None at the top of the knowledge base."""
     name: str
     """Its name."""
     kind: str
@@ -95,24 +95,15 @@ class KnowledgeDocument(WithRequestId):
     """A questions document's pairs."""
 
 
-class KnowledgeUsage(BaseModel):
-    """How much of its room an organization has used."""
+class KnowledgeUsage(WithRequestId):
+    """How much of its room for documents an organization has used, in characters."""
 
     used: int
-    """Characters used."""
+    """The characters its documents hold."""
     limit: int
-    """Characters it can hold."""
+    """The characters its documents may hold."""
     always_limit: int
-    """Characters that can be in every prompt."""
-
-
-class KnowledgeDocuments(WithRequestId):
-    """An organization's documents."""
-
-    documents: list[KnowledgeDocument]
-    """The documents."""
-    usage: KnowledgeUsage
-    """How much of its room they use."""
+    """The characters of documents an agent can use with `always`, which are in its prompt on every turn."""
 
 
 class _CreateTextDocumentFields(TypedDict):
@@ -125,8 +116,8 @@ class _CreateTextDocumentFields(TypedDict):
 class CreateTextDocumentRequest(_CreateTextDocumentFields, total=False):
     """What `knowledge_base.create_text` takes, each as a keyword argument."""
 
-    folder_id: int | None
-    """The folder it goes in. Leave it out for the top of the knowledge base."""
+    folder_id: str | None
+    """The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base."""
 
 
 class _CreateQaDocumentFields(TypedDict):
@@ -139,8 +130,8 @@ class _CreateQaDocumentFields(TypedDict):
 class CreateQaDocumentRequest(_CreateQaDocumentFields, total=False):
     """What `knowledge_base.create_qa` takes, each as a keyword argument."""
 
-    folder_id: int | None
-    """The folder it goes in. Leave it out for the top of the knowledge base."""
+    folder_id: str | None
+    """The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base."""
 
 
 class _CreateLinkDocumentFields(TypedDict):
@@ -155,8 +146,8 @@ class CreateLinkDocumentRequest(_CreateLinkDocumentFields, total=False):
     """How far to read a website: this `page`, or the whole `site`."""
     name: str | None
     """The document's name, up to 255 characters. The address's host when left out."""
-    folder_id: int | None
-    """The folder it goes in. Leave it out for the top of the knowledge base."""
+    folder_id: str | None
+    """The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base."""
 
 
 class _CreateFileDocumentFields(TypedDict):
@@ -169,8 +160,8 @@ class CreateFileDocumentRequest(_CreateFileDocumentFields, total=False):
 
     name: str | None
     """The document's name, up to 255 characters. The file's when left out."""
-    folder_id: int | None
-    """The folder it goes in. Leave it out for the top of the knowledge base."""
+    folder_id: str | None
+    """The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base."""
 
 
 class UpdateDocumentRequest(TypedDict, total=False):
@@ -182,8 +173,8 @@ class UpdateDocumentRequest(TypedDict, total=False):
     """A text document's text."""
     pairs: Sequence[DocumentPairParam]
     """A questions document's pairs."""
-    folder_id: int | None
-    """The folder it moves to, or None for the top of the knowledge base. Leave it out to keep it where it is."""
+    folder_id: str | None
+    """The folder it moves to, `fld_…`, or None for the top. Leave it out to keep it where it is."""
     crawl_scope: str
     """How far to read a website: this `page`, or the whole `site`."""
 
@@ -202,8 +193,8 @@ class FolderUser(BaseModel):
 class FolderPathItem(BaseModel):
     """One folder on the way to a folder."""
 
-    id: int
-    """The folder's id."""
+    id: str
+    """The folder's id, `fld_…`."""
     name: str
     """Its name."""
 
@@ -211,12 +202,12 @@ class FolderPathItem(BaseModel):
 class KnowledgeFolder(WithRequestId):
     """A folder of documents."""
 
-    id: int
-    """The folder's id."""
+    id: str
+    """The folder's id, `fld_…`."""
     name: str
     """Its name."""
-    parent_id: int | None
-    """The folder it sits in, or None at the top of the knowledge base."""
+    parent_id: str | None
+    """The folder it sits in, `fld_…`, or None at the top of the knowledge base."""
     path: list[FolderPathItem]
     """The folders from the top down to this one, itself included."""
     document_count: int
@@ -231,13 +222,6 @@ class KnowledgeFolder(WithRequestId):
     """The agents that search it."""
 
 
-class KnowledgeFolders(WithRequestId):
-    """An organization's folders."""
-
-    folders: list[KnowledgeFolder]
-    """Every folder, by name."""
-
-
 class _CreateFolderFields(TypedDict):
     name: str
     """The folder's name, up to 255 characters."""
@@ -246,8 +230,8 @@ class _CreateFolderFields(TypedDict):
 class CreateFolderRequest(_CreateFolderFields, total=False):
     """What `knowledge_base.folders.create` takes, each as a keyword argument."""
 
-    parent_id: int | None
-    """The folder it goes in. Leave it out, or pass None, for the top."""
+    parent_id: str | None
+    """The folder it goes in, `fld_…`. Leave it out, or pass None, for the top."""
 
 
 class UpdateFolderRequest(TypedDict, total=False):
@@ -255,5 +239,5 @@ class UpdateFolderRequest(TypedDict, total=False):
 
     name: str
     """The folder's name, up to 255 characters."""
-    parent_id: int | None
-    """The folder it moves into, or None for the top. Leave it out to keep it where it is."""
+    parent_id: str | None
+    """The folder it moves into, `fld_…`, or None for the top. Leave it out to keep it where it is."""

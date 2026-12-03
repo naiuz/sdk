@@ -12,9 +12,9 @@ use Naiuz\Core\Fields;
 final readonly class KnowledgeFolder extends ApiObject
 {
     /**
-     * @param int $id The folder's id.
+     * @param string $id The folder's id, `fld_…`.
      * @param string $name Its name.
-     * @param int|null $parent_id The folder it sits in, or null at the top of the knowledge base.
+     * @param string|null $parent_id The folder it sits in, `fld_…`, or null at the top of the knowledge base.
      * @param list<FolderPathItem> $path The folders from the top down to this one, itself included.
      * @param int $document_count The documents it holds itself, not those in its folders.
      * @param int $folder_count The folders it holds itself, not those inside them.
@@ -26,9 +26,9 @@ final readonly class KnowledgeFolder extends ApiObject
      */
     private function __construct(
         \stdClass $sent,
-        public int $id,
+        public string $id,
         public string $name,
-        public ?int $parent_id,
+        public ?string $parent_id,
         public array $path,
         public int $document_count,
         public int $folder_count,
@@ -51,9 +51,9 @@ final readonly class KnowledgeFolder extends ApiObject
 
         return new self(
             $fields->object(),
-            $fields->int('id'),
+            $fields->string('id'),
             $fields->string('name'),
-            $fields->nullableInt('parent_id'),
+            $fields->nullableString('parent_id'),
             $fields->listOf('path', FolderPathItem::from(...)),
             $fields->int('document_count'),
             $fields->int('folder_count'),

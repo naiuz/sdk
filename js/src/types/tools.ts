@@ -10,8 +10,8 @@ export interface ToolUser {
 
 /** A tool agents can use. `config` comes with `retrieve`, `create` and `update`. */
 export interface Tool {
-    /** The tool's id. */
-    id: number;
+    /** The tool's id, `tool_…`. */
+    id: string;
     /** `webhook` or `client`, or a kind the platform manages. */
     kind: string;
     /** Its name. */
@@ -52,4 +52,12 @@ export interface SaveToolRequest {
 export interface DeleteToolParams {
     /** Take it off the agents that use it. Without this, one in use raises a conflict naming them. */
     detach?: boolean | null;
+}
+
+/** What `tools.list` takes. */
+export interface ListToolsParams {
+    /** How many, from 1 to 100 (50 when left out). */
+    limit?: number | null;
+    /** A page's `next_cursor`, to start from the page after it. */
+    cursor?: string | null;
 }

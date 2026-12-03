@@ -5,7 +5,7 @@
     "params": {
       "name": "Yetkazib berish",
       "text": "Toshkent boʻylab bepul.",
-      "folder_id": 7
+      "folder_id": "fld_01JDJV00000000000000000007"
     }
   },
   "request": {
@@ -19,7 +19,7 @@
       "json": {
         "name": "Yetkazib berish",
         "text": "Toshkent boʻylab bepul.",
-        "folder_id": 7
+        "folder_id": "fld_01JDJV00000000000000000007"
       }
     }
   },
@@ -32,8 +32,8 @@
     "body": {
       "json": {
         "data": {
-          "id": 32,
-          "folder_id": 7,
+          "id": "doc_01JDJV00000000000000000010",
+          "folder_id": "fld_01JDJV00000000000000000007",
           "name": "Yetkazib berish",
           "kind": "text",
           "status": "processing",
@@ -65,8 +65,8 @@
   },
   "result": {
     "data": {
-      "id": 32,
-      "folder_id": 7,
+      "id": "doc_01JDJV00000000000000000010",
+      "folder_id": "fld_01JDJV00000000000000000007",
       "name": "Yetkazib berish",
       "kind": "text",
       "status": "processing",

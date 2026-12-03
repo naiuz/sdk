@@ -22,8 +22,8 @@ class ToolUser(BaseModel):
 class Tool(WithRequestId):
     """A tool agents can use. `config` comes with `retrieve`, `create` and `update`."""
 
-    id: int
-    """The tool's id."""
+    id: str
+    """The tool's id, `tool_…`."""
     kind: str
     """`webhook` or `client`, or a kind the platform manages."""
     name: str

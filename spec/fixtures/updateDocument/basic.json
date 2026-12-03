@@ -3,7 +3,7 @@
   "operationId": "updateDocument",
   "call": {
     "path_params": {
-      "document": "31"
+      "document": "doc_01JDJV0000000000000000000Z"
     },
     "params": {
       "name": "Yangi nom"
@@ -11,7 +11,7 @@
   },
   "request": {
     "method": "PUT",
-    "path": "/knowledge-base/31",
+    "path": "/knowledge-base/doc_01JDJV0000000000000000000Z",
     "headers": {
       "authorization": "Bearer nai_test_fixture_key",
       "content-type": "application/json"
@@ -31,7 +31,7 @@
     "body": {
       "json": {
         "data": {
-          "id": 31,
+          "id": "doc_01JDJV0000000000000000000Z",
           "folder_id": null,
           "name": "Yangi nom",
           "kind": "text",
@@ -70,7 +70,7 @@
   },
   "result": {
     "data": {
-      "id": 31,
+      "id": "doc_01JDJV0000000000000000000Z",
       "folder_id": null,
       "name": "Yangi nom",
       "kind": "text",

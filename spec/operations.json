@@ -223,6 +223,12 @@
       "ts": "knowledgeBase.list",
       "php": "knowledgeBase->list"
     },
+    "retrieveKnowledgeBaseUsage": {
+      "http": "GET /knowledge-base/usage",
+      "python": "knowledge_base.usage",
+      "ts": "knowledgeBase.usage",
+      "php": "knowledgeBase->usage"
+    },
     "retrieveDocument": {
       "http": "GET /knowledge-base/{document}",
       "python": "knowledge_base.retrieve",

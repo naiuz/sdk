@@ -224,7 +224,7 @@ Your organization's agents.
 
 ### `agents.list(params?: ListAgentsParams, options?: RequestOptions): PagePromise<Agent>`
 
-`GET /agents`. Your organization's agents, the ones changed last first. Loop over the result for every agent, each page fetched when the loop reaches it.
+`GET /agents`. Your organization's agents, the newest first. Loop over the result for every agent, each page fetched when the loop reaches it.
 
 | Parameter | Type | |
 |---|---|---|
@@ -331,7 +331,7 @@ What's said in a conversation.
 
 | Parameter | Type | |
 |---|---|---|
-| `after` | `string \| number \| null` | The message to read on from. |
+| `after` | `string \| null` | The message to read on from, `msg_…`. |
 | `limit` | `number \| null` | How many, from 1 to 100 (50 when left out). |
 | `cursor` | `string \| null` | A page's `next_cursor`, to start from the page after it. |
 
@@ -339,11 +339,20 @@ What's said in a conversation.
 
 The documents agents answer from.
 
-### `knowledgeBase.list(options?: RequestOptions): APIPromise<WithRequestId<KnowledgeDocuments>>`
+### `knowledgeBase.list(params?: ListDocumentsParams, options?: RequestOptions): PagePromise<KnowledgeDocument>`
 
-`GET /knowledge-base`. Your organization's documents, and how much of its room they use.
+`GET /knowledge-base`. Your organization's documents, the newest first, a page at a time. How much of its room they use is `usage()`. Loop over the result for every document, each page fetched when the loop reaches it.
 
-### `knowledgeBase.retrieve(document: string | number, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeDocument>>`
+| Parameter | Type | |
+|---|---|---|
+| `limit` | `number \| null` | How many, from 1 to 100 (50 when left out). |
+| `cursor` | `string \| null` | A page's `next_cursor`, to start from the page after it. |
+
+### `knowledgeBase.usage(options?: RequestOptions): APIPromise<WithRequestId<KnowledgeUsage>>`
+
+`GET /knowledge-base/usage`. How much of its room for documents your organization has used, in characters, and how much an agent can always have in its prompt.
+
+### `knowledgeBase.retrieve(document: string, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeDocument>>`
 
 `GET /knowledge-base/{document}`. One document, and how far reading it has got.
 
@@ -355,7 +364,7 @@ The documents agents answer from.
 |---|---|---|
 | `name` | `string` | Required. The document's name. |
 | `text` | `string` | Required. Its text, up to 300,000 characters. |
-| `folder_id` | `number \| null` | The folder it goes in. Leave it out for the top of the knowledge base. |
+| `folder_id` | `string \| null` | The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base. |
 
 ### `knowledgeBase.createQa(params: CreateQaDocumentRequest, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeDocument>>`
 
@@ -365,7 +374,7 @@ The documents agents answer from.
 |---|---|---|
 | `name` | `string` | Required. The document's name. |
 | `pairs` | `DocumentPairParam[]` | Required. Up to 2,000 pairs of `question` and `answer`. |
-| `folder_id` | `number \| null` | The folder it goes in. Leave it out for the top of the knowledge base. |
+| `folder_id` | `string \| null` | The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base. |
 
 ### `knowledgeBase.createLink(params: CreateLinkDocumentRequest, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeDocument>>`
 
@@ -376,7 +385,7 @@ The documents agents answer from.
 | `url` | `string` | Required. An https address. |
 | `crawl_scope` | `string \| null` | How far to read a website: this `page`, or the whole `site`. |
 | `name` | `string \| null` | The document's name, up to 255 characters. The address's host when left out. |
-| `folder_id` | `number \| null` | The folder it goes in. Leave it out for the top of the knowledge base. |
+| `folder_id` | `string \| null` | The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base. |
 
 ### `knowledgeBase.createFile(params: CreateFileDocumentRequest, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeDocument>>`
 
@@ -386,9 +395,9 @@ The documents agents answer from.
 |---|---|---|
 | `file` | `FileUpload` | Required. A PDF, a Word document, a spreadsheet or a text file. |
 | `name` | `string \| null` | The document's name, up to 255 characters. The file's when left out. |
-| `folder_id` | `number \| null` | The folder it goes in. Leave it out for the top of the knowledge base. |
+| `folder_id` | `string \| null` | The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base. |
 
-### `knowledgeBase.update(document: string | number, params?: UpdateDocumentRequest, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeDocument>>`
+### `knowledgeBase.update(document: string, params?: UpdateDocumentRequest, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeDocument>>`
 
 `PUT /knowledge-base/{document}`. Changes the name, the folder it sits in (`folder_id`, null for the top), or what each kind holds. What changes the content is read again.
 
@@ -397,14 +406,14 @@ The documents agents answer from.
 | `name` | `string` | The document's name. |
 | `text` | `string` | A text document's text. |
 | `pairs` | `DocumentPairParam[]` | A questions document's pairs. |
-| `folder_id` | `number \| null` | The folder it moves to, or null for the top of the knowledge base. Leave it out to keep it where it is. |
+| `folder_id` | `string \| null` | The folder it moves to, `fld_…`, or null for the top of the knowledge base. Leave it out to keep it where it is. |
 | `crawl_scope` | `string` | How far to read a website: this `page`, or the whole `site`. |
 
-### `knowledgeBase.refresh(document: string | number, options?: RequestOptions): APIPromise<void>`
+### `knowledgeBase.refresh(document: string, options?: RequestOptions): APIPromise<void>`
 
 `POST /knowledge-base/{document}/refresh`. Reads a link document again now, or tries a file that failed again.
 
-### `knowledgeBase.delete(document: string | number, params?: DeleteDocumentParams, options?: RequestOptions): APIPromise<void>`
+### `knowledgeBase.delete(document: string, params?: DeleteDocumentParams, options?: RequestOptions): APIPromise<void>`
 
 `DELETE /knowledge-base/{document}`. Deletes a document.
 
@@ -416,11 +425,16 @@ The documents agents answer from.
 
 The folders the knowledge base's documents sit in.
 
-### `knowledgeBase.folders.list(options?: RequestOptions): APIPromise<WithRequestId<KnowledgeFolders>>`
+### `knowledgeBase.folders.list(params?: ListFoldersParams, options?: RequestOptions): PagePromise<KnowledgeFolder>`
 
-`GET /knowledge-base/folders`. Every folder your organization has, by name. A folder with no `parent_id` sits at the top; `path` runs from the top down to the folder itself.
+`GET /knowledge-base/folders`. Your organization's folders, the newest first, a page at a time. A folder with no `parent_id` sits at the top; `path` runs from the top down to the folder itself. Loop over the result for every folder, each page fetched when the loop reaches it.
 
-### `knowledgeBase.folders.retrieve(folder: string | number, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeFolder>>`
+| Parameter | Type | |
+|---|---|---|
+| `limit` | `number \| null` | How many, from 1 to 100 (50 when left out). |
+| `cursor` | `string \| null` | A page's `next_cursor`, to start from the page after it. |
+
+### `knowledgeBase.folders.retrieve(folder: string, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeFolder>>`
 
 `GET /knowledge-base/folders/{folder}`. One folder: where it sits, how many documents and folders it holds itself, and the agents that search it.
 
@@ -431,18 +445,18 @@ The folders the knowledge base's documents sit in.
 | Parameter | Type | |
 |---|---|---|
 | `name` | `string` | Required. The folder's name, up to 255 characters. |
-| `parent_id` | `number \| null` | The folder it goes in. Leave it out, or send null, for the top. |
+| `parent_id` | `string \| null` | The folder it goes in, `fld_…`. Leave it out, or send null, for the top. |
 
-### `knowledgeBase.folders.update(folder: string | number, params?: UpdateFolderRequest, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeFolder>>`
+### `knowledgeBase.folders.update(folder: string, params?: UpdateFolderRequest, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeFolder>>`
 
 `PUT /knowledge-base/folders/{folder}`. Renames a folder, or moves it with everything in it: into another folder, or to the top with `parent_id` null. Leaving `parent_id` out keeps it where it is. A folder can't move into itself or a folder inside it.
 
 | Parameter | Type | |
 |---|---|---|
 | `name` | `string` | The folder's name, up to 255 characters. |
-| `parent_id` | `number \| null` | The folder it moves into, or null for the top. Leave it out to keep it where it is. |
+| `parent_id` | `string \| null` | The folder it moves into, `fld_…`, or null for the top. Leave it out to keep it where it is. |
 
-### `knowledgeBase.folders.delete(folder: string | number, params?: DeleteFolderParams, options?: RequestOptions): APIPromise<void>`
+### `knowledgeBase.folders.delete(folder: string, params?: DeleteFolderParams, options?: RequestOptions): APIPromise<void>`
 
 `DELETE /knowledge-base/folders/{folder}`. Deletes a folder with every document and folder in it. One that agents search, or whose documents they use, raises a conflict naming them, unless `detach` takes it all off them.
 
@@ -454,11 +468,16 @@ The folders the knowledge base's documents sit in.
 
 The tools agents can use.
 
-### `tools.list(options?: RequestOptions): PagePromise<Tool>`
+### `tools.list(params?: ListToolsParams, options?: RequestOptions): PagePromise<Tool>`
 
-`GET /tools`. Your organization's tools.
+`GET /tools`. Your organization's tools, the newest first, a page at a time. Loop over the result for every tool, each page fetched when the loop reaches it.
 
-### `tools.retrieve(tool: string | number, options?: RequestOptions): APIPromise<WithRequestId<Tool>>`
+| Parameter | Type | |
+|---|---|---|
+| `limit` | `number \| null` | How many, from 1 to 100 (50 when left out). |
+| `cursor` | `string \| null` | A page's `next_cursor`, to start from the page after it. |
+
+### `tools.retrieve(tool: string, options?: RequestOptions): APIPromise<WithRequestId<Tool>>`
 
 `GET /tools/{tool}`. One tool, with its config. Secrets appear by id, never by value.
 
@@ -474,7 +493,7 @@ The tools agents can use.
 | `config` | `Record<string, unknown>` | Required. For `webhook`: `method` and `url`, with `parameters` holding `path`, `query` and `body` lists, each parameter a `name`, a `source` (`model` for what the agent fills in, `fixed`, `variable` or `secret`), and its `type`, `required` and `description`. Also `headers`, `auth`, `response` and `timeout_s`, from 5 to 120. For `client`: `parameters`, a list of `name`, `type`, `required` and `description`, with `wait_for_result` and `timeout_s`, from 1 to 120. A `client` tool can send `{}`. |
 | `last_test_status` | `string \| null` | The result of a test this config passed. |
 
-### `tools.update(tool: string | number, params: SaveToolRequest, options?: RequestOptions): APIPromise<WithRequestId<Tool>>`
+### `tools.update(tool: string, params: SaveToolRequest, options?: RequestOptions): APIPromise<WithRequestId<Tool>>`
 
 `PUT /tools/{tool}`. Replaces a tool. Agents that use it get the change when it's saved.
 
@@ -486,7 +505,7 @@ The tools agents can use.
 | `config` | `Record<string, unknown>` | Required. For `webhook`: `method` and `url`, with `parameters` holding `path`, `query` and `body` lists, each parameter a `name`, a `source` (`model` for what the agent fills in, `fixed`, `variable` or `secret`), and its `type`, `required` and `description`. Also `headers`, `auth`, `response` and `timeout_s`, from 5 to 120. For `client`: `parameters`, a list of `name`, `type`, `required` and `description`, with `wait_for_result` and `timeout_s`, from 1 to 120. A `client` tool can send `{}`. |
 | `last_test_status` | `string \| null` | The result of a test this config passed. |
 
-### `tools.delete(tool: string | number, params?: DeleteToolParams, options?: RequestOptions): APIPromise<void>`
+### `tools.delete(tool: string, params?: DeleteToolParams, options?: RequestOptions): APIPromise<void>`
 
 `DELETE /tools/{tool}`. Deletes a tool.
 
@@ -498,9 +517,14 @@ The tools agents can use.
 
 The addresses that hear of what agents and operators say.
 
-### `webhooks.list(options?: RequestOptions): PagePromise<WebhookEndpoint>`
+### `webhooks.list(params?: ListWebhookEndpointsParams, options?: RequestOptions): PagePromise<WebhookEndpoint>`
 
-`GET /webhooks`. Your organization's endpoints. A signing secret never appears here.
+`GET /webhooks`. Your organization's endpoints, a page at a time. A signing secret never appears here. Loop over the result for every endpoint, each page fetched when the loop reaches it.
+
+| Parameter | Type | |
+|---|---|---|
+| `limit` | `number \| null` | How many, from 1 to 100 (50 when left out). |
+| `cursor` | `string \| null` | A page's `next_cursor`, to start from the page after it. |
 
 ### `webhooks.retrieve(endpoint: string, options?: RequestOptions): APIPromise<WithRequestId<WebhookEndpoint>>`
 

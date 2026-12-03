@@ -11,8 +11,6 @@ from .._models import BaseModel, WithRequestId
 class AgentChannel(BaseModel):
     """A channel an agent answers on."""
 
-    id: int
-    """The channel's id."""
     type: str
     """`telegram`, `instagram`, `facebook`, `widget` or `voice`."""
     name: str

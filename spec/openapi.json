@@ -7371,7 +7371,7 @@
             }
           },
           "429": {
-            "description": "The agent has reached its limit of conversations for the day (`daily_limit_reached`). Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The agent has reached its limit of conversations for the day (`daily_limit_reached`), or the rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7414,7 +7414,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7451,21 +7451,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\n// Make it on your server. It opens one conversation, within 15 minutes.\nconst link = await client.agents.signedUrl(\"<agent-id>\", {customer_id: \"crm-42\", vars: {plan: \"gold\"}});\n\nconsole.log(link.signed_url);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\n# Make it on your server. It opens one conversation, within 15 minutes.\nlink = client.agents.signed_url(\"<agent-id>\", customer_id=\"crm-42\", vars={\"plan\": \"gold\"})\n\nprint(link.signed_url)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n// Make it on your server. It opens one conversation, within 15 minutes.\n$link = $client->agents->signedUrl('<agent-id>', [\n    'customer_id' => 'crm-42',\n    'vars' => ['plan' => 'gold'],\n]);\n\necho $link->signed_url, PHP_EOL;"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       }
@@ -7473,7 +7463,7 @@
     "/v1/agents": {
       "get": {
         "operationId": "listAgents",
-        "description": "Your organization's agents, the ones changed last first.",
+        "description": "Your organization's agents, the newest first, a page at a time.",
         "summary": "List agents",
         "tags": [
           "Agents"
@@ -7531,7 +7521,8 @@
                         "type": "object",
                         "properties": {
                           "id": {
-                            "type": "string"
+                            "type": "string",
+                            "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                           },
                           "name": {
                             "type": "string"
@@ -7565,9 +7556,6 @@
                             "items": {
                               "type": "object",
                               "properties": {
-                                "id": {
-                                  "type": "integer"
-                                },
                                 "type": {
                                   "type": "string"
                                 },
@@ -7576,7 +7564,6 @@
                                 }
                               },
                               "required": [
-                                "id",
                                 "type",
                                 "name"
                               ]
@@ -7718,7 +7705,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7761,7 +7748,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7798,21 +7785,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nfor await (const agent of client.agents.list({status: \"published\"})) {\n    console.log(agent.id, agent.name, agent.state);\n}"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\nfor agent in client.agents.list(status=\"published\"):\n    print(agent.id, agent.name, agent.state)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\nforeach ($client->agents->list(['status' => 'published']) as $agent) {\n    echo $agent->id, ' ', $agent->name, ' ', $agent->state, PHP_EOL;\n}"
+            "bearer": [
+              "agents:read"
+            ]
           }
         ]
       },
@@ -7884,7 +7861,8 @@
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "string"
+                          "type": "string",
+                          "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                         },
                         "personalized": {
                           "type": "boolean"
@@ -7980,7 +7958,7 @@
             }
           },
           "422": {
-            "description": "The request failed validation: `invalid_request`. `error.param` names the first invalid field and `error.message` gives its message; `error.fields` maps every invalid field, a nested one by its dotted path, to its first message.",
+            "description": "The request failed validation (`invalid_request`). `error.fields` names each invalid field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8011,7 +7989,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8054,7 +8032,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, `service_unavailable` (503) while the API is down for maintenance, or `input_too_large` (413) when the request body is larger than the server accepts.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -8091,26 +8069,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "shell",
-            "label": "cURL",
-            "source": "curl -X POST \"https://my.neuronai.uz/api/v1/agents\" \\\n  -H \"Authorization: Bearer <your-api-key>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"template\": \"support\",\n    \"language\": \"uz\",\n    \"name\": \"Yordam\",\n    \"answers\": {\"business\": \"Bodom Mebel\"}\n  }'"
-          },
-          {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst agent = await client.agents.create({\n    template: \"support\",\n    language: \"uz\",\n    name: \"Yordam\",\n    answers: {\n        business_name: \"Bodom Mebel\",\n        offering: \"Uy va ofis mebeli, Toshkent boʻylab yetkazib berish bilan\",\n        goal: \"resolve\",\n        tone: \"friendly\",\n    },\n});\n\nconsole.log(agent.id);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\nagent = client.agents.create(\n    template=\"support\",\n    language=\"uz\",\n    name=\"Yordam\",\n    answers={\n        \"business_name\": \"Bodom Mebel\",\n        \"offering\": \"Uy va ofis mebeli, Toshkent boʻylab yetkazib berish bilan\",\n        \"goal\": \"resolve\",\n        \"tone\": \"friendly\",\n    },\n)\n\nprint(agent.id)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$agent = $client->agents->create([\n    'template' => 'support',\n    'language' => 'uz',\n    'name' => 'Yordam',\n    'answers' => [\n        'business_name' => 'Bodom Mebel',\n        'offering' => 'Uy va ofis mebeli, Toshkent boʻylab yetkazib berish bilan',\n        'goal' => 'resolve',\n        'tone' => 'friendly',\n    ],\n]);\n\necho $agent->id, PHP_EOL;"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       }
@@ -8146,7 +8109,8 @@
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "string"
+                          "type": "string",
+                          "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                         },
                         "name": {
                           "type": "string"
@@ -8180,9 +8144,6 @@
                           "items": {
                             "type": "object",
                             "properties": {
-                              "id": {
-                                "type": "integer"
-                              },
                               "type": {
                                 "type": "string"
                               },
@@ -8191,7 +8152,6 @@
                               }
                             },
                             "required": [
-                              "id",
                               "type",
                               "name"
                             ]
@@ -8334,7 +8294,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8377,7 +8337,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -8414,21 +8374,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst agent = await client.agents.retrieve(\"<agent-id>\");\n\nconsole.log(agent.name, agent.state, agent.live_version);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\nagent = client.agents.retrieve(\"<agent-id>\")\n\nprint(agent.name, agent.state, agent.live_version)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$agent = $client->agents->retrieve('<agent-id>');\n\necho $agent->name, ' ', $agent->state, ' ', $agent->live_version, PHP_EOL;"
+            "bearer": [
+              "agents:read"
+            ]
           }
         ]
       },
@@ -8650,7 +8600,7 @@
             }
           },
           "422": {
-            "description": "The request failed validation: `invalid_request`. `error.param` names the first invalid field and `error.message` gives its message; `error.fields` maps every invalid field, a nested one by its dotted path, to its first message.",
+            "description": "The request failed validation (`invalid_request`). `error.fields` names each invalid field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8681,7 +8631,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8724,7 +8674,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, `service_unavailable` (503) while the API is down for maintenance, or `input_too_large` (413) when the request body is larger than the server accepts.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -8761,21 +8711,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\n// Send the revision you read. Someone else's save in between answers 409.\nconst draft = await client.agents.update(\"<agent-id>\", {\n    base_revision: 8,\n    sections: {prompt: {system: \"Qisqa javob bering.\"}},\n});\n\nconsole.log(draft.revision, draft.saved_at);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\n# Send the revision you read. Someone else's save in between answers 409.\ndraft = client.agents.update(\n    \"<agent-id>\",\n    base_revision=8,\n    sections={\"prompt\": {\"system\": \"Qisqa javob bering.\"}},\n)\n\nprint(draft.revision, draft.saved_at)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n// Send the revision you read. Someone else's save in between answers 409.\n$draft = $client->agents->update('<agent-id>', [\n    'base_revision' => 8,\n    'sections' => ['prompt' => ['system' => 'Qisqa javob bering.']],\n]);\n\necho $draft->revision, ' ', $draft->saved_at, PHP_EOL;"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       }
@@ -9004,7 +8944,7 @@
             }
           },
           "422": {
-            "description": "The request failed validation: `invalid_request`. `error.param` names the first invalid field and `error.message` gives its message; `error.fields` maps every invalid field, a nested one by its dotted path, to its first message.",
+            "description": "The request failed validation (`invalid_request`). `error.fields` names each invalid field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9035,7 +8975,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9078,7 +9018,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, `service_unavailable` (503) while the API is down for maintenance, or `input_too_large` (413) when the request body is larger than the server accepts.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -9115,373 +9055,16 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst published = await client.agents.publish(\"<agent-id>\", {base_revision: 9, note: \"Shorter answers\"});\n\nconsole.log(published.state, published.live_version);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\npublished = client.agents.publish(\"<agent-id>\", base_revision=9, note=\"Shorter answers\")\n\nprint(published.state, published.live_version)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$published = $client->agents->publish('<agent-id>', [\n    'base_revision' => 9,\n    'note' => 'Shorter answers',\n]);\n\necho $published->state, ' ', $published->live_version, PHP_EOL;"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       }
     },
     "/v1/conversations": {
-      "post": {
-        "operationId": "createConversation",
-        "description": "A conversation on a channel of your own, with a published agent. Nothing is sent until the customer says something, and then the agent's first message and its answer reach you by webhook.",
-        "summary": "Start a conversation",
-        "tags": [
-          "Conversations"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "agent_id": {
-                    "type": "string",
-                    "description": "The agent that answers.",
-                    "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
-                  },
-                  "variables": {
-                    "type": "object",
-                    "description": "Values for the agent's `{{variables}}`.",
-                    "additionalProperties": {}
-                  },
-                  "contact": {
-                    "type": "object",
-                    "properties": {
-                      "external_id": {
-                        "type": "string",
-                        "description": "Your own id for the customer. Their conversations share one contact."
-                      },
-                      "name": {
-                        "type": "string",
-                        "description": "Their name."
-                      },
-                      "phone": {
-                        "type": "string",
-                        "description": "Their phone number."
-                      }
-                    }
-                  }
-                },
-                "required": [
-                  "agent_id"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Success.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string"
-                        },
-                        "agent_id": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string"
-                        },
-                        "contact": {
-                          "type": "object",
-                          "properties": {
-                            "external_id": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "name": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "phone": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            }
-                          },
-                          "required": [
-                            "external_id",
-                            "name",
-                            "phone"
-                          ]
-                        },
-                        "created_at": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "agent_id",
-                        "status",
-                        "contact",
-                        "created_at"
-                      ]
-                    },
-                    "request_id": {
-                      "type": "string",
-                      "format": "uuid"
-                    }
-                  },
-                  "required": [
-                    "data",
-                    "request_id"
-                  ]
-                }
-              }
-            },
-            "headers": {
-              "X-Request-Id": {
-                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
-                "schema": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              },
-              "X-RateLimit-Limit": {
-                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
-                "schema": {
-                  "type": "integer"
-                }
-              },
-              "X-RateLimit-Remaining": {
-                "description": "How many of them are left this minute.",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "The API key is missing or not recognized (`invalid_api_key`), revoked (`api_key_revoked`), disabled (`api_key_disabled`) or expired (`api_key_expired`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-Id": {
-                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
-                "schema": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The key lacks the permission this endpoint needs (`insufficient_permissions`), or the client IP is not in its allowlist (`ip_not_allowed`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-Id": {
-                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
-                "schema": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The agent isn't published, is paused, or isn't in this organization: `not_found`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-Id": {
-                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
-                "schema": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              },
-              "X-RateLimit-Limit": {
-                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
-                "schema": {
-                  "type": "integer"
-                }
-              },
-              "X-RateLimit-Remaining": {
-                "description": "How many of them are left this minute.",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The request failed validation: `invalid_request`. `error.param` names the first invalid field and `error.message` gives its message; `error.fields` maps every invalid field, a nested one by its dotted path, to its first message.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-Id": {
-                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
-                "schema": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              },
-              "X-RateLimit-Limit": {
-                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
-                "schema": {
-                  "type": "integer"
-                }
-              },
-              "X-RateLimit-Remaining": {
-                "description": "How many of them are left this minute.",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-Id": {
-                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
-                "schema": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              },
-              "Retry-After": {
-                "description": "Seconds to wait before retrying.",
-                "schema": {
-                  "type": "integer"
-                }
-              },
-              "X-RateLimit-Limit": {
-                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
-                "schema": {
-                  "type": "integer"
-                }
-              },
-              "X-RateLimit-Remaining": {
-                "description": "How many of them are left this minute.",
-                "schema": {
-                  "type": "integer"
-                }
-              },
-              "X-RateLimit-Reset": {
-                "description": "When the rate limit lets requests through again, as a Unix time in seconds. Sent with a 429 for `rate_limit_exceeded`.",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, `service_unavailable` (503) while the API is down for maintenance, or `input_too_large` (413) when the request body is larger than the server accepts.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-Id": {
-                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
-                "schema": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              },
-              "Retry-After": {
-                "description": "Seconds to wait before retrying. Sent with a 503 during maintenance, when a retry time was set.",
-                "schema": {
-                  "type": "integer"
-                }
-              },
-              "X-RateLimit-Limit": {
-                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
-                "schema": {
-                  "type": "integer"
-                }
-              },
-              "X-RateLimit-Remaining": {
-                "description": "How many of them are left this minute.",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "shell",
-            "label": "cURL",
-            "source": "# Start a conversation on your own channel\ncurl -X POST \"https://my.neuronai.uz/api/v1/conversations\" \\\n  -H \"Authorization: Bearer <your-api-key>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"agent_id\": \"<agent-id>\",\n    \"contact\": {\"external_id\": \"crm-42\", \"name\": \"Dilnoza\"},\n    \"variables\": {\"plan\": \"gold\"}\n  }'\n\n# Send what the customer said. The agent's reply reaches your webhook.\ncurl -X POST \"https://my.neuronai.uz/api/v1/conversations/<conversation-id>/messages\" \\\n  -H \"Authorization: Bearer <your-api-key>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"client_message_id\": \"msg-1\", \"text\": \"Yetkazib berish bormi?\"}'"
-          },
-          {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst conversation = await client.conversations.create({\n    agent_id: \"agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J\",\n    contact: {external_id: \"crm-42\", name: \"Dilnoza\", phone: \"+998901234567\"},\n    variables: {plan: \"gold\"},\n});\n\nconsole.log(conversation.id, conversation.status);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\nconversation = client.conversations.create(\n    agent_id=\"agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J\",\n    contact={\"external_id\": \"crm-42\", \"name\": \"Dilnoza\", \"phone\": \"+998901234567\"},\n    variables={\"plan\": \"gold\"},\n)\n\nprint(conversation.id, conversation.status)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$conversation = $client->conversations->create([\n    'agent_id' => 'agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J',\n    'contact' => [\n        'external_id' => 'crm-42',\n        'name' => 'Dilnoza',\n        'phone' => '+998901234567',\n    ],\n    'variables' => ['plan' => 'gold'],\n]);\n\necho $conversation->id, ' ', $conversation->status, PHP_EOL;"
-          }
-        ]
-      },
       "get": {
         "operationId": "listConversations",
         "description": "Your organization's conversations from every channel, newest first.",
@@ -9537,13 +9120,15 @@
                         "type": "object",
                         "properties": {
                           "id": {
-                            "type": "string"
+                            "type": "string",
+                            "example": "conv_01JB8Z5R4Q6Y2N7K3M9D0F1H2K"
                           },
                           "agent_id": {
                             "type": [
                               "string",
                               "null"
-                            ]
+                            ],
+                            "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                           },
                           "source": {
                             "type": [
@@ -9754,7 +9339,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9797,7 +9382,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -9834,43 +9419,20 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nfor await (const conversation of client.conversations.list({agent_id: \"agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J\"})) {\n    console.log(conversation.id, conversation.status);\n}"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\nfor conversation in client.conversations.list(agent_id=\"agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J\"):\n    print(conversation.id, conversation.status)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\nforeach ($client->conversations->list(['agent_id' => 'agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J']) as $conversation) {\n    echo $conversation->id, ' ', $conversation->status, PHP_EOL;\n}"
+            "bearer": [
+              "agents:read"
+            ]
           }
         ]
-      }
-    },
-    "/v1/conversations/{conversation}/messages": {
+      },
       "post": {
-        "operationId": "createConversationMessage",
-        "description": "Stores what the customer said and answers at once, and the agent's reply reaches you by webhook. Sending the same `client_message_id` again stores it once. After the conversation has ended it goes on in the next one, and `conversation_id` says which.",
-        "summary": "Send a customer's message",
+        "operationId": "createConversation",
+        "description": "A conversation on a channel of your own, with a published agent. Nothing is sent until the customer says something, and then the agent's first message and its answer reach you by webhook.",
+        "summary": "Start a conversation",
         "tags": [
           "Conversations"
-        ],
-        "parameters": [
-          {
-            "name": "conversation",
-            "in": "path",
-            "required": true,
-            "description": "The conversation, `conv_…`.",
-            "schema": {
-              "type": "string"
-            }
-          }
         ],
         "requestBody": {
           "required": true,
@@ -9879,27 +9441,43 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "client_message_id": {
+                  "agent_id": {
                     "type": "string",
-                    "description": "Your own id for this message: letters, digits, `_` and `-`, up to 64.",
-                    "example": "msg-1"
+                    "description": "The agent that answers.",
+                    "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                   },
-                  "text": {
-                    "type": "string",
-                    "description": "What the customer said, up to 10,000 characters.",
-                    "example": "Yetkazib berish bormi?"
+                  "variables": {
+                    "type": "object",
+                    "description": "Values for the agent's `{{variables}}`.",
+                    "additionalProperties": {}
+                  },
+                  "contact": {
+                    "type": "object",
+                    "properties": {
+                      "external_id": {
+                        "type": "string",
+                        "description": "Your own id for the customer. Their conversations share one contact."
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Their name."
+                      },
+                      "phone": {
+                        "type": "string",
+                        "description": "Their phone number."
+                      }
+                    }
                   }
                 },
                 "required": [
-                  "client_message_id",
-                  "text"
+                  "agent_id"
                 ]
               }
             }
           }
         },
         "responses": {
-          "202": {
+          "201": {
             "description": "Success.",
             "content": {
               "application/json": {
@@ -9910,23 +9488,54 @@
                       "type": "object",
                       "properties": {
                         "id": {
+                          "type": "string",
+                          "example": "conv_01JB8Z5R4Q6Y2N7K3M9D0F1H2K"
+                        },
+                        "agent_id": {
+                          "type": "string",
+                          "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
+                        },
+                        "status": {
                           "type": "string"
                         },
-                        "conversation_id": {
-                          "type": "string"
+                        "contact": {
+                          "type": "object",
+                          "properties": {
+                            "external_id": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "name": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "phone": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "external_id",
+                            "name",
+                            "phone"
+                          ]
                         },
-                        "client_message_id": {
-                          "type": "string"
-                        },
-                        "occurred_at": {
+                        "created_at": {
                           "type": "string"
                         }
                       },
                       "required": [
                         "id",
-                        "conversation_id",
-                        "client_message_id",
-                        "occurred_at"
+                        "agent_id",
+                        "status",
+                        "contact",
+                        "created_at"
                       ]
                     },
                     "request_id": {
@@ -10002,38 +9611,7 @@
             }
           },
           "404": {
-            "description": "No such conversation in this organization: `not_found`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-Id": {
-                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
-                "schema": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              },
-              "X-RateLimit-Limit": {
-                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
-                "schema": {
-                  "type": "integer"
-                }
-              },
-              "X-RateLimit-Remaining": {
-                "description": "How many of them are left this minute.",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "This conversation takes its customer's messages from its own channel (`conflict`).",
+            "description": "The agent isn't published, is paused, or isn't in this organization: `not_found`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10064,7 +9642,7 @@
             }
           },
           "422": {
-            "description": "The request failed validation: `invalid_request`. `error.param` names the first invalid field and `error.message` gives its message; `error.fields` maps every invalid field, a nested one by its dotted path, to its first message.",
+            "description": "The request failed validation (`invalid_request`). `error.fields` names each invalid field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10095,7 +9673,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10138,7 +9716,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, `service_unavailable` (503) while the API is down for maintenance, or `input_too_large` (413) when the request body is larger than the server accepts.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10175,24 +9753,16 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\n// The agent's reply reaches your webhook.\nconst message = await client.conversations.messages.create(\"<conversation-id>\", {\n    client_message_id: \"msg-1\",\n    text: \"Yetkazib berish bormi?\",\n});\n\nconsole.log(message.id, message.conversation_id);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\n# The agent's reply reaches your webhook.\nmessage = client.conversations.messages.create(\n    \"<conversation-id>\",\n    client_message_id=\"msg-1\",\n    text=\"Yetkazib berish bormi?\",\n)\n\nprint(message.id, message.conversation_id)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n// The agent's reply reaches your webhook.\n$message = $client->conversations->messages->create('<conversation-id>', [\n    'client_message_id' => 'msg-1',\n    'text' => 'Yetkazib berish bormi?',\n]);\n\necho $message->id, ' ', $message->conversation_id, PHP_EOL;"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
-      },
+      }
+    },
+    "/v1/conversations/{conversation}/messages": {
       "get": {
         "operationId": "listConversationMessages",
         "description": "What's been said, oldest first, from wherever you got to. Use it to catch up on anything a webhook missed.",
@@ -10204,9 +9774,9 @@
           {
             "name": "after",
             "in": "query",
-            "description": "The message to read on from.",
+            "description": "The message to read on from, `msg_…`.",
             "schema": {
-              "type": "integer"
+              "type": "string"
             }
           },
           {
@@ -10249,7 +9819,8 @@
                         "type": "object",
                         "properties": {
                           "id": {
-                            "type": "string"
+                            "type": "string",
+                            "example": "msg_01JDJV2A8B4C6D9E1F3G5H7J0K"
                           },
                           "role": {
                             "type": "string"
@@ -10418,7 +9989,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10461,7 +10032,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10498,21 +10069,342 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nfor await (const message of client.conversations.messages.list(\"<conversation-id>\", {after: 980})) {\n    console.log(message.role, message.text);\n}"
+            "bearer": [
+              "agents:read"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createConversationMessage",
+        "description": "Stores what the customer said and answers at once, and the agent's reply reaches you by webhook. Sending the same `client_message_id` again stores it once. After the conversation has ended it goes on in the next one, and `conversation_id` says which.",
+        "summary": "Send a customer's message",
+        "tags": [
+          "Conversations"
+        ],
+        "parameters": [
+          {
+            "name": "conversation",
+            "in": "path",
+            "required": true,
+            "description": "The conversation, `conv_…`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "client_message_id": {
+                    "type": "string",
+                    "description": "Your own id for this message: letters, digits, `_` and `-`, up to 64.",
+                    "example": "msg-1"
+                  },
+                  "text": {
+                    "type": "string",
+                    "description": "What the customer said, up to 10,000 characters.",
+                    "example": "Yetkazib berish bormi?"
+                  }
+                },
+                "required": [
+                  "client_message_id",
+                  "text"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "example": "msg_01JDJV2A8B4C6D9E1F3G5H7J0K"
+                        },
+                        "conversation_id": {
+                          "type": "string",
+                          "example": "conv_01JB8Z5R4Q6Y2N7K3M9D0F1H2K"
+                        },
+                        "client_message_id": {
+                          "type": "string"
+                        },
+                        "occurred_at": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "conversation_id",
+                        "client_message_id",
+                        "occurred_at"
+                      ]
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "request_id"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "How many of them are left this minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\nfor message in client.conversations.messages.list(\"<conversation-id>\", after=980):\n    print(message.role, message.text)"
+          "401": {
+            "description": "The API key is missing or not recognized (`invalid_api_key`), revoked (`api_key_revoked`), disabled (`api_key_disabled`) or expired (`api_key_expired`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
           },
+          "403": {
+            "description": "The key lacks the permission this endpoint needs (`insufficient_permissions`), or the client IP is not in its allowlist (`ip_not_allowed`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such conversation in this organization: `not_found`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "How many of them are left this minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "This conversation takes its customer's messages from its own channel (`conflict`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "How many of them are left this minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request failed validation (`invalid_request`). `error.fields` names each invalid field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "How many of them are left this minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "How many of them are left this minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Reset": {
+                "description": "When the rate limit lets requests through again, as a Unix time in seconds. Sent with a 429 for `rate_limit_exceeded`.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent with a 503 during maintenance, when a retry time was set.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "How many of them are left this minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
           {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\nforeach ($client->conversations->messages->list('<conversation-id>', ['after' => 980]) as $message) {\n    echo $message->role, ' ', $message->text, PHP_EOL;\n}"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       }
@@ -10548,13 +10440,15 @@
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "string"
+                          "type": "string",
+                          "example": "conv_01JB8Z5R4Q6Y2N7K3M9D0F1H2K"
                         },
                         "agent_id": {
                           "type": [
                             "string",
                             "null"
-                          ]
+                          ],
+                          "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                         },
                         "source": {
                           "type": [
@@ -10777,7 +10671,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10820,7 +10714,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10857,21 +10751,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst conversation = await client.conversations.retrieve(\"<conversation-id>\");\n\nconsole.log(conversation.status, conversation.language);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\nconversation = client.conversations.retrieve(\"<conversation-id>\")\n\nprint(conversation.status, conversation.language)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$conversation = $client->conversations->retrieve('<conversation-id>');\n\necho $conversation->status, ' ', $conversation->language, PHP_EOL;"
+            "bearer": [
+              "agents:read"
+            ]
           }
         ]
       }
@@ -10907,7 +10791,8 @@
                       "type": "object",
                       "properties": {
                         "conversation_id": {
-                          "type": "string"
+                          "type": "string",
+                          "example": "conv_01JB8Z5R4Q6Y2N7K3M9D0F1H2K"
                         },
                         "messages": {
                           "type": "array",
@@ -10915,7 +10800,8 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "type": "string"
+                                "type": "string",
+                                "example": "msg_01JDJV2A8B4C6D9E1F3G5H7J0K"
                               },
                               "role": {
                                 "type": "string"
@@ -11068,7 +10954,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11111,7 +10997,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -11148,21 +11034,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst transcript = await client.conversations.transcript(\"<conversation-id>\");\n\nfor (const message of transcript.messages) {\n    console.log(message.role, message.text);\n}"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\ntranscript = client.conversations.transcript(\"<conversation-id>\")\n\nfor message in transcript.messages:\n    print(message.role, message.text)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$transcript = $client->conversations->transcript('<conversation-id>');\n\nforeach ($transcript->messages as $message) {\n    echo $message->role, ' ', $message->text, PHP_EOL;\n}"
+            "bearer": [
+              "agents:read"
+            ]
           }
         ]
       }
@@ -11378,7 +11254,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11421,7 +11297,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -11458,21 +11334,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst audio = await client.conversations.audio(\"<conversation-id>\");\n\nawait audio.save(\"conversation.ogg\");"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\naudio = client.conversations.audio(\"<conversation-id>\")\n\naudio.save(\"conversation.ogg\")"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$audio = $client->conversations->audio('<conversation-id>');\n\n$audio->save('conversation.ogg');"
+            "bearer": [
+              "agents:read"
+            ]
           }
         ]
       }
@@ -11480,10 +11346,28 @@
     "/v1/knowledge-base": {
       "get": {
         "operationId": "listDocuments",
-        "description": "Your organization's documents, and how much of its room they use.",
+        "description": "Your organization's documents, the newest first, a page at a time. How much of its room they use is at `GET /v1/knowledge-base/usage`.",
         "summary": "List documents",
         "tags": [
           "Knowledge base"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "How many, from 1 to 100 (50 by default).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "A page's `next_cursor`, to start from the page after it.",
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -11494,212 +11378,193 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": "object",
-                      "properties": {
-                        "documents": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "integer"
-                              },
-                              "folder_id": {
-                                "type": [
-                                  "integer",
-                                  "null"
-                                ]
-                              },
-                              "name": {
-                                "type": "string"
-                              },
-                              "kind": {
-                                "type": "string"
-                              },
-                              "status": {
-                                "type": "string"
-                              },
-                              "failure_reason": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ]
-                              },
-                              "searchable": {
-                                "type": "boolean"
-                              },
-                              "source_url": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ]
-                              },
-                              "crawl_scope": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ]
-                              },
-                              "last_fetched_at": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ]
-                              },
-                              "next_refresh_at": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ]
-                              },
-                              "bytes": {
-                                "type": "integer"
-                              },
-                              "char_count": {
-                                "type": "integer"
-                              },
-                              "page_count": {
-                                "type": "integer"
-                              },
-                              "row_count": {
-                                "type": "integer"
-                              },
-                              "ocr_pages": {
-                                "type": "integer"
-                              },
-                              "chunk_count": {
-                                "type": "integer"
-                              },
-                              "truncated": {
-                                "type": "boolean"
-                              },
-                              "pages_done": {
-                                "type": "integer"
-                              },
-                              "pages_total": {
-                                "type": "integer"
-                              },
-                              "refused_char_count": {
-                                "type": [
-                                  "integer",
-                                  "null"
-                                ]
-                              },
-                              "created_at": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ]
-                              },
-                              "updated_at": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ]
-                              },
-                              "used_by": {
-                                "type": "array",
-                                "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "id": {
-                                      "type": "string"
-                                    },
-                                    "name": {
-                                      "type": "string"
-                                    },
-                                    "published": {
-                                      "type": "boolean"
-                                    }
-                                  },
-                                  "required": [
-                                    "id",
-                                    "name",
-                                    "published"
-                                  ]
-                                }
-                              },
-                              "text": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ]
-                              },
-                              "pairs": {
-                                "type": [
-                                  "array",
-                                  "null"
-                                ],
-                                "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "question": {
-                                      "type": "string"
-                                    },
-                                    "answer": {
-                                      "type": "string"
-                                    }
-                                  },
-                                  "required": [
-                                    "question",
-                                    "answer"
-                                  ]
-                                }
-                              }
-                            },
-                            "required": [
-                              "id",
-                              "folder_id",
-                              "name",
-                              "kind",
-                              "status",
-                              "failure_reason",
-                              "searchable",
-                              "source_url",
-                              "crawl_scope",
-                              "last_fetched_at",
-                              "next_refresh_at",
-                              "bytes",
-                              "char_count",
-                              "page_count",
-                              "row_count",
-                              "ocr_pages",
-                              "chunk_count",
-                              "truncated",
-                              "pages_done",
-                              "pages_total",
-                              "refused_char_count",
-                              "created_at",
-                              "updated_at",
-                              "used_by",
-                              "text",
-                              "pairs"
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "example": "doc_01JDJV0XRA8K4Q2W6M3T9Z5B7C"
+                          },
+                          "folder_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "failure_reason": {
+                            "type": [
+                              "string",
+                              "null"
                             ]
-                          }
-                        },
-                        "usage": {
-                          "type": "object",
-                          "properties": {
-                            "used": {
-                              "type": "integer"
-                            },
-                            "limit": {
-                              "type": "integer"
-                            },
-                            "always_limit": {
-                              "type": "integer"
+                          },
+                          "searchable": {
+                            "type": "boolean"
+                          },
+                          "source_url": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "crawl_scope": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "last_fetched_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "next_refresh_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "bytes": {
+                            "type": "integer"
+                          },
+                          "char_count": {
+                            "type": "integer"
+                          },
+                          "page_count": {
+                            "type": "integer"
+                          },
+                          "row_count": {
+                            "type": "integer"
+                          },
+                          "ocr_pages": {
+                            "type": "integer"
+                          },
+                          "chunk_count": {
+                            "type": "integer"
+                          },
+                          "truncated": {
+                            "type": "boolean"
+                          },
+                          "pages_done": {
+                            "type": "integer"
+                          },
+                          "pages_total": {
+                            "type": "integer"
+                          },
+                          "refused_char_count": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "created_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "updated_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "used_by": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "published": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "published"
+                              ]
                             }
                           },
-                          "required": [
-                            "used",
-                            "limit",
-                            "always_limit"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "documents",
-                        "usage"
+                          "text": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "pairs": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "question": {
+                                  "type": "string"
+                                },
+                                "answer": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "question",
+                                "answer"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "folder_id",
+                          "name",
+                          "kind",
+                          "status",
+                          "failure_reason",
+                          "searchable",
+                          "source_url",
+                          "crawl_scope",
+                          "last_fetched_at",
+                          "next_refresh_at",
+                          "bytes",
+                          "char_count",
+                          "page_count",
+                          "row_count",
+                          "ocr_pages",
+                          "chunk_count",
+                          "truncated",
+                          "pages_done",
+                          "pages_total",
+                          "refused_char_count",
+                          "created_at",
+                          "updated_at",
+                          "used_by",
+                          "text",
+                          "pairs"
+                        ]
+                      }
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
                       ]
                     },
                     "request_id": {
@@ -11709,6 +11574,7 @@
                   },
                   "required": [
                     "data",
+                    "next_cursor",
                     "request_id"
                   ]
                 }
@@ -11786,8 +11652,39 @@
               }
             }
           },
+          "422": {
+            "description": "A parameter is invalid (`invalid_request`): `error.param` names it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "How many of them are left this minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11830,7 +11727,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -11867,21 +11764,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst knowledge = await client.knowledgeBase.list();\n\nfor (const doc of knowledge.documents) {\n    console.log(doc.id, doc.name, doc.status);\n}"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\nknowledge = client.knowledge_base.list()\n\nfor doc in knowledge.documents:\n    print(doc.id, doc.name, doc.status)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$knowledge = $client->knowledgeBase->list();\n\nforeach ($knowledge->documents as $doc) {\n    echo $doc->id, ' ', $doc->name, ' ', $doc->status, PHP_EOL;\n}"
+            "bearer": [
+              "agents:read"
+            ]
           }
         ]
       }
@@ -11899,9 +11786,9 @@
             "name": "document",
             "in": "path",
             "required": true,
-            "description": "The document's id.",
+            "description": "The document, `doc_…`.",
             "schema": {
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -11917,13 +11804,15 @@
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "string",
+                          "example": "doc_01JDJV0XRA8K4Q2W6M3T9Z5B7C"
                         },
                         "folder_id": {
                           "type": [
-                            "integer",
+                            "string",
                             "null"
-                          ]
+                          ],
+                          "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
                         },
                         "name": {
                           "type": "string"
@@ -12018,7 +11907,8 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "type": "string"
+                                "type": "string",
+                                "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                               },
                               "name": {
                                 "type": "string"
@@ -12207,7 +12097,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12250,7 +12140,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -12287,21 +12177,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst doc = await client.knowledgeBase.retrieve(\"<document-id>\");\n\nconsole.log(doc.name, doc.status);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\ndoc = client.knowledge_base.retrieve(\"<document-id>\")\n\nprint(doc.name, doc.status)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$doc = $client->knowledgeBase->retrieve('<document-id>');\n\necho $doc->name, ' ', $doc->status, PHP_EOL;"
+            "bearer": [
+              "agents:read"
+            ]
           }
         ]
       },
@@ -12317,9 +12197,9 @@
             "name": "document",
             "in": "path",
             "required": true,
-            "description": "The document's id.",
+            "description": "The document, `doc_…`.",
             "schema": {
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -12358,10 +12238,11 @@
                   },
                   "folder_id": {
                     "type": [
-                      "integer",
+                      "string",
                       "null"
                     ],
-                    "description": "The folder it moves to, or null for the top of the knowledge base."
+                    "description": "The folder it moves to, `fld_…`, or null for the top of the knowledge base.",
+                    "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
                   },
                   "crawl_scope": {
                     "type": "string",
@@ -12388,13 +12269,15 @@
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "string",
+                          "example": "doc_01JDJV0XRA8K4Q2W6M3T9Z5B7C"
                         },
                         "folder_id": {
                           "type": [
-                            "integer",
+                            "string",
                             "null"
-                          ]
+                          ],
+                          "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
                         },
                         "name": {
                           "type": "string"
@@ -12489,7 +12372,8 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "type": "string"
+                                "type": "string",
+                                "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                               },
                               "name": {
                                 "type": "string"
@@ -12678,7 +12562,7 @@
             }
           },
           "422": {
-            "description": "The request failed validation: `invalid_request`. `error.param` names the first invalid field and `error.message` gives its message; `error.fields` maps every invalid field, a nested one by its dotted path, to its first message.",
+            "description": "The request failed validation (`invalid_request`). `error.fields` names each invalid field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12709,7 +12593,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12752,7 +12636,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, `service_unavailable` (503) while the API is down for maintenance, or `input_too_large` (413) when the request body is larger than the server accepts.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -12789,21 +12673,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst doc = await client.knowledgeBase.update(\"<document-id>\", {name: \"Yangi nom\"});\n\nconsole.log(doc.name, doc.status);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\ndoc = client.knowledge_base.update(\"<document-id>\", name=\"Yangi nom\")\n\nprint(doc.name, doc.status)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$doc = $client->knowledgeBase->update('<document-id>', ['name' => 'Yangi nom']);\n\necho $doc->name, ' ', $doc->status, PHP_EOL;"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       },
@@ -12819,9 +12693,9 @@
             "name": "document",
             "in": "path",
             "required": true,
-            "description": "The document's id.",
+            "description": "The document, `doc_…`.",
             "schema": {
-              "type": "integer"
+              "type": "string"
             }
           },
           {
@@ -12971,7 +12845,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13014,7 +12888,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13051,21 +12925,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\n// detach takes it off the agents that use it first.\nawait client.knowledgeBase.delete(\"<document-id>\", {detach: true});"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\n# detach takes it off the agents that use it first.\nclient.knowledge_base.delete(\"<document-id>\", detach=True)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n// detach takes it off the agents that use it first.\n$client->knowledgeBase->delete('<document-id>', ['detach' => true]);"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       }
@@ -13073,10 +12937,28 @@
     "/v1/knowledge-base/folders": {
       "get": {
         "operationId": "listFolders",
-        "description": "Every folder your organization has, by name. A folder with no `parent_id` sits at the top; `path` runs from the top down to the folder itself.",
+        "description": "Your organization's folders, the newest first, a page at a time. A folder with no `parent_id` sits at the top; `path` runs from the top down to the folder itself.",
         "summary": "List folders",
         "tags": [
           "Knowledge base"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "How many, from 1 to 100 (50 by default).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "A page's `next_cursor`, to start from the page after it.",
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -13087,100 +12969,102 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": "object",
-                      "properties": {
-                        "folders": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "integer"
-                              },
-                              "name": {
-                                "type": "string"
-                              },
-                              "parent_id": {
-                                "type": [
-                                  "integer",
-                                  "null"
-                                ]
-                              },
-                              "path": {
-                                "type": "array",
-                                "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "id": {
-                                      "type": "integer"
-                                    },
-                                    "name": {
-                                      "type": "string"
-                                    }
-                                  },
-                                  "required": [
-                                    "id",
-                                    "name"
-                                  ]
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "parent_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "fld_01JDJV0W9R3T5V7X1Z2B4D6F8H"
+                          },
+                          "path": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
+                                },
+                                "name": {
+                                  "type": "string"
                                 }
                               },
-                              "document_count": {
-                                "type": "integer"
-                              },
-                              "folder_count": {
-                                "type": "integer"
-                              },
-                              "created_at": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ]
-                              },
-                              "updated_at": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ]
-                              },
-                              "used_by": {
-                                "type": "array",
-                                "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "id": {
-                                      "type": "string"
-                                    },
-                                    "name": {
-                                      "type": "string"
-                                    },
-                                    "published": {
-                                      "type": "boolean"
-                                    }
-                                  },
-                                  "required": [
-                                    "id",
-                                    "name",
-                                    "published"
-                                  ]
-                                }
-                              }
-                            },
-                            "required": [
-                              "id",
-                              "name",
-                              "parent_id",
-                              "path",
-                              "document_count",
-                              "folder_count",
-                              "created_at",
-                              "updated_at",
-                              "used_by"
+                              "required": [
+                                "id",
+                                "name"
+                              ]
+                            }
+                          },
+                          "document_count": {
+                            "type": "integer"
+                          },
+                          "folder_count": {
+                            "type": "integer"
+                          },
+                          "created_at": {
+                            "type": [
+                              "string",
+                              "null"
                             ]
+                          },
+                          "updated_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "used_by": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "published": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "published"
+                              ]
+                            }
                           }
-                        }
-                      },
-                      "required": [
-                        "folders"
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "parent_id",
+                          "path",
+                          "document_count",
+                          "folder_count",
+                          "created_at",
+                          "updated_at",
+                          "used_by"
+                        ]
+                      }
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
                       ]
                     },
                     "request_id": {
@@ -13190,6 +13074,7 @@
                   },
                   "required": [
                     "data",
+                    "next_cursor",
                     "request_id"
                   ]
                 }
@@ -13267,8 +13152,39 @@
               }
             }
           },
+          "422": {
+            "description": "A parameter is invalid (`invalid_request`): `error.param` names it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "How many of them are left this minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13311,7 +13227,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13348,21 +13264,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst list = await client.knowledgeBase.folders.list();\n\nfor (const folder of list.folders) {\n  console.log(folder.id, folder.name, folder.document_count);\n}"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\nlisting = client.knowledge_base.folders.list()\n\nfor folder in listing.folders:\n    print(folder.id, folder.name, folder.document_count)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$list = $client->knowledgeBase->folders->list();\n\nforeach ($list->folders as $folder) {\n    echo $folder->id, ' ', $folder->name, ' ', $folder->document_count, PHP_EOL;\n}"
+            "bearer": [
+              "agents:read"
+            ]
           }
         ]
       },
@@ -13387,10 +13293,11 @@
                   },
                   "parent_id": {
                     "type": [
-                      "integer",
+                      "string",
                       "null"
                     ],
-                    "description": "The folder it goes in. Leave it out, or send null, for the top."
+                    "description": "The folder it goes in, `fld_…`. Leave it out, or send null, for the top.",
+                    "example": "fld_01JDJV0W9R3T5V7X1Z2B4D6F8H"
                   }
                 },
                 "required": [
@@ -13412,16 +13319,18 @@
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "string",
+                          "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
                         },
                         "name": {
                           "type": "string"
                         },
                         "parent_id": {
                           "type": [
-                            "integer",
+                            "string",
                             "null"
-                          ]
+                          ],
+                          "example": "fld_01JDJV0W9R3T5V7X1Z2B4D6F8H"
                         },
                         "path": {
                           "type": "array",
@@ -13429,7 +13338,8 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "type": "integer"
+                                "type": "string",
+                                "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
                               },
                               "name": {
                                 "type": "string"
@@ -13465,7 +13375,8 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "type": "string"
+                                "type": "string",
+                                "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                               },
                               "name": {
                                 "type": "string"
@@ -13579,7 +13490,7 @@
             }
           },
           "422": {
-            "description": "The request failed validation: `invalid_request`. `error.param` names the first invalid field and `error.message` gives its message; `error.fields` maps every invalid field, a nested one by its dotted path, to its first message.",
+            "description": "The request failed validation (`invalid_request`). `error.fields` names each invalid field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13610,7 +13521,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13653,7 +13564,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, `service_unavailable` (503) while the API is down for maintenance, or `input_too_large` (413) when the request body is larger than the server accepts.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13690,21 +13601,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst folder = await client.knowledgeBase.folders.create({name: \"Narxlar\"});\n\nconsole.log(folder.id, folder.name);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\nfolder = client.knowledge_base.folders.create(name=\"Narxlar\")\n\nprint(folder.id, folder.name)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$folder = $client->knowledgeBase->folders->create(['name' => 'Narxlar']);\n\necho $folder->id, ' ', $folder->name, PHP_EOL;"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       }
@@ -13722,9 +13623,9 @@
             "name": "folder",
             "in": "path",
             "required": true,
-            "description": "The folder's id.",
+            "description": "The folder, `fld_…`.",
             "schema": {
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -13740,16 +13641,18 @@
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "string",
+                          "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
                         },
                         "name": {
                           "type": "string"
                         },
                         "parent_id": {
                           "type": [
-                            "integer",
+                            "string",
                             "null"
-                          ]
+                          ],
+                          "example": "fld_01JDJV0W9R3T5V7X1Z2B4D6F8H"
                         },
                         "path": {
                           "type": "array",
@@ -13757,7 +13660,8 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "type": "integer"
+                                "type": "string",
+                                "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
                               },
                               "name": {
                                 "type": "string"
@@ -13793,7 +13697,8 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "type": "string"
+                                "type": "string",
+                                "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                               },
                               "name": {
                                 "type": "string"
@@ -13938,7 +13843,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13981,7 +13886,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14018,21 +13923,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst folder = await client.knowledgeBase.folders.retrieve(\"<folder-id>\");\n\nconsole.log(folder.name, folder.document_count);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\nfolder = client.knowledge_base.folders.retrieve(\"<folder-id>\")\n\nprint(folder.name, folder.document_count)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$folder = $client->knowledgeBase->folders->retrieve('<folder-id>');\n\necho $folder->name, ' ', $folder->document_count, PHP_EOL;"
+            "bearer": [
+              "agents:read"
+            ]
           }
         ]
       },
@@ -14048,9 +13943,9 @@
             "name": "folder",
             "in": "path",
             "required": true,
-            "description": "The folder's id.",
+            "description": "The folder, `fld_…`.",
             "schema": {
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -14066,10 +13961,11 @@
                   },
                   "parent_id": {
                     "type": [
-                      "integer",
+                      "string",
                       "null"
                     ],
-                    "description": "The folder it moves into, or null for the top. Leave it out to keep it where it is."
+                    "description": "The folder it moves into, `fld_…`, or null for the top. Leave it out to keep it where it is.",
+                    "example": "fld_01JDJV0W9R3T5V7X1Z2B4D6F8H"
                   }
                 }
               }
@@ -14088,16 +13984,18 @@
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "string",
+                          "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
                         },
                         "name": {
                           "type": "string"
                         },
                         "parent_id": {
                           "type": [
-                            "integer",
+                            "string",
                             "null"
-                          ]
+                          ],
+                          "example": "fld_01JDJV0W9R3T5V7X1Z2B4D6F8H"
                         },
                         "path": {
                           "type": "array",
@@ -14105,7 +14003,8 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "type": "integer"
+                                "type": "string",
+                                "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
                               },
                               "name": {
                                 "type": "string"
@@ -14141,7 +14040,8 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "type": "string"
+                                "type": "string",
+                                "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                               },
                               "name": {
                                 "type": "string"
@@ -14286,7 +14186,7 @@
             }
           },
           "422": {
-            "description": "The request failed validation: `invalid_request`. `error.param` names the first invalid field and `error.message` gives its message; `error.fields` maps every invalid field, a nested one by its dotted path, to its first message.",
+            "description": "The request failed validation (`invalid_request`). `error.fields` names each invalid field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14317,7 +14217,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14360,7 +14260,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, `service_unavailable` (503) while the API is down for maintenance, or `input_too_large` (413) when the request body is larger than the server accepts.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14397,21 +14297,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst folder = await client.knowledgeBase.folders.update(\"<folder-id>\", {name: \"Eski narxlar\"});\n\nconsole.log(folder.name);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\nfolder = client.knowledge_base.folders.update(\"<folder-id>\", name=\"Eski narxlar\")\n\nprint(folder.name)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$folder = $client->knowledgeBase->folders->update('<folder-id>', ['name' => 'Eski narxlar']);\n\necho $folder->name, PHP_EOL;"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       },
@@ -14427,9 +14317,9 @@
             "name": "folder",
             "in": "path",
             "required": true,
-            "description": "The folder's id.",
+            "description": "The folder, `fld_…`.",
             "schema": {
-              "type": "integer"
+              "type": "string"
             }
           },
           {
@@ -14579,7 +14469,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14622,7 +14512,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14659,21 +14549,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\n// detach takes it, and what's in it, off the agents that use them first.\nawait client.knowledgeBase.folders.delete(\"<folder-id>\", {detach: true});"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\n# detach takes it, and what's in it, off the agents that use them first.\nclient.knowledge_base.folders.delete(\"<folder-id>\", detach=True)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n// detach takes it, and what's in it, off the agents that use them first.\n$client->knowledgeBase->folders->delete('<folder-id>', ['detach' => true]);"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       }
@@ -14705,10 +14585,11 @@
                   },
                   "folder_id": {
                     "type": [
-                      "integer",
+                      "string",
                       "null"
                     ],
-                    "description": "The folder it goes in. Leave it out for the top of the knowledge base."
+                    "description": "The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base.",
+                    "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
                   }
                 },
                 "required": [
@@ -14731,13 +14612,15 @@
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "string",
+                          "example": "doc_01JDJV0XRA8K4Q2W6M3T9Z5B7C"
                         },
                         "folder_id": {
                           "type": [
-                            "integer",
+                            "string",
                             "null"
-                          ]
+                          ],
+                          "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
                         },
                         "name": {
                           "type": "string"
@@ -14832,7 +14715,8 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "type": "string"
+                                "type": "string",
+                                "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                               },
                               "name": {
                                 "type": "string"
@@ -14990,7 +14874,7 @@
             }
           },
           "422": {
-            "description": "The request failed validation: `invalid_request`. `error.param` names the first invalid field and `error.message` gives its message; `error.fields` maps every invalid field, a nested one by its dotted path, to its first message.",
+            "description": "The request failed validation (`invalid_request`). `error.fields` names each invalid field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15021,7 +14905,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15064,7 +14948,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, `service_unavailable` (503) while the API is down for maintenance, or `input_too_large` (413) when the request body is larger than the server accepts.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -15101,26 +14985,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "shell",
-            "label": "cURL",
-            "source": "curl -X POST \"https://my.neuronai.uz/api/v1/knowledge-base/text\" \\\n  -H \"Authorization: Bearer <your-api-key>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"Yetkazib berish\", \"text\": \"Toshkent boʻylab bepul.\"}'"
-          },
-          {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst doc = await client.knowledgeBase.createText({\n    name: \"Yetkazib berish\",\n    text: \"Toshkent boʻylab bepul.\",\n});\n\nconsole.log(doc.id, doc.status);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\ndoc = client.knowledge_base.create_text(\n    name=\"Yetkazib berish\",\n    text=\"Toshkent boʻylab bepul.\",\n)\n\nprint(doc.id, doc.status)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$doc = $client->knowledgeBase->createText([\n    'name' => 'Yetkazib berish',\n    'text' => 'Toshkent boʻylab bepul.',\n]);\n\necho $doc->id, ' ', $doc->status, PHP_EOL;"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       }
@@ -15166,10 +15035,11 @@
                   },
                   "folder_id": {
                     "type": [
-                      "integer",
+                      "string",
                       "null"
                     ],
-                    "description": "The folder it goes in. Leave it out for the top of the knowledge base."
+                    "description": "The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base.",
+                    "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
                   }
                 },
                 "required": [
@@ -15192,13 +15062,15 @@
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "string",
+                          "example": "doc_01JDJV0XRA8K4Q2W6M3T9Z5B7C"
                         },
                         "folder_id": {
                           "type": [
-                            "integer",
+                            "string",
                             "null"
-                          ]
+                          ],
+                          "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
                         },
                         "name": {
                           "type": "string"
@@ -15293,7 +15165,8 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "type": "string"
+                                "type": "string",
+                                "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                               },
                               "name": {
                                 "type": "string"
@@ -15451,7 +15324,7 @@
             }
           },
           "422": {
-            "description": "The request failed validation: `invalid_request`. `error.param` names the first invalid field and `error.message` gives its message; `error.fields` maps every invalid field, a nested one by its dotted path, to its first message.",
+            "description": "The request failed validation (`invalid_request`). `error.fields` names each invalid field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15482,7 +15355,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15525,7 +15398,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, `service_unavailable` (503) while the API is down for maintenance, or `input_too_large` (413) when the request body is larger than the server accepts.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -15562,21 +15435,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst doc = await client.knowledgeBase.createQa({\n    name: \"Savollar\",\n    pairs: [{question: \"Qachon?\", answer: \"Bugun.\"}],\n});\n\nconsole.log(doc.id, doc.status);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\ndoc = client.knowledge_base.create_qa(\n    name=\"Savollar\",\n    pairs=[{\"question\": \"Qachon?\", \"answer\": \"Bugun.\"}],\n)\n\nprint(doc.id, doc.status)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$doc = $client->knowledgeBase->createQa([\n    'name' => 'Savollar',\n    'pairs' => [['question' => 'Qachon?', 'answer' => 'Bugun.']],\n]);\n\necho $doc->id, ' ', $doc->status, PHP_EOL;"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       }
@@ -15615,10 +15478,11 @@
                   },
                   "folder_id": {
                     "type": [
-                      "integer",
+                      "string",
                       "null"
                     ],
-                    "description": "The folder it goes in. Leave it out for the top of the knowledge base."
+                    "description": "The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base.",
+                    "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
                   }
                 },
                 "required": [
@@ -15640,13 +15504,15 @@
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "string",
+                          "example": "doc_01JDJV0XRA8K4Q2W6M3T9Z5B7C"
                         },
                         "folder_id": {
                           "type": [
-                            "integer",
+                            "string",
                             "null"
-                          ]
+                          ],
+                          "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
                         },
                         "name": {
                           "type": "string"
@@ -15741,7 +15607,8 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "type": "string"
+                                "type": "string",
+                                "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                               },
                               "name": {
                                 "type": "string"
@@ -15899,7 +15766,7 @@
             }
           },
           "422": {
-            "description": "The request failed validation: `invalid_request`. `error.param` names the first invalid field and `error.message` gives its message; `error.fields` maps every invalid field, a nested one by its dotted path, to its first message.",
+            "description": "The request failed validation (`invalid_request`). `error.fields` names each invalid field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15930,7 +15797,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15973,7 +15840,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, `service_unavailable` (503) while the API is down for maintenance, or `input_too_large` (413) when the request body is larger than the server accepts.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -16010,21 +15877,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst doc = await client.knowledgeBase.createLink({\n    url: \"https://shop.uz/delivery\",\n    crawl_scope: \"page\",\n});\n\nconsole.log(doc.id, doc.status);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\ndoc = client.knowledge_base.create_link(url=\"https://shop.uz/delivery\", crawl_scope=\"page\")\n\nprint(doc.id, doc.status)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$doc = $client->knowledgeBase->createLink([\n    'url' => 'https://shop.uz/delivery',\n    'crawl_scope' => 'page',\n]);\n\necho $doc->id, ' ', $doc->status, PHP_EOL;"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       }
@@ -16055,10 +15912,11 @@
                   },
                   "folder_id": {
                     "type": [
-                      "integer",
+                      "string",
                       "null"
                     ],
-                    "description": "The folder it goes in. Leave it out for the top of the knowledge base."
+                    "description": "The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base.",
+                    "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
                   }
                 },
                 "required": [
@@ -16080,13 +15938,15 @@
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "string",
+                          "example": "doc_01JDJV0XRA8K4Q2W6M3T9Z5B7C"
                         },
                         "folder_id": {
                           "type": [
-                            "integer",
+                            "string",
                             "null"
-                          ]
+                          ],
+                          "example": "fld_01JDJV0Y4E2G6H8J0K3M5N7P9Q"
                         },
                         "name": {
                           "type": "string"
@@ -16181,7 +16041,8 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "type": "string"
+                                "type": "string",
+                                "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                               },
                               "name": {
                                 "type": "string"
@@ -16339,7 +16200,7 @@
             }
           },
           "422": {
-            "description": "The request failed validation: `invalid_request`. `error.param` names the first invalid field and `error.message` gives its message; `error.fields` maps every invalid field, a nested one by its dotted path, to its first message.",
+            "description": "The request failed validation (`invalid_request`). `error.fields` names each invalid field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16370,7 +16231,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16413,7 +16274,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, `service_unavailable` (503) while the API is down for maintenance, or `input_too_large` (413) when the request body is larger than the server accepts.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -16450,21 +16311,226 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\nimport {readFile} from \"node:fs/promises\";\n\nconst client = new NeuronAI();\n\nconst doc = await client.knowledgeBase.createFile({\n    name: \"Narxlar\",\n    file: {data: await readFile(\"prices.pdf\"), filename: \"prices.pdf\"},\n});\n\nconsole.log(doc.id, doc.status);"
+            "bearer": [
+              "agents:write"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge-base/usage": {
+      "get": {
+        "operationId": "retrieveKnowledgeBaseUsage",
+        "description": "How much of its room for documents your organization has used, in characters, and how much an agent can always have in its prompt.",
+        "summary": "Get knowledge base usage",
+        "tags": [
+          "Knowledge base"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "used": {
+                          "type": "integer",
+                          "description": "The characters your documents hold.",
+                          "example": 184200
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "description": "The characters your organization's documents may hold.",
+                          "example": 5000000
+                        },
+                        "always_limit": {
+                          "type": "integer",
+                          "description": "The characters of documents an agent can use with `always`, which are in its prompt on every turn.",
+                          "example": 8000
+                        }
+                      },
+                      "required": [
+                        "used",
+                        "limit",
+                        "always_limit"
+                      ]
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "request_id"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "How many of them are left this minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\ndoc = client.knowledge_base.create_file(name=\"Narxlar\", file=\"prices.pdf\")\n\nprint(doc.id, doc.status)"
+          "401": {
+            "description": "The API key is missing or not recognized (`invalid_api_key`), revoked (`api_key_revoked`), disabled (`api_key_disabled`) or expired (`api_key_expired`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
           },
+          "403": {
+            "description": "The key lacks the permission this endpoint needs (`insufficient_permissions`), the client IP is not in its allowlist (`ip_not_allowed`), or its owner may not do this, or is no longer in the key's organization (`forbidden`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "How many of them are left this minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "How many of them are left this minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Reset": {
+                "description": "When the rate limit lets requests through again, as a Unix time in seconds. Sent with a 429 for `rate_limit_exceeded`.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent with a 503 during maintenance, when a retry time was set.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "How many of them are left this minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
           {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$doc = $client->knowledgeBase->createFile(['name' => 'Narxlar', 'file' => 'prices.pdf']);\n\necho $doc->id, ' ', $doc->status, PHP_EOL;"
+            "bearer": [
+              "agents:read"
+            ]
           }
         ]
       }
@@ -16482,9 +16548,9 @@
             "name": "document",
             "in": "path",
             "required": true,
-            "description": "The document's id.",
+            "description": "The document, `doc_…`.",
             "schema": {
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -16626,7 +16692,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16669,7 +16735,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -16706,21 +16772,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\n// It's read again in the background.\nawait client.knowledgeBase.refresh(\"<document-id>\");"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\n# It's read again in the background.\nclient.knowledge_base.refresh(\"<document-id>\")"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n// It's read again in the background.\n$client->knowledgeBase->refresh('<document-id>');"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       }
@@ -16728,10 +16784,28 @@
     "/v1/tools": {
       "get": {
         "operationId": "listTools",
-        "description": "Your organization's tools.",
+        "description": "Your organization's tools, the newest first, a page at a time.",
         "summary": "List tools",
         "tags": [
           "Tools"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "How many, from 1 to 100 (50 by default).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "A page's `next_cursor`, to start from the page after it.",
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -16747,7 +16821,8 @@
                         "type": "object",
                         "properties": {
                           "id": {
-                            "type": "integer"
+                            "type": "string",
+                            "example": "tool_01JDJV1F3M7N2P8Q4R6S9T0V5W"
                           },
                           "kind": {
                             "type": "string"
@@ -16782,7 +16857,8 @@
                               "type": "object",
                               "properties": {
                                 "id": {
-                                  "type": "string"
+                                  "type": "string",
+                                  "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                                 },
                                 "name": {
                                   "type": "string"
@@ -16920,8 +16996,39 @@
               }
             }
           },
+          "422": {
+            "description": "A parameter is invalid (`invalid_request`): `error.param` names it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "How many of them are left this minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16964,7 +17071,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -17001,21 +17108,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nfor await (const tool of client.tools.list()) {\n    console.log(tool.id, tool.name);\n}"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\nfor tool in client.tools.list():\n    print(tool.id, tool.name)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\nforeach ($client->tools->list() as $tool) {\n    echo $tool->id, ' ', $tool->name, PHP_EOL;\n}"
+            "bearer": [
+              "agents:read"
+            ]
           }
         ]
       },
@@ -17090,7 +17187,8 @@
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "string",
+                          "example": "tool_01JDJV1F3M7N2P8Q4R6S9T0V5W"
                         },
                         "kind": {
                           "type": "string"
@@ -17123,7 +17221,8 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "type": "string"
+                                "type": "string",
+                                "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                               },
                               "name": {
                                 "type": "string"
@@ -17257,7 +17356,7 @@
             }
           },
           "422": {
-            "description": "The request failed validation: `invalid_request`. `error.param` names the first invalid field and `error.message` gives its message; `error.fields` maps every invalid field, a nested one by its dotted path, to its first message.",
+            "description": "The request failed validation (`invalid_request`). `error.fields` names each invalid field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17288,7 +17387,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17331,7 +17430,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, `service_unavailable` (503) while the API is down for maintenance, or `input_too_large` (413) when the request body is larger than the server accepts.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -17368,26 +17467,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "shell",
-            "label": "cURL",
-            "source": "curl -X POST \"https://my.neuronai.uz/api/v1/tools\" \\\n  -H \"Authorization: Bearer <your-api-key>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"kind\": \"webhook\",\n    \"name\": \"check_order\",\n    \"description\": \"Finds an order by its number.\",\n    \"config\": {\"method\": \"GET\", \"url\": \"https://api.shop.uz/orders\", \"timeout_s\": 20}\n  }'"
-          },
-          {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst tool = await client.tools.create({\n    kind: \"webhook\",\n    name: \"check_order\",\n    description: \"Finds an order by its number.\",\n    config: {\n        method: \"GET\",\n        url: \"https://api.shop.uz/orders\",\n        parameters: {\n            query: [\n                {name: \"number\", source: \"model\", type: \"string\", required: true, description: \"The order's number.\"},\n            ],\n        },\n        timeout_s: 20,\n    },\n});\n\nconsole.log(tool.id, tool.name);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\ntool = client.tools.create(\n    kind=\"webhook\",\n    name=\"check_order\",\n    description=\"Finds an order by its number.\",\n    config={\n        \"method\": \"GET\",\n        \"url\": \"https://api.shop.uz/orders\",\n        \"parameters\": {\n            \"query\": [\n                {\"name\": \"number\", \"source\": \"model\", \"type\": \"string\", \"required\": True, \"description\": \"The order's number.\"},\n            ],\n        },\n        \"timeout_s\": 20,\n    },\n)\n\nprint(tool.id, tool.name)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$tool = $client->tools->create([\n    'kind' => 'webhook',\n    'name' => 'check_order',\n    'description' => 'Finds an order by its number.',\n    'config' => [\n        'method' => 'GET',\n        'url' => 'https://api.shop.uz/orders',\n        'parameters' => [\n            'query' => [\n                ['name' => 'number', 'source' => 'model', 'type' => 'string', 'required' => true, 'description' => 'The order\\'s number.'],\n            ],\n        ],\n        'timeout_s' => 20,\n    ],\n]);\n\necho $tool->id, ' ', $tool->name, PHP_EOL;"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       }
@@ -17405,9 +17489,9 @@
             "name": "tool",
             "in": "path",
             "required": true,
-            "description": "The tool's id.",
+            "description": "The tool, `tool_…`.",
             "schema": {
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -17423,7 +17507,8 @@
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "string",
+                          "example": "tool_01JDJV1F3M7N2P8Q4R6S9T0V5W"
                         },
                         "kind": {
                           "type": "string"
@@ -17456,7 +17541,8 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "type": "string"
+                                "type": "string",
+                                "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                               },
                               "name": {
                                 "type": "string"
@@ -17621,7 +17707,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17664,7 +17750,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -17701,21 +17787,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst tool = await client.tools.retrieve(\"<tool-id>\");\n\nconsole.log(tool.name, tool.target);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\ntool = client.tools.retrieve(\"<tool-id>\")\n\nprint(tool.name, tool.target)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$tool = $client->tools->retrieve('<tool-id>');\n\necho $tool->name, ' ', $tool->target, PHP_EOL;"
+            "bearer": [
+              "agents:read"
+            ]
           }
         ]
       },
@@ -17731,9 +17807,9 @@
             "name": "tool",
             "in": "path",
             "required": true,
-            "description": "The tool's id.",
+            "description": "The tool, `tool_…`.",
             "schema": {
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -17801,7 +17877,8 @@
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "string",
+                          "example": "tool_01JDJV1F3M7N2P8Q4R6S9T0V5W"
                         },
                         "kind": {
                           "type": "string"
@@ -17834,7 +17911,8 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "type": "string"
+                                "type": "string",
+                                "example": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J"
                               },
                               "name": {
                                 "type": "string"
@@ -17999,7 +18077,7 @@
             }
           },
           "422": {
-            "description": "The request failed validation: `invalid_request`. `error.param` names the first invalid field and `error.message` gives its message; `error.fields` maps every invalid field, a nested one by its dotted path, to its first message.",
+            "description": "The request failed validation (`invalid_request`). `error.fields` names each invalid field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18030,7 +18108,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18073,7 +18151,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, `service_unavailable` (503) while the API is down for maintenance, or `input_too_large` (413) when the request body is larger than the server accepts.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -18110,21 +18188,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst tool = await client.tools.update(\"<tool-id>\", {\n    kind: \"webhook\",\n    name: \"check_order\",\n    description: \"Finds an order by its number.\",\n    config: {\n        method: \"GET\",\n        url: \"https://api.shop.uz/orders\",\n        parameters: {\n            query: [\n                {name: \"number\", source: \"model\", type: \"string\", required: true, description: \"The order's number.\"},\n            ],\n        },\n        timeout_s: 20,\n    },\n});\n\nconsole.log(tool.name, tool.target);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\ntool = client.tools.update(\n    \"<tool-id>\",\n    kind=\"webhook\",\n    name=\"check_order\",\n    description=\"Finds an order by its number.\",\n    config={\n        \"method\": \"GET\",\n        \"url\": \"https://api.shop.uz/orders\",\n        \"parameters\": {\n            \"query\": [\n                {\"name\": \"number\", \"source\": \"model\", \"type\": \"string\", \"required\": True, \"description\": \"The order's number.\"},\n            ],\n        },\n        \"timeout_s\": 20,\n    },\n)\n\nprint(tool.name, tool.target)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$tool = $client->tools->update('<tool-id>', [\n    'kind' => 'webhook',\n    'name' => 'check_order',\n    'description' => 'Finds an order by its number.',\n    'config' => [\n        'method' => 'GET',\n        'url' => 'https://api.shop.uz/orders',\n        'parameters' => [\n            'query' => [\n                ['name' => 'number', 'source' => 'model', 'type' => 'string', 'required' => true, 'description' => 'The order\\'s number.'],\n            ],\n        ],\n        'timeout_s' => 20,\n    ],\n]);\n\necho $tool->name, ' ', $tool->target, PHP_EOL;"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       },
@@ -18140,9 +18208,9 @@
             "name": "tool",
             "in": "path",
             "required": true,
-            "description": "The tool's id.",
+            "description": "The tool, `tool_…`.",
             "schema": {
-              "type": "integer"
+              "type": "string"
             }
           },
           {
@@ -18292,7 +18360,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18335,7 +18403,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -18372,21 +18440,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\n// detach takes it off the agents that use it first.\nawait client.tools.delete(\"<tool-id>\", {detach: true});"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\n# detach takes it off the agents that use it first.\nclient.tools.delete(\"<tool-id>\", detach=True)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n// detach takes it off the agents that use it first.\n$client->tools->delete('<tool-id>', ['detach' => true]);"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       }
@@ -18394,10 +18452,28 @@
     "/v1/webhooks": {
       "get": {
         "operationId": "listWebhookEndpoints",
-        "description": "Your organization's endpoints. A signing secret never appears here.",
+        "description": "Your organization's endpoints, a page at a time. A signing secret never appears here.",
         "summary": "List webhook endpoints",
         "tags": [
           "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "How many, from 1 to 100 (50 by default).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "A page's `next_cursor`, to start from the page after it.",
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -18413,7 +18489,8 @@
                         "type": "object",
                         "properties": {
                           "id": {
-                            "type": "string"
+                            "type": "string",
+                            "example": "whe_01JDJV2C5D7E9F1G3H6J8K0M2N"
                           },
                           "url": {
                             "type": "string"
@@ -18568,8 +18645,39 @@
               }
             }
           },
+          "422": {
+            "description": "A parameter is invalid (`invalid_request`): `error.param` names it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifies this request. A JSON body carries it as `request_id` too; quote it to support.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "The requests a minute the rate limit on this endpoint allows. Sent once the limit has counted the request, so not when the key itself is refused.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "How many of them are left this minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18612,7 +18720,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -18649,21 +18757,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nfor await (const endpoint of client.webhooks.list()) {\n    console.log(endpoint.id, endpoint.url, endpoint.status);\n}"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\nfor endpoint in client.webhooks.list():\n    print(endpoint.id, endpoint.url, endpoint.status)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\nforeach ($client->webhooks->list() as $endpoint) {\n    echo $endpoint->id, ' ', $endpoint->url, ' ', $endpoint->status, PHP_EOL;\n}"
+            "bearer": [
+              "agents:read"
+            ]
           }
         ]
       },
@@ -18724,7 +18822,8 @@
                           "type": "object",
                           "properties": {
                             "id": {
-                              "type": "string"
+                              "type": "string",
+                              "example": "whe_01JDJV2C5D7E9F1G3H6J8K0M2N"
                             },
                             "url": {
                               "type": "string"
@@ -18881,7 +18980,7 @@
             }
           },
           "422": {
-            "description": "The request failed validation: `invalid_request`. `error.param` names the first invalid field and `error.message` gives its message; `error.fields` maps every invalid field, a nested one by its dotted path, to its first message.",
+            "description": "The request failed validation (`invalid_request`). `error.fields` names each invalid field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18912,7 +19011,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18955,7 +19054,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, `service_unavailable` (503) while the API is down for maintenance, or `input_too_large` (413) when the request body is larger than the server accepts.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -18992,26 +19091,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "shell",
-            "label": "cURL",
-            "source": "# The answer's secret signs every event, and you only see it now.\ncurl -X POST \"https://my.neuronai.uz/api/v1/webhooks\" \\\n  -H \"Authorization: Bearer <your-api-key>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://shop.uz/hooks/neuronai\", \"events\": [\"conversation.message.created\", \"conversation.ended\"]}'"
-          },
-          {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\n// The secret signs every event, and you only see it now.\nconst created = await client.webhooks.create({\n    url: \"https://shop.uz/hooks/neuronai\",\n    events: [\"conversation.message.created\", \"conversation.ended\"],\n});\n\nconsole.log(created.endpoint.id, created.secret);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\n# The secret signs every event, and you only see it now.\ncreated = client.webhooks.create(\n    url=\"https://shop.uz/hooks/neuronai\",\n    events=[\"conversation.message.created\", \"conversation.ended\"],\n)\n\nprint(created.endpoint.id, created.secret)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n// The secret signs every event, and you only see it now.\n$created = $client->webhooks->create([\n    'url' => 'https://shop.uz/hooks/neuronai',\n    'events' => ['conversation.message.created', 'conversation.ended'],\n]);\n\necho $created->endpoint->id, ' ', $created->secret, PHP_EOL;"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       }
@@ -19047,7 +19131,8 @@
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "string"
+                          "type": "string",
+                          "example": "whe_01JDJV2C5D7E9F1G3H6J8K0M2N"
                         },
                         "url": {
                           "type": "string"
@@ -19226,7 +19311,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19269,7 +19354,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -19306,21 +19391,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst endpoint = await client.webhooks.retrieve(\"<endpoint-id>\");\n\nconsole.log(endpoint.url, endpoint.status);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\nendpoint = client.webhooks.retrieve(\"<endpoint-id>\")\n\nprint(endpoint.url, endpoint.status)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$endpoint = $client->webhooks->retrieve('<endpoint-id>');\n\necho $endpoint->url, ' ', $endpoint->status, PHP_EOL;"
+            "bearer": [
+              "agents:read"
+            ]
           }
         ]
       },
@@ -19387,7 +19462,8 @@
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "string"
+                          "type": "string",
+                          "example": "whe_01JDJV2C5D7E9F1G3H6J8K0M2N"
                         },
                         "url": {
                           "type": "string"
@@ -19566,7 +19642,7 @@
             }
           },
           "422": {
-            "description": "The request failed validation: `invalid_request`. `error.param` names the first invalid field and `error.message` gives its message; `error.fields` maps every invalid field, a nested one by its dotted path, to its first message.",
+            "description": "The request failed validation (`invalid_request`). `error.fields` names each invalid field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19597,7 +19673,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19640,7 +19716,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, `service_unavailable` (503) while the API is down for maintenance, or `input_too_large` (413) when the request body is larger than the server accepts.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -19677,21 +19753,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nconst endpoint = await client.webhooks.update(\"<endpoint-id>\", {enabled: false});\n\nconsole.log(endpoint.url, endpoint.status);"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\nendpoint = client.webhooks.update(\"<endpoint-id>\", enabled=False)\n\nprint(endpoint.url, endpoint.status)"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$endpoint = $client->webhooks->update('<endpoint-id>', ['enabled' => false]);\n\necho $endpoint->url, ' ', $endpoint->status, PHP_EOL;"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       },
@@ -19820,7 +19886,7 @@
             }
           },
           "429": {
-            "description": "Too many requests: the per-minute rate limit is used up (`rate_limit_exceeded`). Wait `Retry-After` seconds, then retry.",
+            "description": "The rate limit was reached (`rate_limit_exceeded`). Retry after `Retry-After` seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19863,7 +19929,7 @@
             }
           },
           "default": {
-            "description": "Any other error, in the same envelope. For example `server_error` (500) when something fails unexpectedly, or `service_unavailable` (503) while the API is down for maintenance.",
+            "description": "Any other error, in the same shape, such as `server_error` (500) or `service_unavailable` (503).",
             "content": {
               "application/json": {
                 "schema": {
@@ -19900,21 +19966,11 @@
             }
           }
         },
-        "x-codeSamples": [
+        "security": [
           {
-            "lang": "typescript",
-            "label": "TypeScript SDK",
-            "source": "import {NeuronAI} from \"@naiuz/sdk\";\n\nconst client = new NeuronAI();\n\nawait client.webhooks.delete(\"<endpoint-id>\");"
-          },
-          {
-            "lang": "python",
-            "label": "Python SDK",
-            "source": "from naiuz import NeuronAI\n\nclient = NeuronAI()\n\nclient.webhooks.delete(\"<endpoint-id>\")"
-          },
-          {
-            "lang": "php",
-            "label": "PHP SDK",
-            "source": "$client = new \\Naiuz\\NeuronAI();\n\n$client->webhooks->delete('<endpoint-id>');"
+            "bearer": [
+              "agents:write"
+            ]
           }
         ]
       }

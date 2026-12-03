@@ -3,7 +3,7 @@
   "operationId": "updateFolder",
   "call": {
     "path_params": {
-      "folder": "8"
+      "folder": "fld_01JDJV00000000000000000008"
     },
     "params": {
       "parent_id": null
@@ -11,7 +11,7 @@
   },
   "request": {
     "method": "PUT",
-    "path": "/knowledge-base/folders/8",
+    "path": "/knowledge-base/folders/fld_01JDJV00000000000000000008",
     "headers": {
       "authorization": "Bearer nai_test_fixture_key",
       "content-type": "application/json"
@@ -31,12 +31,12 @@
     "body": {
       "json": {
         "data": {
-          "id": 8,
+          "id": "fld_01JDJV00000000000000000008",
           "name": "Eski narxlar",
           "parent_id": null,
           "path": [
             {
-              "id": 8,
+              "id": "fld_01JDJV00000000000000000008",
               "name": "Eski narxlar"
             }
           ],
@@ -52,12 +52,12 @@
   },
   "result": {
     "data": {
-      "id": 8,
+      "id": "fld_01JDJV00000000000000000008",
       "name": "Eski narxlar",
       "parent_id": null,
       "path": [
         {
-          "id": 8,
+          "id": "fld_01JDJV00000000000000000008",
           "name": "Eski narxlar"
         }
       ],

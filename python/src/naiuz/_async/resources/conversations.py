@@ -66,7 +66,7 @@ class AsyncConversationMessages(AsyncAPIResource):
         self,
         conversation: str,
         *,
-        after: str | int | None = None,
+        after: str | None = None,
         limit: int | None = None,
         cursor: str | None = None,
         timeout: float | None = None,
@@ -78,7 +78,7 @@ class AsyncConversationMessages(AsyncAPIResource):
         Use it to catch up on anything a webhook missed.
 
         Args:
-            after: The message to read on from.
+            after: The message to read on from, `msg_…`.
             limit: How many, from 1 to 100 (50 when left out).
             cursor: A page's `next_cursor`, to start from the page after it.
         """

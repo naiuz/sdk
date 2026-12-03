@@ -18,7 +18,7 @@ use Naiuz\Types\SentConversationMessage;
  * What's said in a conversation.
  *
  * @phpstan-type CreateConversationMessageRequest array{client_message_id: string, text: string}
- * @phpstan-type ListConversationMessagesParams array{after?: string|int|null, limit?: int|null, cursor?: string|null}
+ * @phpstan-type ListConversationMessagesParams array{after?: string|null, limit?: int|null, cursor?: string|null}
  * @phpstan-import-type CallOptions from RequestOptions
  */
 readonly class ConversationMessages
@@ -49,7 +49,7 @@ readonly class ConversationMessages
      * What's been said, oldest first, from wherever you got to. Use it to catch up on anything a webhook missed.
      *
      * @param ListConversationMessagesParams $query
-     *     - after: The message to read on from.
+     *     - after: The message to read on from, `msg_…`.
      *     - limit: How many, from 1 to 100 (50 when left out).
      *     - cursor: A page's `next_cursor`, to start from the page after it.
      * @param CallOptions $options

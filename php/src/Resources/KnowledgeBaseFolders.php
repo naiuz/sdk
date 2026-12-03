@@ -10,19 +10,21 @@ use Naiuz\Core\Params;
 use Naiuz\Core\Readers;
 use Naiuz\Core\RequestOptions;
 use Naiuz\Core\RetryClass;
+use Naiuz\Page;
 use Naiuz\Types\KnowledgeFolder;
-use Naiuz\Types\KnowledgeFolders;
 
 /**
  * The folders the knowledge base's documents sit in.
  *
- * @phpstan-type CreateFolderRequest array{name: string, parent_id?: int|null}
- * @phpstan-type UpdateFolderRequest array{name?: string, parent_id?: int|null}
+ * @phpstan-type ListFoldersParams array{limit?: int|null, cursor?: string|null}
+ * @phpstan-type CreateFolderRequest array{name: string, parent_id?: string|null}
+ * @phpstan-type UpdateFolderRequest array{name?: string, parent_id?: string|null}
  * @phpstan-type DeleteFolderParams array{detach?: bool|null}
  * @phpstan-import-type CallOptions from RequestOptions
  */
 readonly class KnowledgeBaseFolders
 {
+    private const LIST_FOLDERS_PARAMS = ['limit', 'cursor'];
     private const CREATE_FOLDER_REQUEST = ['name', 'parent_id'];
     private const UPDATE_FOLDER_REQUEST = ['name', 'parent_id'];
     private const DELETE_FOLDER_PARAMS = ['detach'];
@@ -31,15 +33,21 @@ readonly class KnowledgeBaseFolders
     public function __construct(private HttpClient $http) {}
 
     /**
-     * Every folder your organization has, by name. A folder with no `parent_id` sits at the top; `path` runs from the top down to the folder itself.
+     * Your organization's folders, the newest first. A folder with no `parent_id` sits at the top; `path` runs from the top down to the folder itself. Loop over the result for every folder, each page fetched when the loop reaches it.
      *
+     * @param ListFoldersParams $query
+     *     - limit: How many, from 1 to 100 (50 when left out).
+     *     - cursor: A page's `next_cursor`, to start from the page after it.
      * @param CallOptions $options
+     *
+     * @return Page<KnowledgeFolder>
      */
-    public function list(array $options = []): KnowledgeFolders
+    public function list(array $query = [], array $options = []): Page
     {
-        $request = new APIRequest('GET', '/knowledge-base/folders', RetryClass::Safe, options: RequestOptions::from($options));
+        $query = Params::check('knowledgeBase->folders->list', $query, self::LIST_FOLDERS_PARAMS);
+        $request = new APIRequest('GET', '/knowledge-base/folders', RetryClass::Safe, query: $query, options: RequestOptions::from($options));
 
-        return $this->http->request($request, Readers::envelope(KnowledgeFolders::from(...)));
+        return Page::fetch($this->http, $request, KnowledgeFolder::from(...));
     }
 
     /**
@@ -47,9 +55,9 @@ readonly class KnowledgeBaseFolders
      *
      * @param CallOptions $options
      */
-    public function retrieve(int|string $folder, array $options = []): KnowledgeFolder
+    public function retrieve(string $folder, array $options = []): KnowledgeFolder
     {
-        $request = new APIRequest('GET', '/knowledge-base/folders/{folder}', RetryClass::Safe, ['folder' => (string) $folder], options: RequestOptions::from($options));
+        $request = new APIRequest('GET', '/knowledge-base/folders/{folder}', RetryClass::Safe, ['folder' => $folder], options: RequestOptions::from($options));
 
         return $this->http->request($request, Readers::envelope(KnowledgeFolder::from(...)));
     }
@@ -59,7 +67,7 @@ readonly class KnowledgeBaseFolders
      *
      * @param CreateFolderRequest $params
      *     - name: The folder's name, up to 255 characters.
-     *     - parent_id: The folder it goes in. Leave it out, or send null, for the top.
+     *     - parent_id: The folder it goes in, `fld_…`. Leave it out, or send null, for the top.
      * @param CallOptions $options
      */
     public function create(array $params, array $options = []): KnowledgeFolder
@@ -75,13 +83,13 @@ readonly class KnowledgeBaseFolders
      *
      * @param UpdateFolderRequest $params
      *     - name: The folder's name, up to 255 characters.
-     *     - parent_id: The folder it moves into, or null for the top. Leave it out to keep it where it is.
+     *     - parent_id: The folder it moves into, `fld_…`, or null for the top. Leave it out to keep it where it is.
      * @param CallOptions $options
      */
-    public function update(int|string $folder, array $params = [], array $options = []): KnowledgeFolder
+    public function update(string $folder, array $params = [], array $options = []): KnowledgeFolder
     {
         $body = Params::check('knowledgeBase->folders->update', $params, self::UPDATE_FOLDER_REQUEST);
-        $request = new APIRequest('PUT', '/knowledge-base/folders/{folder}', RetryClass::Safe, ['folder' => (string) $folder], body: $body, options: RequestOptions::from($options));
+        $request = new APIRequest('PUT', '/knowledge-base/folders/{folder}', RetryClass::Safe, ['folder' => $folder], body: $body, options: RequestOptions::from($options));
 
         return $this->http->request($request, Readers::envelope(KnowledgeFolder::from(...)));
     }
@@ -93,10 +101,10 @@ readonly class KnowledgeBaseFolders
      *     - detach: Take the folder and its documents off the agents that use them. Without this, one in use raises a conflict naming them.
      * @param CallOptions $options
      */
-    public function delete(int|string $folder, array $query = [], array $options = []): void
+    public function delete(string $folder, array $query = [], array $options = []): void
     {
         $query = Params::check('knowledgeBase->folders->delete', $query, self::DELETE_FOLDER_PARAMS);
-        $request = new APIRequest('DELETE', '/knowledge-base/folders/{folder}', RetryClass::Safe, ['folder' => (string) $folder], query: $query, options: RequestOptions::from($options));
+        $request = new APIRequest('DELETE', '/knowledge-base/folders/{folder}', RetryClass::Safe, ['folder' => $folder], query: $query, options: RequestOptions::from($options));
 
         $this->http->request($request, Readers::nothing());
     }

@@ -7,13 +7,15 @@ namespace Naiuz\Resources;
 use Naiuz\Core\HttpClient;
 use Naiuz\Core\Raw;
 use Naiuz\Core\RequestOptions;
+use Naiuz\Page;
 use Naiuz\RawResponse;
 use Naiuz\Types\KnowledgeDocument;
-use Naiuz\Types\KnowledgeDocuments;
+use Naiuz\Types\KnowledgeUsage;
 
 /**
  * The documents agents answer from: these methods, each returning a RawResponse: the result with its answer's status and headers.
  *
+ * @phpstan-import-type ListDocumentsParams from KnowledgeBase
  * @phpstan-import-type CreateTextDocumentRequest from KnowledgeBase
  * @phpstan-import-type CreateQaDocumentRequest from KnowledgeBase
  * @phpstan-import-type CreateLinkDocumentRequest from KnowledgeBase
@@ -34,13 +36,24 @@ readonly class KnowledgeBaseWithRawResponse
     }
 
     /**
+     * @param ListDocumentsParams $query
      * @param CallOptions $options
      *
-     * @return RawResponse<KnowledgeDocuments>
+     * @return RawResponse<Page<KnowledgeDocument>>
      */
-    public function list(array $options = []): RawResponse
+    public function list(array $query = [], array $options = []): RawResponse
     {
-        return Raw::capture($this->http, static fn(HttpClient $http): KnowledgeDocuments => (new KnowledgeBase($http))->list($options));
+        return Raw::capture($this->http, static fn(HttpClient $http): Page => (new KnowledgeBase($http))->list($query, $options));
+    }
+
+    /**
+     * @param CallOptions $options
+     *
+     * @return RawResponse<KnowledgeUsage>
+     */
+    public function usage(array $options = []): RawResponse
+    {
+        return Raw::capture($this->http, static fn(HttpClient $http): KnowledgeUsage => (new KnowledgeBase($http))->usage($options));
     }
 
     /**
@@ -48,7 +61,7 @@ readonly class KnowledgeBaseWithRawResponse
      *
      * @return RawResponse<KnowledgeDocument>
      */
-    public function retrieve(int|string $document, array $options = []): RawResponse
+    public function retrieve(string $document, array $options = []): RawResponse
     {
         return Raw::capture($this->http, static fn(HttpClient $http): KnowledgeDocument => (new KnowledgeBase($http))->retrieve($document, $options));
     }
@@ -103,7 +116,7 @@ readonly class KnowledgeBaseWithRawResponse
      *
      * @return RawResponse<KnowledgeDocument>
      */
-    public function update(int|string $document, array $params = [], array $options = []): RawResponse
+    public function update(string $document, array $params = [], array $options = []): RawResponse
     {
         return Raw::capture($this->http, static fn(HttpClient $http): KnowledgeDocument => (new KnowledgeBase($http))->update($document, $params, $options));
     }
@@ -113,7 +126,7 @@ readonly class KnowledgeBaseWithRawResponse
      *
      * @return RawResponse<null>
      */
-    public function refresh(int|string $document, array $options = []): RawResponse
+    public function refresh(string $document, array $options = []): RawResponse
     {
         return Raw::capture($this->http, static function (HttpClient $http) use ($document, $options): null {
             (new KnowledgeBase($http))->refresh($document, $options);
@@ -128,7 +141,7 @@ readonly class KnowledgeBaseWithRawResponse
      *
      * @return RawResponse<null>
      */
-    public function delete(int|string $document, array $query = [], array $options = []): RawResponse
+    public function delete(string $document, array $query = [], array $options = []): RawResponse
     {
         return Raw::capture($this->http, static function (HttpClient $http) use ($document, $query, $options): null {
             (new KnowledgeBase($http))->delete($document, $query, $options);

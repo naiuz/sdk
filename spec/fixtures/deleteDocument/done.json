@@ -3,7 +3,7 @@
   "operationId": "deleteDocument",
   "call": {
     "path_params": {
-      "document": "31"
+      "document": "doc_01JDJV0000000000000000000Z"
     },
     "params": {
       "detach": true
@@ -11,7 +11,7 @@
   },
   "request": {
     "method": "DELETE",
-    "path": "/knowledge-base/31",
+    "path": "/knowledge-base/doc_01JDJV0000000000000000000Z",
     "query": {
       "detach": "true"
     },

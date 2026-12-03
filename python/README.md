@@ -83,7 +83,7 @@ client = NeuronAI(
 | `client.agents` | `list`, `retrieve`, `create`, `update`, `publish`, `signed_url` |
 | `client.conversations` | `list`, `retrieve`, `transcript`, `audio`, `create` |
 | `client.conversations.messages` | `create`, `list` |
-| `client.knowledge_base` | `list`, `retrieve`, `create_text`, `create_qa`, `create_link`, `create_file`, `update`, `refresh`, `delete` |
+| `client.knowledge_base` | `list`, `usage`, `retrieve`, `create_text`, `create_qa`, `create_link`, `create_file`, `update`, `refresh`, `delete` |
 | `client.knowledge_base.folders` | `list`, `retrieve`, `create`, `update`, `delete` |
 | `client.tools` | `list`, `retrieve`, `create`, `update`, `delete` |
 | `client.webhooks` | `list`, `retrieve`, `create`, `update`, `delete`, `verify` |
@@ -251,7 +251,7 @@ if event.type == "conversation.message.created":
 
 ## Lists and pages
 
-`voices.list` and `api_keys.list` return a `Page`: its `data`, its `next_cursor`, `has_next_page()` and `next_page()`. Loop over it to walk every item, fetching the pages as it goes:
+Every `list` method, from `voices.list` and `api_keys.list` to `knowledge_base.list` and `tools.list`, returns a `Page`: its `data`, its `next_cursor`, `has_next_page()` and `next_page()`. Loop over it to walk every item, fetching the pages as it goes:
 
 ```python
 for voice in client.voices.list(type="custom", limit=50):

@@ -29,16 +29,26 @@ class AsyncWebhooks(AsyncAPIResource):
     def list(
         self,
         *,
+        limit: int | None = None,
+        cursor: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
         extra_headers: Mapping[str, str] | None = None,
     ) -> AsyncPaginator[WebhookEndpoint]:
-        """Your organization's endpoints.
+        """Your organization's endpoints, a page at a time.
 
-        A signing secret never appears here.
+        A signing secret never appears here. Loop over the result for every endpoint, each page fetched when the loop
+        reaches it.
+
+        Args:
+            limit: How many, from 1 to 100 (50 when left out).
+            cursor: A page's `next_cursor`, to start from the page after it.
         """
         options = RequestOptions(timeout=timeout, max_retries=max_retries, extra_headers=extra_headers)
-        return paginate(self._http, APIRequest("GET", "/webhooks", "safe", options=options), WebhookEndpoint)
+        query = {"limit": limit, "cursor": cursor}
+        return paginate(
+            self._http, APIRequest("GET", "/webhooks", "safe", query=query, options=options), WebhookEndpoint
+        )
 
     async def retrieve(
         self,

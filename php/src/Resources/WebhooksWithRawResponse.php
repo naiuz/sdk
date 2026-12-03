@@ -15,6 +15,7 @@ use Naiuz\Types\WebhookEndpoint;
 /**
  * The addresses that hear of what agents and operators say: these methods, each returning a RawResponse: the result with its answer's status and headers.
  *
+ * @phpstan-import-type ListWebhookEndpointsParams from Webhooks
  * @phpstan-import-type CreateWebhookEndpointRequest from Webhooks
  * @phpstan-import-type UpdateWebhookEndpointRequest from Webhooks
  * @phpstan-import-type CallOptions from RequestOptions
@@ -25,13 +26,14 @@ readonly class WebhooksWithRawResponse
     public function __construct(private HttpClient $http) {}
 
     /**
+     * @param ListWebhookEndpointsParams $query
      * @param CallOptions $options
      *
      * @return RawResponse<Page<WebhookEndpoint>>
      */
-    public function list(array $options = []): RawResponse
+    public function list(array $query = [], array $options = []): RawResponse
     {
-        return Raw::capture($this->http, static fn(HttpClient $http): Page => (new Webhooks($http))->list($options));
+        return Raw::capture($this->http, static fn(HttpClient $http): Page => (new Webhooks($http))->list($query, $options));
     }
 
     /**

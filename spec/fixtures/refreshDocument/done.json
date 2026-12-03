@@ -3,12 +3,12 @@
   "operationId": "refreshDocument",
   "call": {
     "path_params": {
-      "document": "31"
+      "document": "doc_01JDJV0000000000000000000Z"
     }
   },
   "request": {
     "method": "POST",
-    "path": "/knowledge-base/31/refresh",
+    "path": "/knowledge-base/doc_01JDJV0000000000000000000Z/refresh",
     "headers": {
       "authorization": "Bearer nai_test_fixture_key"
     },

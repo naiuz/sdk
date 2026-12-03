@@ -12,7 +12,7 @@ use Naiuz\Core\Fields;
 final readonly class Tool extends ApiObject
 {
     /**
-     * @param int $id The tool's id.
+     * @param string $id The tool's id, `tool_…`.
      * @param string $kind `webhook` or `client`, or a kind the platform manages.
      * @param string $name Its name.
      * @param string $description What it does and when to use it.
@@ -28,7 +28,7 @@ final readonly class Tool extends ApiObject
      */
     private function __construct(
         \stdClass $sent,
-        public int $id,
+        public string $id,
         public string $kind,
         public string $name,
         public string $description,
@@ -55,7 +55,7 @@ final readonly class Tool extends ApiObject
 
         return new self(
             $fields->object(),
-            $fields->int('id'),
+            $fields->string('id'),
             $fields->string('kind'),
             $fields->string('name'),
             $fields->string('description'),

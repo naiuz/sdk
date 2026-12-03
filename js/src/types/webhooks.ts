@@ -65,3 +65,11 @@ export interface UpdateWebhookEndpointRequest {
     /** On or off. Turning it on sends what was waiting. */
     enabled?: boolean;
 }
+
+/** What `webhooks.list` takes. */
+export interface ListWebhookEndpointsParams {
+    /** How many, from 1 to 100 (50 when left out). */
+    limit?: number | null;
+    /** A page's `next_cursor`, to start from the page after it. */
+    cursor?: string | null;
+}

@@ -1,0 +1,38 @@
+{
+  "description": "How much of its room for documents your organization has used, in characters, and how much an agent can always have in its prompt.",
+  "operationId": "retrieveKnowledgeBaseUsage",
+  "call": {},
+  "request": {
+    "method": "GET",
+    "path": "/knowledge-base/usage",
+    "headers": {
+      "authorization": "Bearer nai_test_fixture_key"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "00000000-0000-4000-8000-000000000142"
+    },
+    "body": {
+      "json": {
+        "data": {
+          "used": 184200,
+          "limit": 5000000,
+          "always_limit": 8000
+        },
+        "request_id": "00000000-0000-4000-8000-000000000142"
+      }
+    }
+  },
+  "result": {
+    "data": {
+      "used": 184200,
+      "limit": 5000000,
+      "always_limit": 8000
+    },
+    "request_id": "00000000-0000-4000-8000-000000000142"
+  }
+}

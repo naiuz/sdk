@@ -1,7 +1,8 @@
 import type {APIPromise} from "../core/api-promise";
 import type {HttpClient, RequestOptions} from "../core/http";
+import {requestPage, type PagePromise} from "../core/pagination";
 import {readEnvelope, readNoContent, type WithRequestId} from "../core/parse";
-import type {CreateFileDocumentRequest, CreateFolderRequest, CreateLinkDocumentRequest, CreateQaDocumentRequest, CreateTextDocumentRequest, DeleteDocumentParams, DeleteFolderParams, KnowledgeDocument, KnowledgeDocuments, KnowledgeFolder, KnowledgeFolders, UpdateDocumentRequest, UpdateFolderRequest} from "../types/knowledge-base";
+import type {CreateFileDocumentRequest, CreateFolderRequest, CreateLinkDocumentRequest, CreateQaDocumentRequest, CreateTextDocumentRequest, DeleteDocumentParams, DeleteFolderParams, KnowledgeDocument, KnowledgeFolder, KnowledgeUsage, ListDocumentsParams, ListFoldersParams, UpdateDocumentRequest, UpdateFolderRequest} from "../types/knowledge-base";
 
 /** The folders the knowledge base's documents sit in. */
 export class KnowledgeBaseFolders {
@@ -11,14 +12,14 @@ export class KnowledgeBaseFolders {
         this.#http = http;
     }
 
-    /** Every folder your organization has, by name. A folder with no `parent_id` sits at the top; `path` runs from the top down to the folder itself. */
-    list(options?: RequestOptions): APIPromise<WithRequestId<KnowledgeFolders>> {
-        return this.#http.request({method: "GET", path: "/knowledge-base/folders", retry: "safe", options}, readEnvelope<KnowledgeFolders>);
+    /** Your organization's folders, the newest first, a page at a time. A folder with no `parent_id` sits at the top; `path` runs from the top down to the folder itself. */
+    list(params: ListFoldersParams = {}, options?: RequestOptions): PagePromise<KnowledgeFolder> {
+        return requestPage<KnowledgeFolder>(this.#http, {method: "GET", path: "/knowledge-base/folders", query: {...params}, retry: "safe", options});
     }
 
     /** One folder: where it sits, how many documents and folders it holds itself, and the agents that search it. */
-    retrieve(folder: string | number, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeFolder>> {
-        return this.#http.request({method: "GET", path: "/knowledge-base/folders/{folder}", pathParams: {folder: String(folder)}, retry: "safe", options}, readEnvelope<KnowledgeFolder>);
+    retrieve(folder: string, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeFolder>> {
+        return this.#http.request({method: "GET", path: "/knowledge-base/folders/{folder}", pathParams: {folder}, retry: "safe", options}, readEnvelope<KnowledgeFolder>);
     }
 
     /** Adds a folder at the top of the knowledge base, or inside another. Two folders in one place can't share a name, whatever its case, and folders sit up to 10 deep. */
@@ -27,13 +28,13 @@ export class KnowledgeBaseFolders {
     }
 
     /** Renames a folder, or moves it with everything in it: into another folder, or to the top with `parent_id` null. Leaving `parent_id` out keeps it where it is. A folder can't move into itself or a folder inside it. */
-    update(folder: string | number, params: UpdateFolderRequest = {}, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeFolder>> {
-        return this.#http.request({method: "PUT", path: "/knowledge-base/folders/{folder}", pathParams: {folder: String(folder)}, body: params, retry: "safe", options}, readEnvelope<KnowledgeFolder>);
+    update(folder: string, params: UpdateFolderRequest = {}, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeFolder>> {
+        return this.#http.request({method: "PUT", path: "/knowledge-base/folders/{folder}", pathParams: {folder}, body: params, retry: "safe", options}, readEnvelope<KnowledgeFolder>);
     }
 
     /** Deletes a folder with every document and folder in it. One that agents search, or whose documents they use, raises a conflict naming them, unless `detach` takes it all off them. */
-    delete(folder: string | number, params: DeleteFolderParams = {}, options?: RequestOptions): APIPromise<void> {
-        return this.#http.request({method: "DELETE", path: "/knowledge-base/folders/{folder}", pathParams: {folder: String(folder)}, query: {...params}, retry: "safe", options}, readNoContent);
+    delete(folder: string, params: DeleteFolderParams = {}, options?: RequestOptions): APIPromise<void> {
+        return this.#http.request({method: "DELETE", path: "/knowledge-base/folders/{folder}", pathParams: {folder}, query: {...params}, retry: "safe", options}, readNoContent);
     }
 }
 
@@ -48,14 +49,19 @@ export class KnowledgeBase {
         this.folders = new KnowledgeBaseFolders(http);
     }
 
-    /** Your organization's documents, and how much of its room they use. */
-    list(options?: RequestOptions): APIPromise<WithRequestId<KnowledgeDocuments>> {
-        return this.#http.request({method: "GET", path: "/knowledge-base", retry: "safe", options}, readEnvelope<KnowledgeDocuments>);
+    /** Your organization's documents, the newest first, a page at a time. How much of its room they use is `usage()`. */
+    list(params: ListDocumentsParams = {}, options?: RequestOptions): PagePromise<KnowledgeDocument> {
+        return requestPage<KnowledgeDocument>(this.#http, {method: "GET", path: "/knowledge-base", query: {...params}, retry: "safe", options});
+    }
+
+    /** How much of its room for documents your organization has used, in characters, and how much an agent can always have in its prompt. */
+    usage(options?: RequestOptions): APIPromise<WithRequestId<KnowledgeUsage>> {
+        return this.#http.request({method: "GET", path: "/knowledge-base/usage", retry: "safe", options}, readEnvelope<KnowledgeUsage>);
     }
 
     /** One document, and how far reading it has got. */
-    retrieve(document: string | number, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeDocument>> {
-        return this.#http.request({method: "GET", path: "/knowledge-base/{document}", pathParams: {document: String(document)}, retry: "safe", options}, readEnvelope<KnowledgeDocument>);
+    retrieve(document: string, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeDocument>> {
+        return this.#http.request({method: "GET", path: "/knowledge-base/{document}", pathParams: {document}, retry: "safe", options}, readEnvelope<KnowledgeDocument>);
     }
 
     /** Adds text you type in. It's read in the background, and `status` says how far that's got. */
@@ -79,17 +85,17 @@ export class KnowledgeBase {
     }
 
     /** Changes the name, the folder it sits in (`folder_id`, null for the top), or what each kind holds. What changes the content is read again. */
-    update(document: string | number, params: UpdateDocumentRequest = {}, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeDocument>> {
-        return this.#http.request({method: "PUT", path: "/knowledge-base/{document}", pathParams: {document: String(document)}, body: params, retry: "safe", options}, readEnvelope<KnowledgeDocument>);
+    update(document: string, params: UpdateDocumentRequest = {}, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeDocument>> {
+        return this.#http.request({method: "PUT", path: "/knowledge-base/{document}", pathParams: {document}, body: params, retry: "safe", options}, readEnvelope<KnowledgeDocument>);
     }
 
     /** Reads a link document again now, or tries a file that failed again. */
-    refresh(document: string | number, options?: RequestOptions): APIPromise<void> {
-        return this.#http.request({method: "POST", path: "/knowledge-base/{document}/refresh", pathParams: {document: String(document)}, retry: "safe", options}, readNoContent);
+    refresh(document: string, options?: RequestOptions): APIPromise<void> {
+        return this.#http.request({method: "POST", path: "/knowledge-base/{document}/refresh", pathParams: {document}, retry: "safe", options}, readNoContent);
     }
 
     /** Deletes a document. */
-    delete(document: string | number, params: DeleteDocumentParams = {}, options?: RequestOptions): APIPromise<void> {
-        return this.#http.request({method: "DELETE", path: "/knowledge-base/{document}", pathParams: {document: String(document)}, query: {...params}, retry: "safe", options}, readNoContent);
+    delete(document: string, params: DeleteDocumentParams = {}, options?: RequestOptions): APIPromise<void> {
+        return this.#http.request({method: "DELETE", path: "/knowledge-base/{document}", pathParams: {document}, query: {...params}, retry: "safe", options}, readNoContent);
     }
 }

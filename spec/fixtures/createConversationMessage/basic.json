@@ -33,7 +33,7 @@
     "body": {
       "json": {
         "data": {
-          "id": "980",
+          "id": "msg_01JDJV000000000000000000YM",
           "conversation_id": "conv_01JB8Z5R4Q6Y2N7K3M9D0F1H2K",
           "client_message_id": "msg-1",
           "occurred_at": "2026-11-04T10:00:00Z"
@@ -44,7 +44,7 @@
   },
   "result": {
     "data": {
-      "id": "980",
+      "id": "msg_01JDJV000000000000000000YM",
       "conversation_id": "conv_01JB8Z5R4Q6Y2N7K3M9D0F1H2K",
       "client_message_id": "msg-1",
       "occurred_at": "2026-11-04T10:00:00Z"

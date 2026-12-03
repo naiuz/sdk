@@ -16,12 +16,14 @@ use Naiuz\Types\Tool;
 /**
  * The tools agents can use.
  *
+ * @phpstan-type ListToolsParams array{limit?: int|null, cursor?: string|null}
  * @phpstan-type SaveToolRequest array{kind: string, name: string, description: string, config: array<string, mixed>, last_test_status?: string|null}
  * @phpstan-type DeleteToolParams array{detach?: bool|null}
  * @phpstan-import-type CallOptions from RequestOptions
  */
 readonly class Tools
 {
+    private const LIST_TOOLS_PARAMS = ['limit', 'cursor'];
     private const SAVE_TOOL_REQUEST = ['kind', 'name', 'description', 'config', 'last_test_status'];
     private const DELETE_TOOL_PARAMS = ['detach'];
 
@@ -29,15 +31,19 @@ readonly class Tools
     public function __construct(private HttpClient $http) {}
 
     /**
-     * Your organization's tools.
+     * Your organization's tools, the newest first. Loop over the result for every tool, each page fetched when the loop reaches it.
      *
+     * @param ListToolsParams $query
+     *     - limit: How many, from 1 to 100 (50 when left out).
+     *     - cursor: A page's `next_cursor`, to start from the page after it.
      * @param CallOptions $options
      *
      * @return Page<Tool>
      */
-    public function list(array $options = []): Page
+    public function list(array $query = [], array $options = []): Page
     {
-        $request = new APIRequest('GET', '/tools', RetryClass::Safe, options: RequestOptions::from($options));
+        $query = Params::check('tools->list', $query, self::LIST_TOOLS_PARAMS);
+        $request = new APIRequest('GET', '/tools', RetryClass::Safe, query: $query, options: RequestOptions::from($options));
 
         return Page::fetch($this->http, $request, Tool::from(...));
     }
@@ -47,9 +53,9 @@ readonly class Tools
      *
      * @param CallOptions $options
      */
-    public function retrieve(int|string $tool, array $options = []): Tool
+    public function retrieve(string $tool, array $options = []): Tool
     {
-        $request = new APIRequest('GET', '/tools/{tool}', RetryClass::Safe, ['tool' => (string) $tool], options: RequestOptions::from($options));
+        $request = new APIRequest('GET', '/tools/{tool}', RetryClass::Safe, ['tool' => $tool], options: RequestOptions::from($options));
 
         return $this->http->request($request, Readers::envelope(Tool::from(...)));
     }
@@ -84,10 +90,10 @@ readonly class Tools
      *     - last_test_status: The result of a test this config passed.
      * @param CallOptions $options
      */
-    public function update(int|string $tool, array $params, array $options = []): Tool
+    public function update(string $tool, array $params, array $options = []): Tool
     {
         $body = Params::check('tools->update', $params, self::SAVE_TOOL_REQUEST);
-        $request = new APIRequest('PUT', '/tools/{tool}', RetryClass::Safe, ['tool' => (string) $tool], body: $body, options: RequestOptions::from($options));
+        $request = new APIRequest('PUT', '/tools/{tool}', RetryClass::Safe, ['tool' => $tool], body: $body, options: RequestOptions::from($options));
 
         return $this->http->request($request, Readers::envelope(Tool::from(...)));
     }
@@ -99,10 +105,10 @@ readonly class Tools
      *     - detach: Take it off the agents that use it. Without this, one in use raises a conflict naming them.
      * @param CallOptions $options
      */
-    public function delete(int|string $tool, array $query = [], array $options = []): void
+    public function delete(string $tool, array $query = [], array $options = []): void
     {
         $query = Params::check('tools->delete', $query, self::DELETE_TOOL_PARAMS);
-        $request = new APIRequest('DELETE', '/tools/{tool}', RetryClass::Safe, ['tool' => (string) $tool], query: $query, options: RequestOptions::from($options));
+        $request = new APIRequest('DELETE', '/tools/{tool}', RetryClass::Safe, ['tool' => $tool], query: $query, options: RequestOptions::from($options));
 
         $this->http->request($request, Readers::nothing());
     }

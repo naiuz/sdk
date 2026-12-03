@@ -12,7 +12,7 @@ export class Agents {
         this.#http = http;
     }
 
-    /** Your organization's agents, the ones changed last first. Loop over the result for every agent, each page fetched when the loop reaches it. */
+    /** Your organization's agents, the newest first. Loop over the result for every agent, each page fetched when the loop reaches it. */
     list(params: ListAgentsParams = {}, options?: RequestOptions): PagePromise<Agent> {
         return requestPage<Agent>(this.#http, {method: "GET", path: "/agents", query: {...params}, retry: "safe", options});
     }

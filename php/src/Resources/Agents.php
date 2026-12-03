@@ -39,7 +39,7 @@ readonly class Agents
     public function __construct(private HttpClient $http) {}
 
     /**
-     * Your organization's agents, the ones changed last first. Loop over the result for every agent, each page fetched when the loop reaches it.
+     * Your organization's agents, the newest first. Loop over the result for every agent, each page fetched when the loop reaches it.
      *
      * @param ListAgentsParams $query
      *     - search: Part of the agent's name.
