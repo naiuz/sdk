@@ -1,6 +1,6 @@
 # NeuronAI Python SDK
 
-The official Python client for the [NeuronAI API](https://neuronai.uz/en/api/): speech synthesis and dialogue, voice cloning, transcription, chat completions, embeddings and rerank. It runs on Python 3.10 to 3.14, with a sync and an async client, and depends only on httpx and pydantic.
+The official Python client for the [NeuronAI API](https://neuronai.uz/en/api/): speech synthesis and dialogue, voice cloning, transcription, chat completions, embeddings, rerank and agents. It runs on Python 3.10 to 3.14, with a sync and an async client, and depends only on httpx and pydantic.
 
 The [API docs](https://docs.neuronai.uz/api) have a guide for each product, and their [SDK page](https://docs.neuronai.uz/api/sdks) takes you from install to your first speech.
 
@@ -32,7 +32,7 @@ answer = client.chat.completions.create(
 print(answer.choices[0].message.content)
 ```
 
-`AsyncNeuronAI` has the same resources and methods, each awaited:
+`AsyncNeuronAI` has the same resources and methods, each awaited but `webhooks.verify`, which asks the API nothing:
 
 ```python
 import asyncio
@@ -82,6 +82,13 @@ client = NeuronAI(
 | `client.rerank` | `create` |
 | `client.account` | `balance`, `usage` |
 | `client.api_keys` | `list`, `create`, `retrieve`, `update`, `revoke` |
+| `client.agents` | `list`, `retrieve`, `create`, `update`, `publish`, `signed_url` |
+| `client.conversations` | `list`, `retrieve`, `transcript`, `audio`, `create` |
+| `client.conversations.messages` | `create`, `list` |
+| `client.knowledge_base` | `list`, `usage`, `retrieve`, `create_text`, `create_qa`, `create_link`, `create_file`, `update`, `refresh`, `delete` |
+| `client.knowledge_base.folders` | `list`, `retrieve`, `create`, `update`, `delete` |
+| `client.tools` | `list`, `retrieve`, `create`, `update`, `delete` |
+| `client.webhooks` | `list`, `retrieve`, `create`, `update`, `delete`, `verify` |
 
 [api.md](https://github.com/naiuz/sdk/blob/main/python/api.md) lists every method with its parameters and what it returns. Methods are snake_case, and request and response fields keep the API's own names, such as `voice_id` and `next_cursor`. Every parameter is a keyword argument, except a path's `id`.
 
@@ -222,9 +229,31 @@ print(ranked.results[0].index, ranked.results[0].relevance_score)
 
 Embeddings are float vectors. Rerank's `results` keep the server's order: by `relevance_score`, highest first. Chat completions, models, embeddings and rerank return the API's own bodies, compatible with OpenAI's and Cohere's shapes, with `cost` attached from `X-Cost` when the answer sends it.
 
+## Agents
+
+`client.agents` creates, changes and publishes agents, and `agents.signed_url` makes the link a page opens a conversation with, for a private agent or to bind a conversation to a customer of yours. `client.conversations` reads what was said. `client.knowledge_base` and `client.tools` hold what an agent knows and can do.
+
+For a channel we don't support, start a conversation and send what the customer says. The agent's replies reach your webhook.
+
+```python
+conversation = client.conversations.create(
+    agent_id="agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J",
+    contact={"external_id": "crm-42"},
+)
+client.conversations.messages.create(conversation.id, client_message_id="msg-1", text="Salom")
+```
+
+Check a webhook against its body exactly as it arrived, before you parse it. A wrong or old signature raises `WebhookVerificationError`, and the signing secret is the one you were shown when you added the endpoint.
+
+```python
+event = client.webhooks.verify(raw_body, headers.get("x-neuronai-signature"), os.environ["NEURONAI_WEBHOOK_SECRET"])
+if event.type == "conversation.message.created":
+    print(event.id, event.data)
+```
+
 ## Lists and pages
 
-`voices.list` and `api_keys.list` return a `Page`: its `data`, its `next_cursor`, `has_next_page()` and `next_page()`. Loop over it to walk every item, fetching the pages as it goes:
+Every `list` method, from `voices.list` and `api_keys.list` to `knowledge_base.list` and `tools.list`, returns a `Page`: its `data`, its `next_cursor`, `has_next_page()` and `next_page()`. Loop over it to walk every item, fetching the pages as it goes:
 
 ```python
 for voice in client.voices.list(type="custom", limit=50):
@@ -318,7 +347,7 @@ Every method takes these keyword arguments besides its own:
 
 Headers go on in this order, each over the ones before: the SDK's own, `default_headers`, the call's Idempotency-Key, then `extra_headers`.
 
-**Left out, or None.** An optional field defaults to `NOT_GIVEN`, and a field you don't pass isn't sent. None sends JSON null, which the API reads as "clear it": `client.voices.update(voice_id, ref_text=None)` removes the transcript, while `client.voices.update(voice_id, name="Support voice")` leaves it alone. In a multipart upload, None is left out like `NOT_GIVEN`, since a form has no null.
+**Left out, or None.** An optional field defaults to `NOT_GIVEN`, and a field you don't pass isn't sent. None sends JSON null, which the API reads as "clear it": `client.voices.update(voice_id, tags=None)` removes the tags, while `client.voices.update(voice_id, name="Support voice")` leaves it alone. In a multipart upload, None is left out like `NOT_GIVEN`, since a form has no null.
 
 ## Types
 

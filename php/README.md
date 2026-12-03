@@ -1,6 +1,6 @@
 # NeuronAI PHP SDK
 
-The official PHP client for the [NeuronAI API](https://neuronai.uz/en/api/): speech synthesis and dialogue, voice cloning, transcription, chat completions, embeddings and rerank. It runs on PHP 8.2 to 8.5, sends its calls through any PSR-18 HTTP client, such as Guzzle or Symfony HttpClient, and depends only on the PSR interfaces and php-http/discovery.
+The official PHP client for the [NeuronAI API](https://neuronai.uz/en/api/): speech synthesis and dialogue, voice cloning, transcription, chat completions, embeddings, rerank and agents. It runs on PHP 8.2 to 8.5, sends its calls through any PSR-18 HTTP client, such as Guzzle or Symfony HttpClient, and depends only on the PSR interfaces and php-http/discovery.
 
 The [API docs](https://docs.neuronai.uz/api) have a guide for each product, and their [SDK page](https://docs.neuronai.uz/api/sdks) takes you from install to your first speech.
 
@@ -65,6 +65,13 @@ $client = new NeuronAI([
 | `$client->rerank` | `create` |
 | `$client->account` | `balance`, `usage` |
 | `$client->apiKeys` | `list`, `create`, `retrieve`, `update`, `revoke` |
+| `$client->agents` | `list`, `retrieve`, `create`, `update`, `publish`, `signedUrl` |
+| `$client->conversations` | `list`, `retrieve`, `transcript`, `audio`, `create` |
+| `$client->conversations->messages` | `create`, `list` |
+| `$client->knowledgeBase` | `list`, `usage`, `retrieve`, `createText`, `createQa`, `createLink`, `createFile`, `update`, `refresh`, `delete` |
+| `$client->knowledgeBase->folders` | `list`, `retrieve`, `create`, `update`, `delete` |
+| `$client->tools` | `list`, `retrieve`, `create`, `update`, `delete` |
+| `$client->webhooks` | `list`, `retrieve`, `create`, `update`, `delete`, `verify` |
 
 [api.md](https://github.com/naiuz/sdk/blob/main/php/api.md) lists every method with its parameters and what it returns. Methods are camelCase. Request fields are array keys, and result fields are properties, under the API's own names, such as `voice_id` and `next_cursor`.
 
@@ -209,9 +216,32 @@ echo "{$ranked->results[0]->index} {$ranked->results[0]->relevance_score}\n";
 
 Embeddings are float vectors. Rerank's `results` keep the server's order: by `relevance_score`, highest first. Chat completions, models, embeddings and rerank return the API's own bodies, compatible with OpenAI's and Cohere's shapes, with `cost` attached from `X-Cost` when the answer sends it.
 
+## Agents
+
+`$client->agents` creates, changes and publishes agents, and `agents->signedUrl` makes the link a page opens a conversation with, for a private agent or to bind a conversation to a customer of yours. `$client->conversations` reads what was said. `$client->knowledgeBase` and `$client->tools` hold what an agent knows and can do.
+
+For a channel we don't support, start a conversation and send what the customer says. The agent's replies reach your webhook.
+
+```php
+$conversation = $client->conversations->create([
+    'agent_id' => 'agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J',
+    'contact' => ['external_id' => 'crm-42'],
+]);
+$client->conversations->messages->create($conversation->id, ['client_message_id' => 'msg-1', 'text' => 'Salom']);
+```
+
+Check a webhook against its body exactly as it arrived, before you parse it. A wrong or old signature throws `WebhookVerificationException`, and the signing secret is the one you were shown when you added the endpoint.
+
+```php
+$event = $client->webhooks->verify(file_get_contents('php://input'), $_SERVER['HTTP_X_NEURONAI_SIGNATURE'] ?? null, getenv('NEURONAI_WEBHOOK_SECRET'));
+if ($event->type === 'conversation.message.created') {
+    echo $event->id;
+}
+```
+
 ## Lists and pages
 
-`voices->list` and `apiKeys->list` return a `Page`: its `data`, its `next_cursor`, `hasNextPage()` and `nextPage()`. Loop over it with `foreach` to walk every item, fetching the pages as it goes:
+Every `list` method, from `voices->list` and `apiKeys->list` to `knowledgeBase->list` and `tools->list`, returns a `Page`: its `data`, its `next_cursor`, `hasNextPage()` and `nextPage()`. Loop over it with `foreach` to walk every item, fetching the pages as it goes:
 
 ```php
 foreach ($client->voices->list(['type' => 'custom', 'limit' => 50]) as $voice) {
@@ -312,7 +342,7 @@ Every method takes an array of options after its own arguments:
 
 Headers go on in this order, each over the ones before: the SDK's own, `default_headers`, the call's Idempotency-Key, then `extra_headers`.
 
-**Left out, or null.** A key you leave out isn't sent. A null is sent as JSON null, which the API reads as "clear it": `$client->voices->update($voiceId, ['ref_text' => null])` removes the transcript, while `$client->voices->update($voiceId, ['name' => 'Support voice'])` leaves it alone. In a multipart upload, a null is left out, since a form has no null. A key a method doesn't take, such as `refText`, is refused before anything is sent, rather than ignored by the API.
+**Left out, or null.** A key you leave out isn't sent. A null is sent as JSON null, which the API reads as "clear it": `$client->voices->update($voiceId, ['tags' => null])` removes the tags, while `$client->voices->update($voiceId, ['name' => 'Support voice'])` leaves it alone. In a multipart upload, a null is left out, since a form has no null. A key a method doesn't take, such as `refText`, is refused before anything is sent, rather than ignored by the API.
 
 ## Types
 

@@ -2,6 +2,17 @@
 
 from .._uploads import FileContent, Uploadable
 from .account import Balance, Usage, UsageByKey, UsageByService, UsagePeriod, UsageTotal
+from .agents import (
+    Agent,
+    AgentChannel,
+    AgentDraftSaved,
+    AgentSignedUrl,
+    AgentStatus,
+    CreateAgentRequest,
+    CreatedAgent,
+    PublishAgentRequest,
+    UpdateAgentRequest,
+)
 from .api_keys import (
     ApiKey,
     ApiKeyAccess,
@@ -23,8 +34,36 @@ from .chat import (
     ChatRole,
     CreateChatCompletionRequest,
 )
+from .conversations import (
+    Conversation,
+    ConversationContact,
+    ConversationContactParam,
+    ConversationMessage,
+    ConversationTranscript,
+    CreateConversationMessageRequest,
+    CreateConversationRequest,
+    SentConversationMessage,
+    StartedConversation,
+)
 from .embeddings import CreateEmbeddingRequest, Embedding, EmbeddingResponse, EmbeddingUsage
 from .errors import ErrorDetail, ErrorEnvelope, ErrorType
+from .knowledge_base import (
+    CreateFileDocumentRequest,
+    CreateFolderRequest,
+    CreateLinkDocumentRequest,
+    CreateQaDocumentRequest,
+    CreateTextDocumentRequest,
+    DocumentPair,
+    DocumentPairParam,
+    DocumentUser,
+    FolderPathItem,
+    FolderUser,
+    KnowledgeDocument,
+    KnowledgeFolder,
+    KnowledgeUsage,
+    UpdateDocumentRequest,
+    UpdateFolderRequest,
+)
 from .models import Model, ModelList
 from .rerank import (
     RerankBilledUnits,
@@ -37,6 +76,11 @@ from .rerank import (
 )
 from .shared import SpeechLanguage, SpeechQuality
 from .stt import CreateTranscriptionRequest, Transcription, TranscriptionLanguage, TranscriptionSegment
+from .tools import (
+    SaveToolRequest,
+    Tool,
+    ToolUser,
+)
 from .tts import DialogueTurn, SynthesizeDialogueRequest, SynthesizeSpeechRequest, TtsJob, TtsJobError, TtsJobStatus
 from .voices import (
     CreateVoiceRequest,
@@ -46,8 +90,21 @@ from .voices import (
     VoiceCategory,
     VoiceType,
 )
+from .webhooks import (
+    CreatedWebhookEndpoint,
+    CreateWebhookEndpointRequest,
+    UpdateWebhookEndpointRequest,
+    WebhookEndpoint,
+    WebhookEvent,
+    WebhookLastDelivery,
+)
 
 __all__ = [
+    "Agent",
+    "AgentChannel",
+    "AgentDraftSaved",
+    "AgentSignedUrl",
+    "AgentStatus",
     "ApiKey",
     "ApiKeyAccess",
     "ApiKeyPermissions",
@@ -62,14 +119,33 @@ __all__ = [
     "ChatCompletionUsage",
     "ChatMessageParam",
     "ChatRole",
+    "Conversation",
+    "ConversationContact",
+    "ConversationContactParam",
+    "ConversationMessage",
+    "ConversationTranscript",
+    "CreateAgentRequest",
     "CreateApiKeyRequest",
     "CreateChatCompletionRequest",
+    "CreateConversationMessageRequest",
+    "CreateConversationRequest",
     "CreateEmbeddingRequest",
+    "CreateFileDocumentRequest",
+    "CreateFolderRequest",
+    "CreateLinkDocumentRequest",
+    "CreateQaDocumentRequest",
+    "CreateTextDocumentRequest",
     "CreateTranscriptionRequest",
     "CreateVoiceRequest",
+    "CreateWebhookEndpointRequest",
+    "CreatedAgent",
+    "CreatedWebhookEndpoint",
     "DialogueAudio",
     "DialogueTurn",
     "DialogueTurnTiming",
+    "DocumentPair",
+    "DocumentPairParam",
+    "DocumentUser",
     "Embedding",
     "EmbeddingResponse",
     "EmbeddingUsage",
@@ -77,8 +153,14 @@ __all__ = [
     "ErrorEnvelope",
     "ErrorType",
     "FileContent",
+    "FolderPathItem",
+    "FolderUser",
+    "KnowledgeDocument",
+    "KnowledgeFolder",
+    "KnowledgeUsage",
     "Model",
     "ModelList",
+    "PublishAgentRequest",
     "ReplaceVoiceAudioRequest",
     "RerankBilledUnits",
     "RerankDocument",
@@ -87,19 +169,28 @@ __all__ = [
     "RerankResponse",
     "RerankResult",
     "RerankUsage",
+    "SaveToolRequest",
+    "SentConversationMessage",
     "SpeechAudio",
     "SpeechLanguage",
     "SpeechQuality",
+    "StartedConversation",
     "SynthesizeDialogueRequest",
     "SynthesizeSpeechRequest",
+    "Tool",
+    "ToolUser",
     "Transcription",
     "TranscriptionLanguage",
     "TranscriptionSegment",
     "TtsJob",
     "TtsJobError",
     "TtsJobStatus",
+    "UpdateAgentRequest",
     "UpdateApiKeyRequest",
+    "UpdateDocumentRequest",
+    "UpdateFolderRequest",
     "UpdateVoiceRequest",
+    "UpdateWebhookEndpointRequest",
     "Uploadable",
     "Usage",
     "UsageByKey",
@@ -109,4 +200,7 @@ __all__ = [
     "Voice",
     "VoiceCategory",
     "VoiceType",
+    "WebhookEndpoint",
+    "WebhookEvent",
+    "WebhookLastDelivery",
 ]

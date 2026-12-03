@@ -1,0 +1,108 @@
+{
+  "description": "Moves a document to the top of the knowledge base: folder_id null is sent as null.",
+  "operationId": "updateDocument",
+  "call": {
+    "path_params": {
+      "document": "doc_01JDJV0000000000000000000Z"
+    },
+    "params": {
+      "folder_id": null
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/knowledge-base/doc_01JDJV0000000000000000000Z",
+    "headers": {
+      "authorization": "Bearer nai_test_fixture_key",
+      "content-type": "application/json"
+    },
+    "body": {
+      "json": {
+        "folder_id": null
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "00000000-0000-4000-8000-000000000141"
+    },
+    "body": {
+      "json": {
+        "data": {
+          "id": "doc_01JDJV0000000000000000000Z",
+          "folder_id": null,
+          "name": "Yangi nom",
+          "kind": "text",
+          "status": "ready",
+          "failure_reason": null,
+          "searchable": true,
+          "source_url": null,
+          "crawl_scope": null,
+          "last_fetched_at": null,
+          "next_refresh_at": null,
+          "bytes": 120,
+          "char_count": 120,
+          "page_count": 0,
+          "row_count": 0,
+          "ocr_pages": 0,
+          "chunk_count": 1,
+          "truncated": false,
+          "pages_done": 0,
+          "pages_total": 0,
+          "refused_char_count": null,
+          "created_at": "2026-11-04T10:00:00Z",
+          "updated_at": "2026-11-04T10:00:00Z",
+          "used_by": [
+            {
+              "id": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J",
+              "name": "Sotuv",
+              "published": true
+            }
+          ],
+          "text": null,
+          "pairs": null
+        },
+        "request_id": "00000000-0000-4000-8000-000000000141"
+      }
+    }
+  },
+  "result": {
+    "data": {
+      "id": "doc_01JDJV0000000000000000000Z",
+      "folder_id": null,
+      "name": "Yangi nom",
+      "kind": "text",
+      "status": "ready",
+      "failure_reason": null,
+      "searchable": true,
+      "source_url": null,
+      "crawl_scope": null,
+      "last_fetched_at": null,
+      "next_refresh_at": null,
+      "bytes": 120,
+      "char_count": 120,
+      "page_count": 0,
+      "row_count": 0,
+      "ocr_pages": 0,
+      "chunk_count": 1,
+      "truncated": false,
+      "pages_done": 0,
+      "pages_total": 0,
+      "refused_char_count": null,
+      "created_at": "2026-11-04T10:00:00Z",
+      "updated_at": "2026-11-04T10:00:00Z",
+      "used_by": [
+        {
+          "id": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J",
+          "name": "Sotuv",
+          "published": true
+        }
+      ],
+      "text": null,
+      "pairs": null
+    },
+    "request_id": "00000000-0000-4000-8000-000000000141"
+  }
+}

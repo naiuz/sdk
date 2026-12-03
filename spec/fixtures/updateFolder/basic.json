@@ -1,0 +1,80 @@
+{
+  "description": "Renames a folder. parent_id left out isn't sent, so the folder stays where it is.",
+  "operationId": "updateFolder",
+  "call": {
+    "path_params": {
+      "folder": "fld_01JDJV00000000000000000008"
+    },
+    "params": {
+      "name": "Arxiv"
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/knowledge-base/folders/fld_01JDJV00000000000000000008",
+    "headers": {
+      "authorization": "Bearer nai_test_fixture_key",
+      "content-type": "application/json"
+    },
+    "body": {
+      "json": {
+        "name": "Arxiv"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "00000000-0000-4000-8000-000000000137"
+    },
+    "body": {
+      "json": {
+        "data": {
+          "id": "fld_01JDJV00000000000000000008",
+          "name": "Arxiv",
+          "parent_id": "fld_01JDJV00000000000000000007",
+          "path": [
+            {
+              "id": "fld_01JDJV00000000000000000007",
+              "name": "Narxlar"
+            },
+            {
+              "id": "fld_01JDJV00000000000000000008",
+              "name": "Arxiv"
+            }
+          ],
+          "document_count": 1,
+          "folder_count": 0,
+          "created_at": "2026-11-04T10:00:00Z",
+          "updated_at": "2026-11-04T10:00:00Z",
+          "used_by": []
+        },
+        "request_id": "00000000-0000-4000-8000-000000000137"
+      }
+    }
+  },
+  "result": {
+    "data": {
+      "id": "fld_01JDJV00000000000000000008",
+      "name": "Arxiv",
+      "parent_id": "fld_01JDJV00000000000000000007",
+      "path": [
+        {
+          "id": "fld_01JDJV00000000000000000007",
+          "name": "Narxlar"
+        },
+        {
+          "id": "fld_01JDJV00000000000000000008",
+          "name": "Arxiv"
+        }
+      ],
+      "document_count": 1,
+      "folder_count": 0,
+      "created_at": "2026-11-04T10:00:00Z",
+      "updated_at": "2026-11-04T10:00:00Z",
+      "used_by": []
+    },
+    "request_id": "00000000-0000-4000-8000-000000000137"
+  }
+}

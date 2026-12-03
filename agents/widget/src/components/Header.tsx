@@ -1,0 +1,251 @@
+import {AgentOrb} from "@naiuz/agents-vue";
+import {computed, defineComponent, h, nextTick, onBeforeUnmount, ref, shallowRef} from "vue";
+import {useWidget} from "../context";
+import {flagMarkup} from "../flags";
+import {isLocale} from "../i18n";
+import type {Locale} from "../settings";
+import {Icon} from "./Icon";
+
+const NAMES: Record<Locale, string> = {uz: "Oʻzbekcha", ru: "Русский", en: "English"};
+
+let made = 0;
+
+/** A fresh prefix for ids inside the widget's shadow root. */
+function uniqueId(name: string): string {
+    made += 1;
+    return `${name}-${String(made)}`;
+}
+
+/** Puts focus on an element, where the element can take it. */
+function focusOn(element: HTMLElement | null): void {
+    if (element !== null && typeof element.focus === "function") element.focus();
+}
+
+/** The agent's face: the orb, in the agent's colours. */
+export const Face = defineComponent({
+    name: "Face",
+    props: {size: {type: Number, default: 40}},
+    setup(props) {
+        const {orbColors} = useWidget();
+        return () => <AgentOrb state="idle" colors={orbColors.value} size={props.size} />;
+    },
+});
+
+/** A language's flag, 20 × 15, beside its name. */
+const Flag = defineComponent({
+    name: "Flag",
+    props: {locale: {type: String as () => Locale, required: true}},
+    setup(props) {
+        const prefix = uniqueId("flag");
+        return () => <span class="flag" aria-hidden="true" innerHTML={flagMarkup(props.locale, prefix)} />;
+    },
+});
+
+/**
+ * The language, in the open panel's header: a ghost button with the flag, the language's own name and a chevron, which
+ * opens a menu of the agent's languages, the chosen one marked with a dot in the brand colour. Enter, Space or the down
+ * arrow open it; the arrows move through it, Enter or Space pick, Escape closes it back onto the button, and so does a
+ * press anywhere else. With one language it's only the name.
+ */
+export const LanguageChip = defineComponent({
+    name: "LanguageChip",
+    setup() {
+        const {settings, i18n, chooseLanguage} = useWidget();
+        const id = uniqueId("language");
+        const open = ref(false);
+        const active = ref(0);
+        const box = shallowRef<HTMLElement | null>(null);
+        const trigger = shallowRef<HTMLElement | null>(null);
+        const list = shallowRef<HTMLElement | null>(null);
+        const languages = computed(() => settings.value.languages.filter(isLocale));
+
+        function onPressElsewhere(event: Event): void {
+            if (box.value !== null && event.composedPath().includes(box.value)) return;
+            close(false);
+        }
+
+        function show(at: number): void {
+            active.value = Math.max(0, Math.min(languages.value.length - 1, at));
+            if (open.value) return;
+            open.value = true;
+            document.addEventListener("pointerdown", onPressElsewhere, true);
+            void nextTick(() => {
+                focusOn(list.value);
+            });
+        }
+
+        function close(backToButton: boolean): void {
+            if (!open.value) return;
+            open.value = false;
+            document.removeEventListener("pointerdown", onPressElsewhere, true);
+            if (backToButton) focusOn(trigger.value);
+        }
+
+        function pick(locale: Locale): void {
+            close(true);
+            if (locale !== i18n.locale.value) chooseLanguage(locale);
+        }
+
+        const chosenAt = () => Math.max(0, languages.value.indexOf(i18n.locale.value));
+
+        function onTriggerKeydown(event: KeyboardEvent): void {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                show(event.key === "ArrowUp" && !open.value ? languages.value.length - 1 : chosenAt());
+            }
+        }
+
+        function onListKeydown(event: KeyboardEvent): void {
+            const last = languages.value.length - 1;
+            switch (event.key) {
+                case "ArrowDown":
+                    active.value = Math.min(last, active.value + 1);
+                    break;
+                case "ArrowUp":
+                    active.value = Math.max(0, active.value - 1);
+                    break;
+                case "Home":
+                    active.value = 0;
+                    break;
+                case "End":
+                    active.value = last;
+                    break;
+                case "Enter":
+                case " ": {
+                    const chosen = languages.value[active.value];
+                    if (chosen !== undefined) pick(chosen);
+                    break;
+                }
+                case "Escape":
+                    // The panel closes on Escape too: this one only closes the menu.
+                    event.stopPropagation();
+                    close(true);
+                    break;
+                case "Tab":
+                    close(false);
+                    return;
+                default:
+                    return;
+            }
+            event.preventDefault();
+        }
+
+        onBeforeUnmount(() => {
+            document.removeEventListener("pointerdown", onPressElsewhere, true);
+        });
+
+        return () => {
+            const current = i18n.locale.value;
+            if (languages.value.length === 0) return null;
+            if (languages.value.length === 1) {
+                return (
+                    <span class="language-name">
+                        <Flag locale={current} />
+                        <span>{NAMES[current]}</span>
+                    </span>
+                );
+            }
+            const listId = `${id}-list`;
+            return (
+                <div ref={box} class="language">
+                    <button
+                        ref={trigger}
+                        type="button"
+                        class={["language-trigger", open.value && "language-trigger-open"]}
+                        aria-haspopup="listbox"
+                        aria-expanded={open.value}
+                        aria-controls={open.value ? listId : undefined}
+                        aria-label={`${i18n.t("header.language")}: ${NAMES[current]}`}
+                        onClick={() => {
+                            if (open.value) close(false);
+                            else show(chosenAt());
+                        }}
+                        onKeydown={onTriggerKeydown}
+                    >
+                        <Flag locale={current} />
+                        <span>{NAMES[current]}</span>
+                        <Icon name="down" size={14} />
+                    </button>
+                    {open.value ? (
+                        <ul
+                            ref={list}
+                            id={listId}
+                            class="language-menu"
+                            role="listbox"
+                            tabindex={-1}
+                            aria-label={i18n.t("header.language")}
+                            aria-activedescendant={`${id}-${String(active.value)}`}
+                            onKeydown={onListKeydown}
+                        >
+                            {languages.value.map((language, index) => (
+                                <li
+                                    key={language}
+                                    id={`${id}-${String(index)}`}
+                                    class={["language-option", index === active.value && "language-option-active"]}
+                                    role="option"
+                                    aria-selected={language === current}
+                                    onClick={() => {
+                                        pick(language);
+                                    }}
+                                    onPointermove={() => {
+                                        active.value = index;
+                                    }}
+                                >
+                                    {language === current ? <span class="language-dot" aria-hidden="true" /> : null}
+                                    <Flag locale={language} />
+                                    <span>{NAMES[language]}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : null}
+                </div>
+            );
+        };
+    },
+});
+
+/** A square ghost icon button on the widget's white: hovers in a tenth of the brand, says what it does to a screen reader, and shows it as a tooltip. */
+export function HeaderButton(props: {label: string; icon: Parameters<typeof Icon>[0]["name"]; onClick: () => void}) {
+    return (
+        <button type="button" class="header-button" aria-label={props.label} title={props.label} onClick={props.onClick}>
+            <Icon name={props.icon} size={18} />
+        </button>
+    );
+}
+
+/**
+ * The panel's top, three places and nothing else. On the left, the way between the start and the messages: from the start
+ * a chat icon once there's something to read, and from the messages or the form the agent's face, back to the start. In
+ * the middle the language. On the right the way back to the pill.
+ */
+export const PanelHeader = defineComponent({
+    name: "PanelHeader",
+    setup() {
+        const {i18n, fullScreen, screen, conversation, preview, previewSample, close, showChat, showHome} = useWidget();
+        const {t} = i18n;
+        return () => {
+            const hasMessages = preview ? previewSample.value : conversation.transcript.value.lines.length > 0 || conversation.loadingLog.value;
+            const left =
+                screen.value === "home" ? (
+                    hasMessages ? (
+                        <HeaderButton label={t("header.messages")} icon="message" onClick={showChat} />
+                    ) : null
+                ) : (
+                    <button type="button" class="header-button header-face" aria-label={t("header.back")} title={t("header.back")} onClick={showHome}>
+                        <Face size={28} />
+                    </button>
+                );
+            return (
+                <header class="panel-header">
+                    <div class="panel-header-side">{left}</div>
+                    <div class="panel-header-middle">
+                        <LanguageChip />
+                    </div>
+                    <div class="panel-header-side panel-header-end">
+                        <HeaderButton label={t("header.collapse")} icon={fullScreen.value ? "down" : "minimize"} onClick={close} />
+                    </div>
+                </header>
+            );
+        };
+    },
+});

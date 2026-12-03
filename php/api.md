@@ -102,7 +102,7 @@ Creates a job, polls it until it has `succeeded` or `failed`, and returns it. Th
 | `name` | `string` | Required. Up to 120 characters. |
 | `language` | `SpeechLanguage` | Required. The language the voice speaks. |
 | `ref_audio` | `Uploadable` | Required. A 10–15 second clip: WAV, MP3, OGG or FLAC, at most 10 MB. |
-| `ref_text` | `string\|null` | What the clip says, up to 1000 characters. |
+| `ref_text` | `string` | Required. What the clip says, up to 1000 characters. |
 | `category` | `VoiceCategory\|string` | What the voice is for. |
 | `tags` | `list<string>\|null` | Up to 32 characters each, sent as repeated `tags[]` fields. |
 
@@ -117,7 +117,7 @@ Creates a job, polls it until it has `succeeded` or `failed`, and returns it. Th
 | Key | Type | |
 |---|---|---|
 | `ref_audio` | `Uploadable` | Required. The new clip, in the formats and size a new clone takes. |
-| `ref_text` | `string\|null` | What the new clip says, up to 1000 characters. |
+| `ref_text` | `string` | What the new clip says, up to 1000 characters. |
 
 ### `voices->delete(string $id, array $options = []): void`
 
@@ -223,6 +223,346 @@ Creates a job, polls it until it has `succeeded` or `failed`, and returns it. Th
 ### `apiKeys->revoke(string $id, array $options = []): void`
 
 `POST /api-keys/{id}/revoke`. Revokes a key for good.
+
+## `$client->agents`
+
+Your organization's agents.
+
+### `agents->list(array $query = [], array $options = []): Page<Agent>`
+
+`GET /agents`. Your organization's agents, the newest first. Loop over the result for every agent, each page fetched when the loop reaches it.
+
+| Key | Type | |
+|---|---|---|
+| `search` | `string\|null` | Part of the agent's name. |
+| `status` | `string\|null` | `draft`, `published` or `paused`. |
+| `limit` | `int\|null` | How many, from 1 to 100 (50 when left out). |
+| `cursor` | `string\|null` | A page's `next_cursor`, to start from the page after it. |
+
+### `agents->retrieve(string $agent, array $options = []): Agent`
+
+`GET /agents/{agent}`. An agent, with its draft as `config` and the `revision` to change it from.
+
+### `agents->create(array $params, array $options = []): CreatedAgent`
+
+`POST /agents`. Creates an agent from a template. The model fits its prompt to your answers, and `personalized` says when it couldn't.
+
+| Key | Type | |
+|---|---|---|
+| `template` | `string` | Required. The template to start from: `support`, `sales`, or `blank`, which asks nothing. |
+| `language` | `string` | Required. The agent's main language: `uz`, `ru` or `en`. |
+| `name` | `string\|null` | The agent's name. The template's when left out. |
+| `answers` | `array<string, mixed>` | The answers to the template's questions, by question. `support` and `sales` need `business_name`, `offering`, `goal` and `tone`, and `blank` needs none. The Agents page of the docs lists what each one takes. |
+
+### `agents->update(string $agent, array $params, array $options = []): AgentDraftSaved`
+
+`PATCH /agents/{agent}`. Replaces whole sections of the draft. Someone else's change since you read it raises a conflict: read the agent again. Customers see nothing of this until you publish.
+
+| Key | Type | |
+|---|---|---|
+| `base_revision` | `int` | Required. The `revision` you read. |
+| `sections` | `array<string, mixed>` | Required. The top-level sections of the config to replace, such as `prompt`. |
+
+### `agents->publish(string $agent, array $params, array $options = []): AgentStatus`
+
+`POST /agents/{agent}/publish`. Makes the draft live as a new version. What stands in the way is an error with `fields`, naming each part of the config.
+
+| Key | Type | |
+|---|---|---|
+| `base_revision` | `int` | Required. The `revision` you read. |
+| `note` | `string\|null` | What changed, for the version history. Up to 140 characters. |
+
+### `agents->signedUrl(string $agent, array $query = [], array $options = []): AgentSignedUrl`
+
+`GET /agents/{agent}/signed-url`. A link your page opens a conversation with, for a private agent or to bind a conversation to a customer of yours. It must be used within 15 minutes, once. Make it on your server.
+
+| Key | Type | |
+|---|---|---|
+| `vars` | `array<string, string\|int\|float\|bool>` | Values for the agent's `{{variables}}` that the page can't change. They travel in the link, so they're not secret. |
+| `customer_id` | `string\|null` | Your own id for this customer. Their conversations then share one contact. |
+
+## `$client->conversations`
+
+Your organization's conversations, and carrying one on a channel of your own.
+
+### `conversations->list(array $query = [], array $options = []): Page<Conversation>`
+
+`GET /conversations`. Your organization's conversations from every channel, newest first. Loop over the result for every one, each page fetched when the loop reaches it.
+
+| Key | Type | |
+|---|---|---|
+| `agent_id` | `string\|null` | Only this agent's. |
+| `status` | `string\|null` | Only those in this status, such as `resolved`. |
+| `limit` | `int\|null` | How many, from 1 to 100 (50 when left out). |
+| `cursor` | `string\|null` | A page's `next_cursor`, to start from the page after it. |
+
+### `conversations->retrieve(string $conversation, array $options = []): Conversation`
+
+`GET /conversations/{conversation}`. One conversation, with its variables, summary and cost, and whether it has audio.
+
+### `conversations->transcript(string $conversation, array $options = []): ConversationTranscript`
+
+`GET /conversations/{conversation}/transcript`. What the customer, the agent and operators said, all in one answer.
+
+### `conversations->audio(string $conversation, array $options = []): SpeechAudio`
+
+`GET /conversations/{conversation}/audio`. The recording of a call, as Ogg Opus. No recording, or one past its time, raises NotFound.
+
+### `conversations->create(array $params, array $options = []): StartedConversation`
+
+`POST /conversations`. A conversation on a channel of your own. Nothing is sent until the customer says something, and then the agent's first message and its answer reach you by webhook.
+
+| Key | Type | |
+|---|---|---|
+| `agent_id` | `string` | Required. The agent that answers. |
+| `contact` | `array` | Who it's with. |
+| `variables` | `array<string, string\|int\|float\|bool>` | Values for the agent's `{{variables}}`. |
+
+## `$client->conversations->messages`
+
+What's said in a conversation.
+
+### `conversations->messages->create(string $conversation, array $params, array $options = []): SentConversationMessage`
+
+`POST /conversations/{conversation}/messages`. Stores what the customer said and answers at once, and the agent's reply reaches you by webhook. After the conversation has ended it goes on in the next one, and `conversation_id` says which.
+
+| Key | Type | |
+|---|---|---|
+| `client_message_id` | `string` | Required. Your own id for this message: letters, digits, `_` and `-`, up to 64. Sending it again stores it once. |
+| `text` | `string` | Required. What the customer said, up to 10,000 characters. |
+
+### `conversations->messages->list(string $conversation, array $query = [], array $options = []): Page<ConversationMessage>`
+
+`GET /conversations/{conversation}/messages`. What's been said, oldest first, from wherever you got to. Use it to catch up on anything a webhook missed.
+
+| Key | Type | |
+|---|---|---|
+| `after` | `string\|null` | The message to read on from, `msg_…`. |
+| `limit` | `int\|null` | How many, from 1 to 100 (50 when left out). |
+| `cursor` | `string\|null` | A page's `next_cursor`, to start from the page after it. |
+
+## `$client->knowledgeBase`
+
+The documents agents answer from.
+
+### `knowledgeBase->list(array $query = [], array $options = []): Page<KnowledgeDocument>`
+
+`GET /knowledge-base`. Your organization's documents, the newest first. How much of its room they use is `usage()`. Loop over the result for every document, each page fetched when the loop reaches it.
+
+| Key | Type | |
+|---|---|---|
+| `limit` | `int\|null` | How many, from 1 to 100 (50 when left out). |
+| `cursor` | `string\|null` | A page's `next_cursor`, to start from the page after it. |
+
+### `knowledgeBase->usage(array $options = []): KnowledgeUsage`
+
+`GET /knowledge-base/usage`. How much of its room for documents your organization has used, in characters, and how much an agent can always have in its prompt.
+
+### `knowledgeBase->retrieve(string $document, array $options = []): KnowledgeDocument`
+
+`GET /knowledge-base/{document}`. One document, and how far reading it has got.
+
+### `knowledgeBase->createText(array $params, array $options = []): KnowledgeDocument`
+
+`POST /knowledge-base/text`. Adds text you type in. It's read in the background, and `status` says how far that's got.
+
+| Key | Type | |
+|---|---|---|
+| `name` | `string` | Required. The document's name. |
+| `text` | `string` | Required. Its text, up to 300,000 characters. |
+| `folder_id` | `string\|null` | The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base. |
+
+### `knowledgeBase->createQa(array $params, array $options = []): KnowledgeDocument`
+
+`POST /knowledge-base/qa`. Adds pairs of a question and its answer, each found on its own.
+
+| Key | Type | |
+|---|---|---|
+| `name` | `string` | Required. The document's name. |
+| `pairs` | `list<array>` | Required. Up to 2,000 pairs of `question` and `answer`. |
+| `folder_id` | `string\|null` | The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base. |
+
+### `knowledgeBase->createLink(array $params, array $options = []): KnowledgeDocument`
+
+`POST /knowledge-base/link`. Adds a website or a Google file by its address, which is read again every week.
+
+| Key | Type | |
+|---|---|---|
+| `url` | `string` | Required. An https address. |
+| `crawl_scope` | `string\|null` | How far to read a website: this `page`, or the whole `site`. |
+| `name` | `string\|null` | The document's name, up to 255 characters. The address's host when left out. |
+| `folder_id` | `string\|null` | The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base. |
+
+### `knowledgeBase->createFile(array $params, array $options = []): KnowledgeDocument`
+
+`POST /knowledge-base/file`. Adds a file, sent as multipart/form-data.
+
+| Key | Type | |
+|---|---|---|
+| `file` | `Upload\|string` | Required. A PDF, a Word document, a spreadsheet or a text file. |
+| `name` | `string\|null` | The document's name, up to 255 characters. The file's when left out. |
+| `folder_id` | `string\|null` | The folder it goes in, `fld_…`. Leave it out for the top of the knowledge base. |
+
+### `knowledgeBase->update(string $document, array $params = [], array $options = []): KnowledgeDocument`
+
+`PUT /knowledge-base/{document}`. Changes the name, the folder it sits in (`folder_id`, null for the top), or what each kind holds. What changes the content is read again.
+
+| Key | Type | |
+|---|---|---|
+| `name` | `string` | The document's name. |
+| `text` | `string` | A text document's text. |
+| `pairs` | `list<array>` | A questions document's pairs. |
+| `folder_id` | `string\|null` | The folder it moves to, `fld_…`, or null for the top of the knowledge base. Leave it out to keep it where it is. |
+| `crawl_scope` | `string` | How far to read a website: this `page`, or the whole `site`. |
+
+### `knowledgeBase->refresh(string $document, array $options = []): void`
+
+`POST /knowledge-base/{document}/refresh`. Reads a link document again now, or tries a file that failed again.
+
+### `knowledgeBase->delete(string $document, array $query = [], array $options = []): void`
+
+`DELETE /knowledge-base/{document}`. Deletes a document.
+
+| Key | Type | |
+|---|---|---|
+| `detach` | `bool\|null` | Take it off the agents that use it. Without this, one in use raises a conflict naming them. |
+
+## `$client->knowledgeBase->folders`
+
+The folders the knowledge base's documents sit in.
+
+### `knowledgeBase->folders->list(array $query = [], array $options = []): Page<KnowledgeFolder>`
+
+`GET /knowledge-base/folders`. Your organization's folders, the newest first. A folder with no `parent_id` sits at the top; `path` runs from the top down to the folder itself. Loop over the result for every folder, each page fetched when the loop reaches it.
+
+| Key | Type | |
+|---|---|---|
+| `limit` | `int\|null` | How many, from 1 to 100 (50 when left out). |
+| `cursor` | `string\|null` | A page's `next_cursor`, to start from the page after it. |
+
+### `knowledgeBase->folders->retrieve(string $folder, array $options = []): KnowledgeFolder`
+
+`GET /knowledge-base/folders/{folder}`. One folder: where it sits, how many documents and folders it holds itself, and the agents that search it.
+
+### `knowledgeBase->folders->create(array $params, array $options = []): KnowledgeFolder`
+
+`POST /knowledge-base/folders`. Adds a folder at the top of the knowledge base, or inside another. Two folders in one place can't share a name, whatever its case, and folders sit up to 10 deep.
+
+| Key | Type | |
+|---|---|---|
+| `name` | `string` | Required. The folder's name, up to 255 characters. |
+| `parent_id` | `string\|null` | The folder it goes in, `fld_…`. Leave it out, or send null, for the top. |
+
+### `knowledgeBase->folders->update(string $folder, array $params = [], array $options = []): KnowledgeFolder`
+
+`PUT /knowledge-base/folders/{folder}`. Renames a folder, or moves it with everything in it: into another folder, or to the top with `parent_id` null. Leaving `parent_id` out keeps it where it is. A folder can't move into itself or a folder inside it.
+
+| Key | Type | |
+|---|---|---|
+| `name` | `string` | The folder's name, up to 255 characters. |
+| `parent_id` | `string\|null` | The folder it moves into, `fld_…`, or null for the top. Leave it out to keep it where it is. |
+
+### `knowledgeBase->folders->delete(string $folder, array $query = [], array $options = []): void`
+
+`DELETE /knowledge-base/folders/{folder}`. Deletes a folder with every document and folder in it. One that agents search, or whose documents they use, raises a conflict naming them, unless `detach` takes it all off them.
+
+| Key | Type | |
+|---|---|---|
+| `detach` | `bool\|null` | Take the folder and its documents off the agents that use them. Without this, one in use raises a conflict naming them. |
+
+## `$client->tools`
+
+The tools agents can use.
+
+### `tools->list(array $query = [], array $options = []): Page<Tool>`
+
+`GET /tools`. Your organization's tools, the newest first. Loop over the result for every tool, each page fetched when the loop reaches it.
+
+| Key | Type | |
+|---|---|---|
+| `limit` | `int\|null` | How many, from 1 to 100 (50 when left out). |
+| `cursor` | `string\|null` | A page's `next_cursor`, to start from the page after it. |
+
+### `tools->retrieve(string $tool, array $options = []): Tool`
+
+`GET /tools/{tool}`. One tool, with its config. Secrets appear by id, never by value.
+
+### `tools->create(array $params, array $options = []): Tool`
+
+`POST /tools`. Creates a webhook tool, which calls your systems, or a client tool, which runs in your page.
+
+| Key | Type | |
+|---|---|---|
+| `kind` | `string` | Required. A `webhook` our servers call, or a `client` tool your page runs. |
+| `name` | `string` | Required. Its name: small letters, digits and `_`. |
+| `description` | `string` | Required. What it does and when to use it, for the model to read. |
+| `config` | `array<string, mixed>` | Required. For `webhook`: `method` and `url`, with `parameters` holding `path`, `query` and `body` lists, each parameter a `name`, a `source` (`model` for what the agent fills in, `fixed`, `variable` or `secret`), and its `type`, `required` and `description`. Also `headers`, `auth`, `response` and `timeout_s`, from 5 to 120. For `client`: `parameters`, a list of `name`, `type`, `required` and `description`, with `wait_for_result` and `timeout_s`, from 1 to 120. A `client` tool can send `{}`. |
+| `last_test_status` | `string\|null` | The result of a test this config passed. |
+
+### `tools->update(string $tool, array $params, array $options = []): Tool`
+
+`PUT /tools/{tool}`. Replaces a tool. Agents that use it get the change when it's saved.
+
+| Key | Type | |
+|---|---|---|
+| `kind` | `string` | Required. A `webhook` our servers call, or a `client` tool your page runs. |
+| `name` | `string` | Required. Its name. |
+| `description` | `string` | Required. What it does and when to use it. |
+| `config` | `array<string, mixed>` | Required. For `webhook`: `method` and `url`, with `parameters` holding `path`, `query` and `body` lists, each parameter a `name`, a `source` (`model` for what the agent fills in, `fixed`, `variable` or `secret`), and its `type`, `required` and `description`. Also `headers`, `auth`, `response` and `timeout_s`, from 5 to 120. For `client`: `parameters`, a list of `name`, `type`, `required` and `description`, with `wait_for_result` and `timeout_s`, from 1 to 120. A `client` tool can send `{}`. |
+| `last_test_status` | `string\|null` | The result of a test this config passed. |
+
+### `tools->delete(string $tool, array $query = [], array $options = []): void`
+
+`DELETE /tools/{tool}`. Deletes a tool.
+
+| Key | Type | |
+|---|---|---|
+| `detach` | `bool\|null` | Take it off the agents that use it. Without this, one in use raises a conflict naming them. |
+
+## `$client->webhooks`
+
+The addresses that hear of what agents and operators say.
+
+### `webhooks->list(array $query = [], array $options = []): Page<WebhookEndpoint>`
+
+`GET /webhooks`. Your organization's endpoints. A signing secret never appears here. Loop over the result for every endpoint, each page fetched when the loop reaches it.
+
+| Key | Type | |
+|---|---|---|
+| `limit` | `int\|null` | How many, from 1 to 100 (50 when left out). |
+| `cursor` | `string\|null` | A page's `next_cursor`, to start from the page after it. |
+
+### `webhooks->retrieve(string $endpoint, array $options = []): WebhookEndpoint`
+
+`GET /webhooks/{endpoint}`. One endpoint, and how its last delivery went.
+
+### `webhooks->create(array $params, array $options = []): CreatedWebhookEndpoint`
+
+`POST /webhooks`. Adds an address to send events to, and returns its signing `secret`: the only time it's shown, so store it now. For owners and admins.
+
+| Key | Type | |
+|---|---|---|
+| `url` | `string` | Required. A public https address. |
+| `events` | `list<string>` | Required. `conversation.message.created` and `conversation.ended`. |
+
+### `webhooks->update(string $endpoint, array $params = [], array $options = []): WebhookEndpoint`
+
+`PATCH /webhooks/{endpoint}`. Changes the address or the events, or turns it off and on. Only what you pass is sent.
+
+| Key | Type | |
+|---|---|---|
+| `url` | `string` | A public https address. |
+| `events` | `list<string>` | What it hears of. |
+| `enabled` | `bool` | On or off. Turning it on sends what was waiting. |
+
+### `webhooks->delete(string $endpoint, array $options = []): void`
+
+`DELETE /webhooks/{endpoint}`. Deletes an endpoint, with its deliveries.
+
+### `webhooks->verify(string $body, ?string $signature, string $secret, int $toleranceSeconds = 300, ?int $now = null): WebhookEvent`
+
+Checks a webhook's `X-NeuronAI-Signature` header against the body exactly as it arrived, and returns the event. Anything wrong throws `WebhookVerificationException`. A signature older than `$toleranceSeconds` is refused.
+
 
 ## Results and helpers
 

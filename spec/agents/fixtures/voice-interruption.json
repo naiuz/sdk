@@ -1,0 +1,626 @@
+{
+  "description": "A resumed voice call: the customer's question and the spoken reply. A cough over the reply pauses it, and its empty transcript resumes it. Then the customer's words pause it and, after 1.5 s of speech, interrupt it: the reply is cut to what was heard, and the customer's turn goes on.",
+  "token": "resume",
+  "frames": [
+    {
+      "from": "client",
+      "frame": {
+        "type": "conversation_initiation_client_data",
+        "text_only": false,
+        "audio": {
+          "input": "pcm_16000",
+          "output": "pcm_16000"
+        }
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "conversation_initiation_metadata",
+        "conversation_id": "conv_01JB8Z5R4Q6Y2N7K3M9D0F1H3K",
+        "resume_token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImUxIiwidHlwIjoiSldUIn0.eyJjb252IjoiY29udl8wMUpCOFo1UjRRNlkyTjdLM005RDBGMUgzSyIsImp0aSI6Imp0aS0yIn0.c2lnbmF0dXJlLTI",
+        "status": "ai_handling",
+        "languages": [
+          "uz",
+          "ru",
+          "en"
+        ],
+        "language": "uz",
+        "features": {
+          "text": true,
+          "voice": true,
+          "debug": false
+        },
+        "audio": {
+          "input": "pcm_16000",
+          "output": "pcm_16000"
+        }
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "conversation_history",
+        "messages": [
+          {
+            "role": "customer",
+            "text": "Buyurtmam qayerda?",
+            "at": "2026-10-30T09:12:41.120Z",
+            "message_id": 981,
+            "client_message_id": null
+          },
+          {
+            "role": "agent",
+            "text": "Buyurtmangiz yoʻlda, bugun omborga keldi.",
+            "at": "2026-10-30T09:12:43.480Z",
+            "message_id": 982,
+            "client_message_id": null
+          }
+        ]
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "agent_state",
+        "state": "listening"
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 0,
+        "ms": 20,
+        "count": 102
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "agent_state",
+        "state": "thinking"
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "user_transcript",
+        "text": "Qachon yetib keladi?",
+        "language": "uz",
+        "occurred_at": "2026-10-30T09:15:02.106Z"
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 102,
+        "ms": 20,
+        "count": 2
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "agent_typing"
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 104,
+        "ms": 20,
+        "count": 18
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "agent_chat_response_part",
+        "event_id": 3,
+        "text_response_part": {
+          "type": "start",
+          "text": ""
+        }
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "agent_chat_response_part",
+        "event_id": 3,
+        "text_response_part": {
+          "type": "delta",
+          "text": "Buyurtmangiz ertaga yetkaziladi, "
+        }
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 122,
+        "ms": 20,
+        "count": 3
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "agent_chat_response_part",
+        "event_id": 3,
+        "text_response_part": {
+          "type": "delta",
+          "text": "kuryer sizga oldindan qoʻngʻiroq qiladi."
+        }
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 125,
+        "ms": 20,
+        "count": 2
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "agent_chat_response_part",
+        "event_id": 3,
+        "text_response_part": {
+          "type": "stop",
+          "text": ""
+        }
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "agent_response",
+        "event_id": 3,
+        "text": "Buyurtmangiz ertaga yetkaziladi, kuryer sizga oldindan qoʻngʻiroq qiladi."
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 127,
+        "ms": 20,
+        "count": 3
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "agent_state",
+        "state": "speaking"
+      }
+    },
+    {
+      "from": "server",
+      "audio": {
+        "kind": "agent",
+        "event_id": 3,
+        "ms": 20,
+        "count": 27
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 130,
+        "ms": 20,
+        "count": 7
+      }
+    },
+    {
+      "from": "client",
+      "frame": {
+        "type": "playback",
+        "event_id": 3,
+        "played_ms": 150
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 137,
+        "ms": 20,
+        "count": 13
+      }
+    },
+    {
+      "from": "server",
+      "audio": {
+        "kind": "agent",
+        "event_id": 3,
+        "ms": 20,
+        "count": 12
+      }
+    },
+    {
+      "from": "client",
+      "frame": {
+        "type": "playback",
+        "event_id": 3,
+        "played_ms": 400
+      }
+    },
+    {
+      "from": "server",
+      "audio": {
+        "kind": "agent",
+        "event_id": 3,
+        "ms": 20,
+        "count": 13
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 150,
+        "ms": 20,
+        "count": 12
+      }
+    },
+    {
+      "from": "client",
+      "frame": {
+        "type": "playback",
+        "event_id": 3,
+        "played_ms": 650
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 162,
+        "ms": 20,
+        "count": 13
+      }
+    },
+    {
+      "from": "server",
+      "audio": {
+        "kind": "agent",
+        "event_id": 3,
+        "ms": 20,
+        "count": 12
+      }
+    },
+    {
+      "from": "client",
+      "frame": {
+        "type": "playback",
+        "event_id": 3,
+        "played_ms": 900
+      }
+    },
+    {
+      "from": "server",
+      "audio": {
+        "kind": "agent",
+        "event_id": 3,
+        "ms": 20,
+        "count": 13
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 175,
+        "ms": 20,
+        "count": 12
+      }
+    },
+    {
+      "from": "client",
+      "frame": {
+        "type": "playback",
+        "event_id": 3,
+        "played_ms": 1150
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 187,
+        "ms": 20,
+        "count": 13
+      }
+    },
+    {
+      "from": "server",
+      "audio": {
+        "kind": "agent",
+        "event_id": 3,
+        "ms": 20,
+        "count": 12
+      }
+    },
+    {
+      "from": "client",
+      "frame": {
+        "type": "playback",
+        "event_id": 3,
+        "played_ms": 1400
+      }
+    },
+    {
+      "from": "server",
+      "audio": {
+        "kind": "agent",
+        "event_id": 3,
+        "ms": 20,
+        "count": 13
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 200,
+        "ms": 20,
+        "count": 12
+      }
+    },
+    {
+      "from": "client",
+      "frame": {
+        "type": "playback",
+        "event_id": 3,
+        "played_ms": 1650
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 212,
+        "ms": 20,
+        "count": 8
+      }
+    },
+    {
+      "from": "server",
+      "audio": {
+        "kind": "agent",
+        "event_id": 3,
+        "ms": 20,
+        "count": 7
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "audio_pause",
+        "event_id": 3
+      }
+    },
+    {
+      "from": "client",
+      "frame": {
+        "type": "playback",
+        "event_id": 3,
+        "played_ms": 1800
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 220,
+        "ms": 20,
+        "count": 38
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "audio_resume",
+        "event_id": 3
+      }
+    },
+    {
+      "from": "server",
+      "audio": {
+        "kind": "agent",
+        "event_id": 3,
+        "ms": 20,
+        "count": 5
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 258,
+        "ms": 20,
+        "count": 4
+      }
+    },
+    {
+      "from": "client",
+      "frame": {
+        "type": "playback",
+        "event_id": 3,
+        "played_ms": 1890
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 262,
+        "ms": 20,
+        "count": 13
+      }
+    },
+    {
+      "from": "server",
+      "audio": {
+        "kind": "agent",
+        "event_id": 3,
+        "ms": 20,
+        "count": 12
+      }
+    },
+    {
+      "from": "client",
+      "frame": {
+        "type": "playback",
+        "event_id": 3,
+        "played_ms": 2140
+      }
+    },
+    {
+      "from": "server",
+      "audio": {
+        "kind": "agent",
+        "event_id": 3,
+        "ms": 20,
+        "count": 13
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 275,
+        "ms": 20,
+        "count": 12
+      }
+    },
+    {
+      "from": "client",
+      "frame": {
+        "type": "playback",
+        "event_id": 3,
+        "played_ms": 2390
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 287,
+        "ms": 20,
+        "count": 3
+      }
+    },
+    {
+      "from": "server",
+      "audio": {
+        "kind": "agent",
+        "event_id": 3,
+        "ms": 20,
+        "count": 2
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "audio_pause",
+        "event_id": 3
+      }
+    },
+    {
+      "from": "client",
+      "frame": {
+        "type": "playback",
+        "event_id": 3,
+        "played_ms": 2440
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 290,
+        "ms": 20,
+        "count": 63
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "interruption",
+        "event_id": 3
+      }
+    },
+    {
+      "from": "client",
+      "frame": {
+        "type": "playback",
+        "event_id": 3,
+        "played_ms": 2440
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "agent_response_correction",
+        "event_id": 3,
+        "text": "Buyurtmangiz ertaga yetkaziladi, kuryer"
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "agent_state",
+        "state": "listening"
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 353,
+        "ms": 20,
+        "count": 64
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "user_transcript",
+        "text": "Kechirasiz, manzilni oʻzgartirsam boʻladimi?",
+        "language": "uz",
+        "occurred_at": "2026-10-30T09:15:08.405Z"
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "agent_state",
+        "state": "thinking"
+      }
+    },
+    {
+      "from": "client",
+      "audio": {
+        "kind": "user",
+        "sequence": 417,
+        "ms": 20,
+        "count": 2
+      }
+    },
+    {
+      "from": "server",
+      "frame": {
+        "type": "agent_typing"
+      }
+    }
+  ]
+}
