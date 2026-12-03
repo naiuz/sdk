@@ -38,7 +38,8 @@ jobs:
       # The protocol's types and the client's worklet module are generated and committed: a stale one fails here.
       - run: npm run generate
       - run: git diff --exit-code
+      # Each package reads the one before it through its built types (dist/), so they are built before they are linted.
+      - run: npm run build
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
