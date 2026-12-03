@@ -265,6 +265,36 @@
       "ts": "knowledgeBase.refresh",
       "php": "knowledgeBase->refresh"
     },
+    "listFolders": {
+      "http": "GET /knowledge-base/folders",
+      "python": "knowledge_base.folders.list",
+      "ts": "knowledgeBase.folders.list",
+      "php": "knowledgeBase->folders->list"
+    },
+    "retrieveFolder": {
+      "http": "GET /knowledge-base/folders/{folder}",
+      "python": "knowledge_base.folders.retrieve",
+      "ts": "knowledgeBase.folders.retrieve",
+      "php": "knowledgeBase->folders->retrieve"
+    },
+    "createFolder": {
+      "http": "POST /knowledge-base/folders",
+      "python": "knowledge_base.folders.create",
+      "ts": "knowledgeBase.folders.create",
+      "php": "knowledgeBase->folders->create"
+    },
+    "updateFolder": {
+      "http": "PUT /knowledge-base/folders/{folder}",
+      "python": "knowledge_base.folders.update",
+      "ts": "knowledgeBase.folders.update",
+      "php": "knowledgeBase->folders->update"
+    },
+    "deleteFolder": {
+      "http": "DELETE /knowledge-base/folders/{folder}",
+      "python": "knowledge_base.folders.delete",
+      "ts": "knowledgeBase.folders.delete",
+      "php": "knowledgeBase->folders->delete"
+    },
     "deleteDocument": {
       "http": "DELETE /knowledge-base/{document}",
       "python": "knowledge_base.delete",

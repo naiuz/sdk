@@ -67,6 +67,7 @@ const client = new NeuronAI({
 | `client.conversations` | `list`, `retrieve`, `transcript`, `audio`, `create` |
 | `client.conversations.messages` | `create`, `list` |
 | `client.knowledgeBase` | `list`, `retrieve`, `createText`, `createQa`, `createLink`, `createFile`, `update`, `refresh`, `delete` |
+| `client.knowledgeBase.folders` | `list`, `retrieve`, `create`, `update`, `delete` |
 | `client.tools` | `list`, `retrieve`, `create`, `update`, `delete` |
 | `client.webhooks` | `list`, `retrieve`, `create`, `update`, `delete`, `verify` |
 

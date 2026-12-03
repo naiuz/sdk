@@ -19,6 +19,7 @@ RESOURCES = {
     "conversations": "Conversations",
     "conversations.messages": "ConversationMessages",
     "knowledge_base": "KnowledgeBase",
+    "knowledge_base.folders": "KnowledgeBaseFolders",
     "tools": "Tools",
     "webhooks": "Webhooks",
     "models": "Models",

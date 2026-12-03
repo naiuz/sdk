@@ -45,6 +45,7 @@
       "json": {
         "data": {
           "id": 31,
+          "folder_id": null,
           "name": "Narxlar",
           "kind": "pdf",
           "status": "processing",
@@ -77,6 +78,7 @@
   "result": {
     "data": {
       "id": 31,
+      "folder_id": null,
       "name": "Narxlar",
       "kind": "pdf",
       "status": "processing",

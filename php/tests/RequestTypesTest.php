@@ -101,6 +101,8 @@ final class RequestTypesTest extends TestCase
         yield 'embeddings->create' => ['embeddings->create', 'encodingFormat', static fn(NeuronAI $client, array $params): mixed => $client->embeddings->create($params)]; // @phpstan-ignore argument.type
         yield 'rerank->create' => ['rerank->create', 'topN', static fn(NeuronAI $client, array $params): mixed => $client->rerank->create($params)]; // @phpstan-ignore argument.type
         yield 'chat->completions->create' => ['chat->completions->create', 'maxTokens', static fn(NeuronAI $client, array $params): mixed => $client->chat->completions->create($params)]; // @phpstan-ignore argument.type
+        yield 'knowledgeBase->folders->create' => ['knowledgeBase->folders->create', 'parentId', static fn(NeuronAI $client, array $params): mixed => $client->knowledgeBase->folders->create($params)]; // @phpstan-ignore argument.type
+        yield 'knowledgeBase->folders->update' => ['knowledgeBase->folders->update', 'parentId', static fn(NeuronAI $client, array $params): mixed => $client->knowledgeBase->folders->update('7', $params)]; // @phpstan-ignore argument.type
     }
 
     /** @param \Closure(NeuronAI, array<string, mixed>): mixed $call */

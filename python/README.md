@@ -84,6 +84,7 @@ client = NeuronAI(
 | `client.conversations` | `list`, `retrieve`, `transcript`, `audio`, `create` |
 | `client.conversations.messages` | `create`, `list` |
 | `client.knowledge_base` | `list`, `retrieve`, `create_text`, `create_qa`, `create_link`, `create_file`, `update`, `refresh`, `delete` |
+| `client.knowledge_base.folders` | `list`, `retrieve`, `create`, `update`, `delete` |
 | `client.tools` | `list`, `retrieve`, `create`, `update`, `delete` |
 | `client.webhooks` | `list`, `retrieve`, `create`, `update`, `delete`, `verify` |
 

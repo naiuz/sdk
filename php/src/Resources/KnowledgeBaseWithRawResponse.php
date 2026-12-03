@@ -24,8 +24,14 @@ use Naiuz\Types\KnowledgeDocuments;
  */
 readonly class KnowledgeBaseWithRawResponse
 {
+    /** The folders the documents sit in. */
+    public KnowledgeBaseFoldersWithRawResponse $folders;
+
     /** @internal */
-    public function __construct(private HttpClient $http) {}
+    public function __construct(private HttpClient $http)
+    {
+        $this->folders = new KnowledgeBaseFoldersWithRawResponse($http);
+    }
 
     /**
      * @param CallOptions $options

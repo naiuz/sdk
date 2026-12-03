@@ -1,0 +1,76 @@
+{
+  "description": "One folder: where it sits, how many documents and folders it holds itself, and the agents that search it.",
+  "operationId": "retrieveFolder",
+  "call": {
+    "path_params": {
+      "folder": "7"
+    }
+  },
+  "request": {
+    "method": "GET",
+    "path": "/knowledge-base/folders/7",
+    "headers": {
+      "authorization": "Bearer nai_test_fixture_key"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "00000000-0000-4000-8000-000000000134"
+    },
+    "body": {
+      "json": {
+        "data": {
+          "id": 7,
+          "name": "Narxlar",
+          "parent_id": null,
+          "path": [
+            {
+              "id": 7,
+              "name": "Narxlar"
+            }
+          ],
+          "document_count": 3,
+          "folder_count": 1,
+          "created_at": "2026-11-04T10:00:00Z",
+          "updated_at": "2026-11-04T10:00:00Z",
+          "used_by": [
+            {
+              "id": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J",
+              "name": "Sotuv",
+              "published": true
+            }
+          ]
+        },
+        "request_id": "00000000-0000-4000-8000-000000000134"
+      }
+    }
+  },
+  "result": {
+    "data": {
+      "id": 7,
+      "name": "Narxlar",
+      "parent_id": null,
+      "path": [
+        {
+          "id": 7,
+          "name": "Narxlar"
+        }
+      ],
+      "document_count": 3,
+      "folder_count": 1,
+      "created_at": "2026-11-04T10:00:00Z",
+      "updated_at": "2026-11-04T10:00:00Z",
+      "used_by": [
+        {
+          "id": "agent_01JB8Z5R4Q6Y2N7K3M9D0F1H2J",
+          "name": "Sotuv",
+          "published": true
+        }
+      ]
+    },
+    "request_id": "00000000-0000-4000-8000-000000000134"
+  }
+}

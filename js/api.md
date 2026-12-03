@@ -355,6 +355,7 @@ The documents agents answer from.
 |---|---|---|
 | `name` | `string` | Required. The document's name. |
 | `text` | `string` | Required. Its text, up to 300,000 characters. |
+| `folder_id` | `number \| null` | The folder it goes in. Leave it out for the top of the knowledge base. |
 
 ### `knowledgeBase.createQa(params: CreateQaDocumentRequest, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeDocument>>`
 
@@ -364,6 +365,7 @@ The documents agents answer from.
 |---|---|---|
 | `name` | `string` | Required. The document's name. |
 | `pairs` | `DocumentPairParam[]` | Required. Up to 2,000 pairs of `question` and `answer`. |
+| `folder_id` | `number \| null` | The folder it goes in. Leave it out for the top of the knowledge base. |
 
 ### `knowledgeBase.createLink(params: CreateLinkDocumentRequest, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeDocument>>`
 
@@ -374,6 +376,7 @@ The documents agents answer from.
 | `url` | `string` | Required. An https address. |
 | `crawl_scope` | `string \| null` | How far to read a website: this `page`, or the whole `site`. |
 | `name` | `string \| null` | The document's name, up to 255 characters. The address's host when left out. |
+| `folder_id` | `number \| null` | The folder it goes in. Leave it out for the top of the knowledge base. |
 
 ### `knowledgeBase.createFile(params: CreateFileDocumentRequest, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeDocument>>`
 
@@ -383,16 +386,18 @@ The documents agents answer from.
 |---|---|---|
 | `file` | `FileUpload` | Required. A PDF, a Word document, a spreadsheet or a text file. |
 | `name` | `string \| null` | The document's name, up to 255 characters. The file's when left out. |
+| `folder_id` | `number \| null` | The folder it goes in. Leave it out for the top of the knowledge base. |
 
 ### `knowledgeBase.update(document: string | number, params?: UpdateDocumentRequest, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeDocument>>`
 
-`PUT /knowledge-base/{document}`. Changes the name, or what each kind holds. What changes the content is read again.
+`PUT /knowledge-base/{document}`. Changes the name, the folder it sits in (`folder_id`, null for the top), or what each kind holds. What changes the content is read again.
 
 | Parameter | Type | |
 |---|---|---|
 | `name` | `string` | The document's name. |
 | `text` | `string` | A text document's text. |
 | `pairs` | `DocumentPairParam[]` | A questions document's pairs. |
+| `folder_id` | `number \| null` | The folder it moves to, or null for the top of the knowledge base. Leave it out to keep it where it is. |
 | `crawl_scope` | `string` | How far to read a website: this `page`, or the whole `site`. |
 
 ### `knowledgeBase.refresh(document: string | number, options?: RequestOptions): APIPromise<void>`
@@ -406,6 +411,44 @@ The documents agents answer from.
 | Parameter | Type | |
 |---|---|---|
 | `detach` | `boolean \| null` | Take it off the agents that use it. Without this, one in use raises a conflict naming them. |
+
+## `client.knowledgeBase.folders`
+
+The folders the knowledge base's documents sit in.
+
+### `knowledgeBase.folders.list(options?: RequestOptions): APIPromise<WithRequestId<KnowledgeFolders>>`
+
+`GET /knowledge-base/folders`. Every folder your organization has, by name. A folder with no `parent_id` sits at the top; `path` runs from the top down to the folder itself.
+
+### `knowledgeBase.folders.retrieve(folder: string | number, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeFolder>>`
+
+`GET /knowledge-base/folders/{folder}`. One folder: where it sits, how many documents and folders it holds itself, and the agents that search it.
+
+### `knowledgeBase.folders.create(params: CreateFolderRequest, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeFolder>>`
+
+`POST /knowledge-base/folders`. Adds a folder at the top of the knowledge base, or inside another. Two folders in one place can't share a name, whatever its case, and folders sit up to 10 deep.
+
+| Parameter | Type | |
+|---|---|---|
+| `name` | `string` | Required. The folder's name, up to 255 characters. |
+| `parent_id` | `number \| null` | The folder it goes in. Leave it out, or send null, for the top. |
+
+### `knowledgeBase.folders.update(folder: string | number, params?: UpdateFolderRequest, options?: RequestOptions): APIPromise<WithRequestId<KnowledgeFolder>>`
+
+`PUT /knowledge-base/folders/{folder}`. Renames a folder, or moves it with everything in it: into another folder, or to the top with `parent_id` null. Leaving `parent_id` out keeps it where it is. A folder can't move into itself or a folder inside it.
+
+| Parameter | Type | |
+|---|---|---|
+| `name` | `string` | The folder's name, up to 255 characters. |
+| `parent_id` | `number \| null` | The folder it moves into, or null for the top. Leave it out to keep it where it is. |
+
+### `knowledgeBase.folders.delete(folder: string | number, params?: DeleteFolderParams, options?: RequestOptions): APIPromise<void>`
+
+`DELETE /knowledge-base/folders/{folder}`. Deletes a folder with every document and folder in it. One that agents search, or whose documents they use, raises a conflict naming them, unless `detach` takes it all off them.
+
+| Parameter | Type | |
+|---|---|---|
+| `detach` | `boolean \| null` | Take the folder and its documents off the agents that use them. Without this, one in use raises a conflict naming them. |
 
 ## `client.tools`
 
