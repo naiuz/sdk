@@ -1,6 +1,6 @@
 {
   "name": "@naiuz/sdk",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "The official TypeScript and JavaScript client for the NeuronAI API.",
   "keywords": [
     "neuronai",
@@ -14,7 +14,7 @@
     "embeddings",
     "uzbek"
   ],
-  "homepage": "https://github.com/naiuz/sdk/tree/main/js#readme",
+  "homepage": "https://neuronai.uz/en/api/",
   "bugs": {
     "url": "https://github.com/naiuz/sdk/issues"
   },
