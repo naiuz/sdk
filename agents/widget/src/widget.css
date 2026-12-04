@@ -488,7 +488,10 @@ p {
     justify-content: center;
     min-width: 0;
 }
+/* The agent's face, 40px, as much as the header's side holds. */
 .header-face {
+    width: 40px;
+    height: 40px;
     overflow: hidden;
     border-radius: 9999px;
 }
@@ -497,24 +500,24 @@ p {
     position: absolute;
     display: grid;
     place-items: center;
-    width: 14px;
-    height: 14px;
+    width: 20px;
+    height: 20px;
     border-radius: 9999px;
     background: var(--card);
     box-shadow: var(--shadow-xs);
     color: var(--foreground);
 }
 .header-button .face-back svg {
-    width: 10px;
-    height: 10px;
-    stroke-width: 3;
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.5;
 }
 /* The face while a chat goes on: where Back was, nothing to press. */
 .header-still {
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
 }
 
 /*

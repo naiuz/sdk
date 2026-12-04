@@ -245,13 +245,13 @@ export const PanelHeader = defineComponent({
                     ) : null
                 ) : screen.value === "chat" && live.value && !onCall ? (
                     <span class="header-still" aria-hidden="true">
-                        <Face size={28} />
+                        <Face size={40} />
                     </span>
                 ) : (
                     <button type="button" class="header-button header-face" aria-label={t("header.back")} title={t("header.back")} onClick={showHome}>
-                        <Face size={28} />
+                        <Face size={40} />
                         <span class="face-back" aria-hidden="true">
-                            <Icon name="back" size={10} />
+                            <Icon name="back" size={14} />
                         </span>
                     </button>
                 );
