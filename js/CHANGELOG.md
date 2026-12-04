@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.3](https://github.com/naiuz/sdk/compare/js-v0.1.2...js-v0.1.3) (2026-12-04)
+
+
+### Features
+
+* knowledge-base folders in every SDK ([569e4fa](https://github.com/naiuz/sdk/commit/569e4fa8bbb7d6c47242d8f882642b22b8d542e4))
+* paged knowledge-base, folder, tool and webhook lists, knowledge-base usage, and public ids in every SDK ([e103969](https://github.com/naiuz/sdk/commit/e10396994d22210f05339991e6f212952f5cfff1))
+* the Agents Platform in every SDK, and the realtime agents packages ([e3d8aed](https://github.com/naiuz/sdk/commit/e3d8aed8027224f1cb70cde8e438f9931ac94122))
+
 ## [0.1.2](https://github.com/naiuz/sdk/compare/js-v0.1.1...js-v0.1.2) (2026-11-17)
 
 
