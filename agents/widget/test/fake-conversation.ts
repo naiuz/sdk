@@ -1,4 +1,4 @@
-import {computed, defineComponent, ref} from "vue";
+import {computed, defineComponent, h, ref} from "vue";
 import type {Ref} from "vue";
 
 export interface FakeSession {
@@ -81,4 +81,9 @@ export function useConversation(callbacks: FakeSession["callbacks"] = {}): FakeS
     return session;
 }
 
-export const AgentOrb = defineComponent({name: "AgentOrb", props: {state: String, colors: Array, size: Number, level: Function}, render: () => null});
+/** The orb, as a mark that says its state and size. */
+export const AgentOrb = defineComponent({
+    name: "AgentOrb",
+    props: {state: String, colors: Array, size: Number, level: Function},
+    setup: (props) => () => h("i", {class: "fake-orb", "data-state": props.state ?? "idle", "data-size": props.size}),
+});

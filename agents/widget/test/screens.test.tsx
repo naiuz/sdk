@@ -351,6 +351,39 @@ describe("each mode", () => {
         expect(page.hasClass("home")).toBe(true);
     });
 
+    test("the face in the messages moves with the chat: listening, thinking as the agent writes, speaking as its reply comes in, at rest once it ends", async () => {
+        localStorage.setItem(`neuronai-widget:${KEY}:visitor`, "visitor-1");
+        const {page} = await show(widget({mode: "text"}), {}, {"/widget/end": () => new Response(null, {status: 204})});
+        const face = () => must(page.all().find((node) => node.props.class === "fake-orb" && node.props["data-size"] === 40)).props["data-state"];
+        await write(page, "Salom");
+        expect(face()).toBe("listening");
+        callbacksOf(chat()).onAgentTyping?.(undefined);
+        await settled();
+        expect(face()).toBe("thinking");
+        callbacksOf(chat()).onAgentChatResponsePart?.({eventId: 2, type: "start", text: ""});
+        callbacksOf(chat()).onAgentChatResponsePart?.({eventId: 2, type: "delta", text: "Assalomu"});
+        await settled();
+        expect(face()).toBe("speaking");
+        callbacksOf(chat()).onAgentChatResponsePart?.({eventId: 2, type: "stop", text: ""});
+        await settled();
+        expect(face()).toBe("listening");
+        await page.press("End chat");
+        expect(face()).toBe("idle");
+    });
+
+    test("in a call's messages the face moves as the call does", async () => {
+        const {page} = await show(widget());
+        await callAgent(page);
+        callbacksOf(call()).onMessage?.({source: "ai", message: "Assalomu alaykum", eventId: 1});
+        await settled();
+        await page.press("Show messages");
+        const face = () => must(page.all().find((node) => node.props.class === "fake-orb" && node.props["data-size"] === 40)).props["data-state"];
+        expect(face()).toBe("listening");
+        call().mode.value = "speaking";
+        await settled();
+        expect(face()).toBe("speaking");
+    });
+
     test("from a call's messages the way back to its orb stays", async () => {
         const {page} = await show(widget());
         await callAgent(page);

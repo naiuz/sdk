@@ -1,9 +1,12 @@
 import {AgentOrb} from "@naiuz/agents-vue";
+import type {OrbState} from "@naiuz/agents-vue";
 import {computed, defineComponent, h, nextTick, onBeforeUnmount, ref, shallowRef} from "vue";
+import type {PropType} from "vue";
 import {useWidget} from "../context";
 import {flagMarkup} from "../flags";
 import {isLocale} from "../i18n";
 import type {Locale} from "../settings";
+import {useCall} from "./call";
 import {Icon} from "./Icon";
 
 const NAMES: Record<Locale, string> = {uz: "Oʻzbekcha", ru: "Русский", en: "English"};
@@ -21,13 +24,17 @@ function focusOn(element: HTMLElement | null): void {
     if (element !== null && typeof element.focus === "function") element.focus();
 }
 
-/** The agent's face: the orb, in the agent's colours. */
+/** The agent's face: the orb, in the agent's colours, doing what the agent is doing. */
 export const Face = defineComponent({
     name: "Face",
-    props: {size: {type: Number, default: 40}},
+    props: {
+        size: {type: Number, default: 40},
+        state: {type: String as PropType<OrbState>, default: "idle"},
+        level: {type: Function as PropType<() => number>, default: undefined},
+    },
     setup(props) {
         const {orbColors} = useWidget();
-        return () => <AgentOrb state="idle" colors={orbColors.value} size={props.size} />;
+        return () => <AgentOrb state={props.state} colors={orbColors.value} size={props.size} level={props.level} />;
     },
 });
 
@@ -233,8 +240,24 @@ export function HeaderButton(props: {label: string; icon: Parameters<typeof Icon
 export const PanelHeader = defineComponent({
     name: "PanelHeader",
     setup() {
-        const {i18n, fullScreen, screen, conversation, preview, previewSample, previewCall, live, close, showChat, showHome} = useWidget();
+        const context = useWidget();
+        const {i18n, fullScreen, screen, conversation, preview, previewSample, previewCall, live, close, showChat, showHome} = context;
         const {t} = i18n;
+        const call = useCall(context);
+        /**
+         * The face in the messages moves with the conversation (owner, 2026-12-04): a call's state and voice, the agent
+         * writing (thinking) and its reply coming in (speaking), and listening while a chat goes on. With nothing going on it
+         * rests, as every orb at idle does.
+         */
+        const faceState = computed<OrbState>(() => {
+            if (call.onCall.value) return call.orbState.value === "idle" ? "listening" : call.orbState.value;
+            if (!live.value) return "idle";
+            const {typing, lines} = conversation.transcript.value;
+            if (typing) return "thinking";
+            const last = lines.at(-1);
+            return last?.kind === "agent" && last.streaming ? "speaking" : "listening";
+        });
+        const faceLevel = () => (call.onCall.value ? call.level() : 0);
         return () => {
             const hasMessages = preview ? previewSample.value : conversation.transcript.value.lines.length > 0 || conversation.loadingLog.value;
             const onCall = previewCall.value || conversation.calling.value || conversation.callLive.value;
@@ -245,11 +268,11 @@ export const PanelHeader = defineComponent({
                     ) : null
                 ) : screen.value === "chat" && live.value && !onCall ? (
                     <span class="header-still" aria-hidden="true">
-                        <Face size={40} />
+                        <Face size={40} state={faceState.value} level={faceLevel} />
                     </span>
                 ) : (
                     <button type="button" class="header-button header-face" aria-label={t("header.back")} title={t("header.back")} onClick={showHome}>
-                        <Face size={40} />
+                        <Face size={40} state={faceState.value} level={faceLevel} />
                         <span class="face-back" aria-hidden="true">
                             <Icon name="back" size={14} />
                         </span>
