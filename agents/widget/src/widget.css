@@ -119,15 +119,21 @@ p {
 .end-button:active {
     transform: scale(0.98);
 }
-.primary-button,
-.send-button {
+.primary-button {
     background: var(--brand);
     box-shadow: var(--shadow-xs);
     color: var(--on-brand);
 }
-.primary-button:hover:not(:disabled),
-.send-button:hover:not(:disabled) {
+.primary-button:hover:not(:disabled) {
     background: var(--brand-hover);
+}
+/* Send is a ghost icon button: its plane is the brand's mark on white, and it hovers in the brand's tint. */
+.send-button {
+    background: none;
+    color: var(--ring);
+}
+.send-button:hover:not(:disabled) {
+    background: var(--brand-soft);
 }
 .quiet-button {
     border-color: var(--border);
@@ -942,7 +948,7 @@ p {
 
 /*
  * The composer: one row in our field's border, as tall as its 32px buttons, the field growing up to 120px with the buttons
- * on its last line. The attachment is a ghost button, the call an outline one and Send in the brand.
+ * on its last line. The attachment and Send are ghost buttons, Send's plane in the brand.
  */
 .composer {
     flex-shrink: 0;
