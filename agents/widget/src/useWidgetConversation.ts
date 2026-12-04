@@ -226,8 +226,12 @@ export function useWidgetConversation(options: {
         onDisconnect: (details) => {
             greetingDue = false;
             if (details.reason === "error" && !disposed) failure.value = "connect";
-            // The server closes with 1000 once the conversation has ended.
-            if (details.reason === "server" && details.code === 1000) apply({type: "ended"});
+            // The server closes with 1000 once the conversation has ended. It's over, as after End: nothing goes back to
+            // it, and whatever the visitor does next opens a new one under it.
+            if (details.reason === "server" && details.code === 1000) {
+                storage.forgetSession();
+                apply({type: "ended"});
+            }
         },
     });
 

@@ -693,6 +693,43 @@ describe("ending and the next conversation", () => {
         expect(page.hasButton("End call")).toBe(false);
     });
 
+    test("a conversation the agent ended is over, as after End: the panel opens on nothing, and the next message opens a new one under it", async () => {
+        // The stack, 2026-12-04: the agent said goodbye, and opening the panel went back to that conversation, so the next
+        // one never greeted. The owner: "there is no continuation of the closed chat, everytime should be new chat openned".
+        localStorage.setItem(`neuronai-widget:${KEY}:visitor`, "visitor-1");
+        const {page, asked} = await show(widget({mode: "text"}));
+        await write(page, "Salom");
+        expect(localStorage.getItem(`neuronai-widget:${KEY}:session`)).not.toBeNull();
+        callbacksOf(chat()).onMessage?.({source: "ai", message: "Xayr", eventId: 2});
+        callbacksOf(chat()).onDisconnect?.({reason: "server", code: 1000});
+        chat().status.value = "disconnected";
+        await settled();
+        expect(localStorage.getItem(`neuronai-widget:${KEY}:session`)).toBeNull();
+
+        await page.press("Hide chat");
+        await openPanel(page);
+        expect(chat().started).toHaveLength(1);
+
+        await write(page, "Yana");
+        expect(asksOf(asked, "/sessions")).toHaveLength(2);
+        expect(chat().started.at(-1)).toMatchObject({token: "session-1"});
+        expect(page.text()).toContain("Xayr");
+        expect(page.byClass("conversation-break")).toHaveLength(1);
+    });
+
+    test("a call after the agent ended the conversation opens a new one, so the agent greets by voice", async () => {
+        localStorage.setItem(`neuronai-widget:${KEY}:visitor`, "visitor-1");
+        const {page, asked} = await show(widget());
+        await write(page, "Salom");
+        callbacksOf(chat()).onDisconnect?.({reason: "server", code: 1000});
+        chat().status.value = "disconnected";
+        await settled();
+        await page.press("Back");
+        await page.press("Start a call");
+        expect(asksOf(asked, "/sessions")).toHaveLength(2);
+        expect(call().started[0]).toMatchObject({token: "session-1", textOnly: false});
+    });
+
     test("the server ending a conversation says nothing either", async () => {
         const {page} = await show(widget({mode: "text"}));
         await write(page, "Salom");
