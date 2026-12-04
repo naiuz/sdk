@@ -333,7 +333,35 @@ describe("each mode", () => {
         expect(chat().sent[0]?.text).toBe("Salom");
         // The welcome and the questions stay on the start.
         expect(page.text()).not.toContain("Hi, I'm Madina");
-        for (const words of ["Back", "Hide chat", "End chat"]) expect(page.hasButton(words)).toBe(true);
+        for (const words of ["Hide chat", "End chat"]) expect(page.hasButton(words)).toBe(true);
+        // A chat going on keeps the visitor in it: the face is there, with nothing to press.
+        expect(page.hasButton("Back")).toBe(false);
+        expect(page.hasClass("header-still")).toBe(true);
+    });
+
+    test("once the chat ends, the face is Back, with its chevron on it", async () => {
+        localStorage.setItem(`neuronai-widget:${KEY}:visitor`, "visitor-1");
+        const {page} = await show(widget(), {}, {"/widget/end": () => new Response(null, {status: 204})});
+        await write(page, "Salom");
+        await page.press("End chat");
+        expect(page.hasClass("chat")).toBe(true);
+        expect(page.hasClass("header-still")).toBe(false);
+        expect(page.hasClass("face-back")).toBe(true);
+        await page.press("Back");
+        expect(page.hasClass("home")).toBe(true);
+    });
+
+    test("from a call's messages the way back to its orb stays", async () => {
+        const {page} = await show(widget());
+        await callAgent(page);
+        callbacksOf(call()).onMessage?.({source: "ai", message: "Assalomu alaykum", eventId: 1});
+        await settled();
+        await page.press("Show messages");
+        expect(page.hasClass("chat")).toBe(true);
+        expect(page.hasClass("face-back")).toBe(true);
+        await page.press("Back");
+        expect(page.hasClass("home")).toBe(true);
+        expect(page.hasButton("End call")).toBe(true);
     });
 
     test("text only has no call: the orb is only the face, and writing opens the messages", async () => {
@@ -360,10 +388,13 @@ describe("each mode", () => {
     });
 
     test("a call from a chat going on is a second connection on it, and the messages are a press away", async () => {
+        // A page reload opens on the start, with the chat it kept going on.
+        localStorage.setItem(`neuronai-widget:${KEY}:session`, JSON.stringify({token: "kept", url: "wss://x.uz/ws"}));
         const {page} = await show(widget());
-        await write(page, "Salom");
-        expect(chat().started[0]).toMatchObject({token: "session-1"});
-        await page.press("Back");
+        await openPanel(page);
+        expect(chat().started[0]).toMatchObject({token: "kept"});
+        callbacksOf(chat()).onMessage?.({source: "ai", message: "Salom", eventId: 1});
+        await settled();
         await page.press("Start a call");
         expect(call().started[0]).toMatchObject({token: "resume-1", textOnly: false});
         expect(page.hasClass("home")).toBe(true);
@@ -891,9 +922,9 @@ describe("what the review found", () => {
     });
 
     test("a text session's token that can't call gives way to a session that can", async () => {
+        localStorage.setItem(`neuronai-widget:${KEY}:session`, JSON.stringify({token: "kept", url: "wss://x.uz/ws"}));
         const {page, asked} = await show(widget());
-        await write(page, "Salom");
-        await page.press("Back");
+        await openPanel(page);
         let tries = 0;
         call().startWith = () => {
             tries += 1;
@@ -908,9 +939,9 @@ describe("what the review found", () => {
     });
 
     test("an agent's id with such a token can't call, and says so", async () => {
+        localStorage.setItem("neuronai-widget:agent_1:session", JSON.stringify({token: "kept", url: "wss://x.uz/ws"}));
         const {page} = await show(widget(), {widgetKey: undefined, agentId: "agent_1"});
-        await write(page, "Salom");
-        await page.press("Back");
+        await openPanel(page);
         call().startWith = () => Promise.reject(new SessionError(4003, "not_allowed"));
         await page.press("Start a call");
         expect(page.hasClass("home")).toBe(true);
@@ -1183,6 +1214,10 @@ describe("the language", () => {
         expect(page.hasClass("language-trigger")).toBe(false);
         expect(page.hasClass("language-name")).toBe(false);
         await page.press("End chat");
+        // The messages never have it, going on or not; the start has it again.
+        expect(page.hasClass("chat")).toBe(true);
+        expect(page.hasClass("language-trigger")).toBe(false);
+        await page.press("Back");
         expect(page.hasClass("language-trigger")).toBe(true);
     });
 

@@ -224,31 +224,41 @@ export function HeaderButton(props: {label: string; icon: Parameters<typeof Icon
 
 /**
  * The panel's top, three places and nothing else. On the left, the way between the start and the messages: from the start
- * a chat icon once there's something to read, and from the messages or the form the agent's face, back to the start. In
- * the middle the language, until a conversation is going on: a chat or a call is in the language it opened in (owner,
- * 2026-12-04), and the language is there again once it ends. On the right the way back to the pill.
+ * a chat icon once there's something to read, and from the messages or the form the agent's face with a chevron on it in a
+ * small white disc, back to the start. A chat going on keeps the visitor in its messages (owner, 2026-12-04): the face is
+ * there without the chevron, and isn't a button, until it ends; a call's place is the start, so from its messages the way
+ * back stays. In the middle the language, on the start and the form, until a conversation is going on: a chat or a call is
+ * in the language it opened in, and the messages never have it (owner, 2026-12-04). On the right the way back to the pill.
  */
 export const PanelHeader = defineComponent({
     name: "PanelHeader",
     setup() {
-        const {i18n, fullScreen, screen, conversation, preview, previewSample, live, close, showChat, showHome} = useWidget();
+        const {i18n, fullScreen, screen, conversation, preview, previewSample, previewCall, live, close, showChat, showHome} = useWidget();
         const {t} = i18n;
         return () => {
             const hasMessages = preview ? previewSample.value : conversation.transcript.value.lines.length > 0 || conversation.loadingLog.value;
+            const onCall = previewCall.value || conversation.calling.value || conversation.callLive.value;
             const left =
                 screen.value === "home" ? (
                     hasMessages ? (
                         <HeaderButton label={t("header.messages")} icon="message" onClick={showChat} />
                     ) : null
+                ) : screen.value === "chat" && live.value && !onCall ? (
+                    <span class="header-still" aria-hidden="true">
+                        <Face size={28} />
+                    </span>
                 ) : (
                     <button type="button" class="header-button header-face" aria-label={t("header.back")} title={t("header.back")} onClick={showHome}>
                         <Face size={28} />
+                        <span class="face-back" aria-hidden="true">
+                            <Icon name="back" size={10} />
+                        </span>
                     </button>
                 );
             return (
                 <header class="panel-header">
                     <div class="panel-header-side">{left}</div>
-                    <div class="panel-header-middle">{live.value ? null : <LanguageChip />}</div>
+                    <div class="panel-header-middle">{screen.value === "chat" || live.value ? null : <LanguageChip />}</div>
                     <div class="panel-header-side panel-header-end">
                         <HeaderButton label={t("header.collapse")} icon={fullScreen.value ? "down" : "minimize"} onClick={close} />
                     </div>

@@ -492,6 +492,30 @@ p {
     overflow: hidden;
     border-radius: 9999px;
 }
+/* The way back: a chevron on the face, in a small white disc, as the phone is on the start's orb. */
+.face-back {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: var(--card);
+    box-shadow: var(--shadow-xs);
+    color: var(--foreground);
+}
+.header-button .face-back svg {
+    width: 10px;
+    height: 10px;
+    stroke-width: 3;
+}
+/* The face while a chat goes on: where Back was, nothing to press. */
+.header-still {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+}
 
 /*
  * The start: the orb in the middle, which is the call where there's voice, with the phone on it in a small white disc;
@@ -1230,6 +1254,7 @@ small {
 
 /* Under a finger: everything pressed is at least 44px. */
 .panel-full .header-button,
+.panel-full .header-still,
 .panel-full .tool-button,
 .panel-full .send-button,
 .panel-full .language-trigger {
