@@ -52,6 +52,8 @@ export interface WidgetSettings {
     mode: WidgetMode;
     locale: Locale;
     languages: string[];
+    /** The languages the agent speaks, its main one first. It answers a language of the widget's it lacks in its main one. */
+    agent_languages?: string[];
     branding: WidgetBranding;
     texts: WidgetTexts;
     contact: WidgetContact;

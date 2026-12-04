@@ -230,7 +230,11 @@ p {
     pointer-events: none;
 }
 
-/* The language: a ghost button with the flag, the name and a chevron, and its menu. */
+/*
+ * The language: an outlined button with the flag, the name and a chevron, and its menu, as wide as the button. The button's
+ * name holds every name, the others unseen, so it's as wide as the longest; the menu's padding and its items' make up the
+ * button's, so the flags line up and the tick sits under the chevron.
+ */
 .flag {
     position: relative;
     display: block;
@@ -271,6 +275,8 @@ p {
     white-space: nowrap;
 }
 .language-trigger {
+    padding: 0 10px;
+    border-color: var(--border);
     transition:
         transform 120ms var(--ease-standard),
         background-color 120ms var(--ease-standard);
@@ -290,16 +296,26 @@ p {
 .language-name {
     color: var(--muted-foreground);
 }
+.language-label {
+    display: grid;
+    text-align: start;
+}
+.language-label > * {
+    grid-area: 1 / 1;
+}
+.language-label-sizer {
+    visibility: hidden;
+}
 .language-menu {
     position: absolute;
     top: calc(100% + 4px);
-    left: calc(50% - 100px);
+    right: 0;
+    left: 0;
     z-index: 10;
     display: grid;
     gap: 2px;
-    min-width: 200px;
     margin: 0;
-    padding: 6px;
+    padding: 4px;
     list-style: none;
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -309,28 +325,29 @@ p {
     animation: menu-open 180ms var(--ease-enter);
 }
 .language-option {
-    position: relative;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     height: 36px;
-    padding: 0 8px 0 28px;
+    padding: 0 6px;
     border-radius: 6px;
     cursor: pointer;
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 500;
     white-space: nowrap;
+}
+.language-option-name {
+    flex: 1;
 }
 .language-option-active,
 .language-option:active {
     background: var(--brand-soft);
 }
-.language-dot {
-    position: absolute;
-    left: 10px;
-    width: 8px;
-    height: 8px;
-    border-radius: 9999px;
-    background: var(--ring);
+.language-tick {
+    display: flex;
+    flex-shrink: 0;
+    width: 14px;
+    color: var(--ring);
 }
 @keyframes menu-open {
     from {

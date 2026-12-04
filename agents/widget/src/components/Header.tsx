@@ -42,10 +42,11 @@ const Flag = defineComponent({
 });
 
 /**
- * The language, in the open panel's header: a ghost button with the flag, the language's own name and a chevron, which
- * opens a menu of the agent's languages, the chosen one marked with a dot in the brand colour. Enter, Space or the down
- * arrow open it; the arrows move through it, Enter or Space pick, Escape closes it back onto the button, and so does a
- * press anywhere else. With one language it's only the name.
+ * The language, in the open panel's header: an outlined button with the flag, the language's own name and a chevron, which
+ * opens a menu of the agent's languages as wide as itself, the chosen one ticked in the brand colour. The button is as wide
+ * as the longest name, so it keeps its width from one language to the next. Enter, Space or the down arrow open it; the
+ * arrows move through it, Enter or Space pick, Escape closes it back onto the button, and so does a press anywhere else.
+ * With one language it's only the name.
  */
 export const LanguageChip = defineComponent({
     name: "LanguageChip",
@@ -163,7 +164,13 @@ export const LanguageChip = defineComponent({
                         onKeydown={onTriggerKeydown}
                     >
                         <Flag locale={current} />
-                        <span>{NAMES[current]}</span>
+                        <span class="language-label">
+                            {languages.value.map((language) => (
+                                <span key={language} class={language === current ? undefined : "language-label-sizer"}>
+                                    {NAMES[language]}
+                                </span>
+                            ))}
+                        </span>
                         <Icon name="down" size={14} />
                     </button>
                     {open.value ? (
@@ -191,9 +198,11 @@ export const LanguageChip = defineComponent({
                                         active.value = index;
                                     }}
                                 >
-                                    {language === current ? <span class="language-dot" aria-hidden="true" /> : null}
                                     <Flag locale={language} />
-                                    <span>{NAMES[language]}</span>
+                                    <span class="language-option-name">{NAMES[language]}</span>
+                                    <span class="language-tick" aria-hidden="true">
+                                        {language === current ? <Icon name="check" size={14} /> : null}
+                                    </span>
                                 </li>
                             ))}
                         </ul>
@@ -216,12 +225,13 @@ export function HeaderButton(props: {label: string; icon: Parameters<typeof Icon
 /**
  * The panel's top, three places and nothing else. On the left, the way between the start and the messages: from the start
  * a chat icon once there's something to read, and from the messages or the form the agent's face, back to the start. In
- * the middle the language. On the right the way back to the pill.
+ * the middle the language, until a conversation is going on: a chat or a call is in the language it opened in (owner,
+ * 2026-12-04), and the language is there again once it ends. On the right the way back to the pill.
  */
 export const PanelHeader = defineComponent({
     name: "PanelHeader",
     setup() {
-        const {i18n, fullScreen, screen, conversation, preview, previewSample, close, showChat, showHome} = useWidget();
+        const {i18n, fullScreen, screen, conversation, preview, previewSample, live, close, showChat, showHome} = useWidget();
         const {t} = i18n;
         return () => {
             const hasMessages = preview ? previewSample.value : conversation.transcript.value.lines.length > 0 || conversation.loadingLog.value;
@@ -238,9 +248,7 @@ export const PanelHeader = defineComponent({
             return (
                 <header class="panel-header">
                     <div class="panel-header-side">{left}</div>
-                    <div class="panel-header-middle">
-                        <LanguageChip />
-                    </div>
+                    <div class="panel-header-middle">{live.value ? null : <LanguageChip />}</div>
                     <div class="panel-header-side panel-header-end">
                         <HeaderButton label={t("header.collapse")} icon={fullScreen.value ? "down" : "minimize"} onClick={close} />
                     </div>

@@ -236,10 +236,14 @@ export const App = defineComponent({
 
         /**
          * The language the conversation is in, as a session opens on it or the agent switches: the widget speaks it too,
-         * where it has the words, and the visitor keeps it. The conversation is in it already, so nothing goes back.
+         * where it has the words, and the visitor keeps it. The conversation is in it already, so nothing goes back. A
+         * language of the widget's its agent doesn't speak stays (owner, 2026-12-04): the agent answers in its own, and the
+         * widget's words stay in the one the visitor has.
          */
         function followConversation(language: string): void {
             if (!isLocale(language)) return;
+            const spoken = settings.value?.agent_languages;
+            if (spoken !== undefined && !spoken.includes(i18n.locale.value)) return;
             storage.setLanguage(language);
             if (language === i18n.locale.value) return;
             i18n.locale.value = language;
