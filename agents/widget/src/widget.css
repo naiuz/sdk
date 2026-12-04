@@ -488,10 +488,13 @@ p {
     justify-content: center;
     min-width: 0;
 }
-/* The agent's face, 40px, as much as the header's side holds. */
+/*
+ * The agent's face, 40px, as much as the header's side holds. The button is 42px, so the face fits inside its 1px edge and
+ * sits at its centre, where the chevron's disc is too.
+ */
 .header-face {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     overflow: hidden;
     border-radius: 9999px;
 }
@@ -516,8 +519,8 @@ p {
 .header-still {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
 }
 
 /*
