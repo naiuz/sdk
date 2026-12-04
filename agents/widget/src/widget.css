@@ -1019,15 +1019,14 @@ p {
     height: 32px;
 }
 /*
- * Mute and End beside the field, as small as Send in it and level with it on the field's last line. End is the dark
- * fill, as a call's End always is.
+ * Mute and End beside the field, as tall as its one-line box (32px buttons, 4px padding, 1px border) and level with
+ * its bottom, with its corners. End is the dark fill, as a call's End always is.
  */
 .live-button {
-    width: 32px;
-    height: 32px;
-    margin-bottom: 5px;
+    width: 42px;
+    height: 42px;
     padding: 0;
-    border-radius: 8px;
+    border-radius: 12px;
 }
 .live-button svg {
     width: 16px;
@@ -1223,9 +1222,10 @@ small {
     min-height: 44px;
     padding-block: 12px;
 }
+/* The field's box around its 44px buttons. */
 .panel-full .live-button {
-    width: 44px;
-    height: 44px;
+    width: 54px;
+    height: 54px;
 }
 .panel-full .language-option,
 .panel-full .suggestion {
