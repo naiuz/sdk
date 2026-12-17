@@ -1,4 +1,4 @@
-import {createRenderer, h, nextTick} from "vue";
+import {createRenderer, h, nextTick, shallowReactive} from "vue";
 import type {Component} from "vue";
 
 /** A page with nothing in it: elements are plain objects, so screens run in Node. */
@@ -72,7 +72,8 @@ function saying(target: FakeNode, words: string): boolean {
 /** Mounts a component, and gives what's on the page to look at and press. */
 export function mount(component: Component, props: Record<string, unknown> = {}) {
     const root = node("root");
-    const app = createApp({render: () => h(component, props)});
+    const given = shallowReactive({...props});
+    const app = createApp({render: () => h(component, given)});
     app.mount(root);
 
     const walk = (from: FakeNode): FakeNode[] => [from, ...from.children.flatMap(walk)];
@@ -102,6 +103,11 @@ export function mount(component: Component, props: Record<string, unknown> = {})
             const button = all().filter((one) => one.tag === "button" && (textOf(one).includes(words) || saying(one, words))).at(-1);
             if (button === undefined) throw new Error(`There's no button saying "${words}": ${textOf(root)}`);
             (button.props.onClick as () => void)();
+            await settled();
+        },
+        /** The page changes what it gives the component, as it does with an attribute. */
+        async give(change: Record<string, unknown>) {
+            Object.assign(given, change);
             await settled();
         },
         unmount: () => {

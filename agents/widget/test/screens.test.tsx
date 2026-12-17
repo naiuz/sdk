@@ -1254,6 +1254,64 @@ describe("the language", () => {
         expect(page.hasClass("language-trigger")).toBe(true);
     });
 
+    test("the page changes its language, and the open widget changes with it on the spot", async () => {
+        const languages = ["uz", "ru", "en"];
+        let answer: (response: Response) => void = () => undefined;
+        let reads = 0;
+        const {page, asked} = await show(null, {}, {
+            "/widget": () => {
+                reads += 1;
+                if (reads === 1) return new Response(JSON.stringify({data: widget({mode: "text", languages})}), {status: 200});
+                return new Promise<Response>((resolve) => (answer = resolve)) as unknown as Response;
+            },
+        });
+        await openPanel(page);
+        await page.give({lang: "ru"});
+        // Its own words don't wait for the server, which only has the site's.
+        expect(languageShown(page)).toBe("Язык: Русский");
+        expect(page.hasClass("panel")).toBe(true);
+        expect(page.text()).toContain("Hi, I'm Madina");
+        expect(asked.at(-1)?.url).toContain("lang=ru");
+        answer(new Response(JSON.stringify({data: widget({mode: "text", locale: "ru", languages, texts: {...widget().texts, welcome: "Здравствуйте, я Мадина"}})}), {status: 200}));
+        await settled();
+        expect(page.text()).toContain("Здравствуйте, я Мадина");
+        expect(page.hasClass("panel")).toBe(true);
+        expect(asksOf(asked, "/sessions")).toHaveLength(0);
+    });
+
+    test("a conversation going on keeps its language when the page changes, and the widget takes the page's once it ends", async () => {
+        localStorage.setItem(`neuronai-widget:${KEY}:visitor`, "visitor-1");
+        const {page, asked} = await show(widget({mode: "text", languages: ["uz", "ru", "en"]}), {}, {"/widget/end": () => new Response(null, {status: 204})});
+        await write(page, "Hello");
+        await page.give({lang: "ru"});
+        expect(page.hasButton("End chat")).toBe(true);
+        expect(chat().started).toHaveLength(1);
+        expect(asked.some(({url}) => url.includes("lang=ru"))).toBe(false);
+        await page.press("End chat");
+        await page.press("Назад");
+        expect(languageShown(page)).toBe("Язык: Русский");
+        // Ending it isn't undone by the change of language.
+        expect(chat().started).toHaveLength(1);
+    });
+
+    test("a page in a language the agent hasn't got leaves the widget in the one the server answers in", async () => {
+        const {page, asked} = await show(widget({mode: "text", languages: ["uz", "en"]}));
+        await openPanel(page);
+        await page.give({lang: "ru"});
+        expect(asked.some(({url}) => url.includes("lang=ru"))).toBe(true);
+        expect(languageShown(page)).toBe("Language: English");
+    });
+
+    test("a page's language the widget can't read changes nothing", async () => {
+        const {page, asked} = await show(widget({mode: "text", languages: ["uz", "en"]}));
+        await openPanel(page);
+        const before = asked.length;
+        await page.give({lang: "kk"});
+        await page.give({lang: undefined});
+        expect(asked).toHaveLength(before);
+        expect(languageShown(page)).toBe("Language: English");
+    });
+
     test("a call hides the language too", async () => {
         const {page} = await show(widget({languages: ["uz", "en"]}));
         await openPanel(page);
