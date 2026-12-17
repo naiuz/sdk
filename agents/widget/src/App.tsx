@@ -250,6 +250,28 @@ export const App = defineComponent({
             void load(language);
         }
 
+        /** The language the page changed to, until the widget takes it. */
+        let pageLanguage: Locale | null = null;
+
+        /** The widget moves to the page's language where it stands. A conversation going on keeps its own until it ends. */
+        function followPage(): void {
+            if (pageLanguage === null || identity === null || props.preview || conversation.live.value || storage.session() !== null) return;
+            const language = pageLanguage;
+            pageLanguage = null;
+            // One the agent hasn't got is the server's to answer, as when the page loads.
+            if (settings.value?.languages.includes(language)) i18n.locale.value = language;
+            void load(language);
+        }
+
+        watch(
+            () => props.lang,
+            (language) => {
+                pageLanguage = resolveLocale(language, null, "", []);
+                followPage();
+            },
+        );
+        watch(conversation.live, followPage);
+
         const previewState = ref<PreviewState | null>(null);
         if (props.preview) {
             usePreviewBridge({settings: settings, state: previewState, fullScreen, i18n});
